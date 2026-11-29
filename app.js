@@ -1,7 +1,7 @@
 /* =========================================================
    app.js — 대장님 비서실 화면 로직
    ========================================================= */
-import { createStore, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v84';
+import { createStore, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v85';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -1089,9 +1089,108 @@ function wire() {
   if (input.getAttribute('contenteditable') === 'plaintext-only' && !input.isContentEditable) {
     input.setAttribute('contenteditable', 'true');
   }
+  const mentionPop = $('#mentionPop');
+  const mentionState = { open: false, items: [], activeIdx: 0, query: '' };
+  function getTextBeforeCaret(el) {
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount || !el.contains(sel.anchorNode)) return getMsgText(el);
+    const range = sel.getRangeAt(0).cloneRange();
+    range.selectNodeContents(el);
+    range.setEnd(sel.anchorNode, sel.anchorOffset);
+    return (range.toString() || '').replace(/\u00a0/g, ' ');
+  }
+  function closeMentionPop() {
+    mentionState.open = false;
+    mentionState.items = [];
+    mentionState.activeIdx = 0;
+    mentionState.query = '';
+    if (mentionPop) {
+      mentionPop.hidden = true;
+      mentionPop.innerHTML = '';
+    }
+  }
+  function renderMentionPop() {
+    if (!mentionPop) return;
+    if (!mentionState.open || !mentionState.items.length) {
+      closeMentionPop();
+      return;
+    }
+    mentionPop.innerHTML = mentionState.items.map((m, i) => `
+      <button type="button" class="mention-item ${i === mentionState.activeIdx ? 'is-active' : ''}" role="option" aria-selected="${i === mentionState.activeIdx}" data-mention-idx="${i}">
+        <span class="mention-emoji">${esc(m.emoji)}</span>
+        <span class="mention-meta">
+          <span class="mention-name">@${esc(m.label)}</span>
+          <span class="mention-role">${esc(m.role)}</span>
+        </span>
+      </button>
+    `).join('');
+    mentionPop.hidden = false;
+    const activeEl = mentionPop.querySelector('.mention-item.is-active');
+    if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
+  }
+  function updateMentionPop() {
+    const before = getTextBeforeCaret(input);
+    const m = before.match(/(?:^|[\s\n])@([^\s@]*)$/);
+    if (!m) { closeMentionPop(); return; }
+    const q = (m[1] || '').trim().toLowerCase();
+    const list = MEMBERS.filter(mem => mem.active !== false).filter(mem => {
+      if (!q) return true;
+      return (mem.label || '').toLowerCase().includes(q)
+        || (mem.name || '').toLowerCase().includes(q)
+        || (mem.role || '').toLowerCase().includes(q);
+    });
+    if (!list.length) { closeMentionPop(); return; }
+    mentionState.open = true;
+    mentionState.items = list;
+    mentionState.query = m[1] || '';
+    if (mentionState.activeIdx >= list.length) mentionState.activeIdx = 0;
+    renderMentionPop();
+  }
+  function selectMention(mem) {
+    if (!mem) return;
+    const insertTxt = `@${mem.label} `;
+    const sel = window.getSelection();
+    let replaced = false;
+    if (sel && sel.rangeCount && input.contains(sel.anchorNode)) {
+      const node = sel.anchorNode;
+      const offset = sel.anchorOffset;
+      if (node.nodeType === Node.TEXT_NODE) {
+        const sub = node.textContent.slice(0, offset);
+        const atPos = sub.lastIndexOf('@');
+        if (atPos !== -1) {
+          const r = document.createRange();
+          r.setStart(node, atPos);
+          r.setEnd(node, offset);
+          sel.removeAllRanges();
+          sel.addRange(r);
+          if (document.execCommand && document.execCommand('insertText', false, insertTxt)) {
+            replaced = true;
+          }
+        }
+      }
+    }
+    if (!replaced) {
+      const raw = getMsgText(input);
+      input.textContent = raw.replace(/(^|[\s\n])@[^\s@]*$/, `$1${insertTxt}`);
+      placeCaretAtEnd(input);
+    }
+    closeMentionPop();
+    autoGrow(input);
+    input.focus();
+  }
+  if (mentionPop) {
+    mentionPop.addEventListener('mousedown', e => {
+      const btn = e.target.closest('[data-mention-idx]');
+      if (!btn) return;
+      e.preventDefault();
+      const idx = Number(btn.dataset.mentionIdx);
+      selectMention(mentionState.items[idx]);
+    });
+  }
   input.addEventListener('input', () => {
     if (!getMsgText(input).replace(/\n/g, '').trim() && !input.querySelector('img')) input.innerHTML = '';
     autoGrow(input);
+    updateMentionPop();
   });
   async function handleAttachFile(f) {
     if (!f) return;
@@ -1140,12 +1239,38 @@ function wire() {
   input.addEventListener('blur', () => {
     setTimeout(() => {
       if (document.activeElement !== input) {
+        closeMentionPop();
         document.body.classList.remove('kb-open');
         fitViewport();
       }
-    }, 120);
+    }, 150);
   });
   input.addEventListener('keydown', e => {
+    if (mentionState.open && mentionState.items.length) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        mentionState.activeIdx = (mentionState.activeIdx + 1) % mentionState.items.length;
+        renderMentionPop();
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        mentionState.activeIdx = (mentionState.activeIdx - 1 + mentionState.items.length) % mentionState.items.length;
+        renderMentionPop();
+        return;
+      }
+      if ((e.key === 'Enter' || e.key === 'Tab') && !e.isComposing && e.keyCode !== 229) {
+        e.preventDefault();
+        e.stopPropagation();
+        selectMention(mentionState.items[mentionState.activeIdx]);
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeMentionPop();
+        return;
+      }
+    }
     const isDesktop = window.matchMedia('(pointer: fine)').matches;
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && isDesktop) {
       e.preventDefault();
