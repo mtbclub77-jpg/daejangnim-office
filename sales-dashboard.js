@@ -26,11 +26,11 @@ function fmtMoney(v) {
   return n.toLocaleString('ko-KR') + '원';
 }
 
-function fmtDecimal2(v, unit = '') {
+function fmtWonInt(v) {
   if (v === null || v === undefined || v === '') return '-';
   const n = Number(v);
   if (!Number.isFinite(n)) return '-';
-  return n.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + unit;
+  return Math.round(n).toLocaleString('ko-KR') + '원';
 }
 
 function fmtNum(v, unit = '') {
@@ -289,8 +289,8 @@ export function renderSalesDashboard({ host, data }) {
         <div><span>잔여 영업일</span><b>${esc(fmtNum(kpi.remainingDays, '일'))}</b></div>
         <div><span>잔여 가용팀</span><b>${esc(fmtNum(avail, '팀'))}</b></div>
         <div><span>잔여타임</span><b>${esc(fmtNum(openTeams, '팀'))}</b></div>
-        <div><span>팀당 평균</span><b>${esc(fmtDecimal2(kpi.avgPerTeam))}</b></div>
-        <div><span>골프객단가</span><b>${esc(fmtDecimal2(kpi.golfAvgPerPerson))}</b></div>
+        <div><span>팀당 평균</span><b>${esc(fmtWonInt(kpi.avgPerTeam))}</b></div>
+        <div><span>골프객단가</span><b>${esc(fmtWonInt(kpi.golfAvgPerPerson))}</b></div>
         <div><span>월 가동률</span><b>${esc(fmtRate(kpi.monthOccRate))}</b></div>
       </div>
 
