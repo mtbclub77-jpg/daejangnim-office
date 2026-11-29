@@ -3,7 +3,7 @@
    ========================================================= */
 import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v97';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v105';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v106';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -201,7 +201,7 @@ function positionsFor(roomKey) {
     });
     const free = c.slots.map((_, i) => i).filter(i => !taken.has(i));
     inRoom.filter(m => !map[m.id]).forEach((m, k) => {
-      map[m.id] = c.slots[free.length ? free[k % free.length] : k % c.slots.length];
+      if (k < free.length) map[m.id] = c.slots[free[k]];
     });
   }
   // 자리가 모자라면 방 중앙 기준으로 흩뿌리되 무대 밖으로 나가지 않게 가둡니다
