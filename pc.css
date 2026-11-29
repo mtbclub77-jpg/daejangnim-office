@@ -143,6 +143,12 @@
   }
   /* '핵심 협업 파이프라인' 카드는 한 줄 전체 사용 (인라인 grid-column:1/-1 유지) */
   #view-status .mcard[style*="grid-column"] { grid-column: 1 / -1; }
+  /* 카드 폭이 좁아져 '있는 방' 4개가 3+1로 갈라지지 않도록 버튼을 컴팩트하게 */
+  #view-status .status-btns,
+  #view-status .room-btns { gap: 5px; }
+  #view-status .sbtn { padding: 6px 10px; font-size: 11px; }
+  #view-status .rbtn { padding: 5px 8px; font-size: 10.5px; white-space: nowrap; }
+  #view-status .mcard-area { font-size: 11.5px; }
   #view-status .hint { margin: 14px 2px 0; font-size: 11.5px; }
 
   /* ── 우측 상단: 일정 합성 패널 (#pc-sched) ── */
