@@ -121,21 +121,6 @@ function toast(msg) {
    ========================================================= */
 function renderMap() {
   const active = MEMBERS.filter(m => m.active);
-  const busy = ASSISTANTS.filter(a => !a.advisor).filter(a => memState(a.id).status === '작업 중').length;
-  const off = ASSISTANTS.filter(a => !a.advisor).filter(a => memState(a.id).status === '한도 소진').length;
-  const waiting = ASSISTANTS.filter(a => !a.advisor).length - busy - off;
-  const advOn = ADVISORS.filter(a => memState(a.id).status !== '한도 소진').length;
-
-  let head;
-  if (busy && waiting) head = `대장님, 비서 ${busy}명 작업 중 · ${waiting}명 대기 중이에요`;
-  else if (busy) head = `대장님, 비서 ${busy}명이 작업 중이에요`;
-  else if (off === ASSISTANTS.filter(a => !a.advisor).length) head = '대장님, 비서들이 한도를 다 썼어요';
-  else head = `대장님, 비서 ${waiting || ASSISTANTS.filter(a => !a.advisor).length}명이 대기 중이에요`;
-  $('#mapHeadline').textContent = head;
-  $('#mapSub').textContent = ADVISORS.length
-    ? `${ADVISORS.map(a => a.label).join('·')} ${advOn}명 대기 — 밍인턴이 웹으로 자문·조사 후 회의실에 결과를 올려요.`
-    : '방을 눌러 들어가 보세요. 방마다 비서들이 일하고 있어요.';
-
   const lastEl = $('#mapLastSeen');
   if (lastEl) renderLastSeen();
 
@@ -161,9 +146,11 @@ function refreshStatusSeen() {
 function renderLastSeen() {
   const lastEl = $('#mapLastSeen');
   if (!lastEl) return;
-  lastEl.innerHTML = '<span class="bl-lbl">마지막 활동</span>' + ASSISTANTS.map(a => {
+  lastEl.innerHTML = ASSISTANTS.map(a => {
     const t = lastSeenOf(a.id);
-    return `<span class="bl-item" title="${t ? esc(fmtAbsolute(t)) : ''}"><b>${esc(a.label)}</b> ${esc(lastSeenText(a))}</span>`;
+    const st = memState(a.id).status;
+    const dotCls = st === '작업 중' ? 'is-busy' : (st === '한도 소진' ? 'is-off' : 'is-on');
+    return `<span class="bl-pill" title="${t ? esc(fmtAbsolute(t)) : ''}"><i class="bl-dot ${dotCls}"></i><b>${esc(a.label)}</b><span>${esc(lastSeenText(a))}</span></span>`;
   }).join('');
 }
 
@@ -411,8 +398,9 @@ function msgHtml(m) {
   return `<div class="msg ${me ? 'me' : ''}">
       <span class="m-av">${mb.emoji}</span>
       <div class="m-body">
-        <div class="m-meta"><b>${esc(mb.label)}</b><span>${esc(mb.role || '')}</span>${behalfHtml}${toHtml}<span>${fmtTime(m.ts)}</span>${ackHtml}<button class="m-to-task" type="button" data-to-task="${esc(m.id)}" title="작업실 카드로 등록">📋 작업등록</button></div>
+        <div class="m-meta"><b>${esc(mb.label)}</b><span>${esc(mb.role || '')}</span>${behalfHtml}${toHtml}<span>${fmtTime(m.ts)}</span>${ackHtml}</div>
         <div class="m-bubble">${imgHtml}${fileHtml}${text ? `<div class="m-text">${text}</div>` : ''}</div>
+        <div class="m-actions"><button class="m-to-task" type="button" data-to-task="${esc(m.id)}" title="작업실 카드로 등록">📋 작업등록</button></div>
       </div>
     </div>`;
 }
@@ -1295,11 +1283,9 @@ function wire() {
     if (input.querySelector('img')) extractInlineInputImages();
   });
   input.addEventListener('focus', () => {
-    if (!window.matchMedia('(pointer: fine)').matches) {
-      document.body.classList.add('kb-open');
-    }
     fitViewport();
-    setTimeout(fitViewport, 120);
+    setTimeout(fitViewport, 60);
+    setTimeout(fitViewport, 180);
     setTimeout(fitViewport, 350);
   });
   input.addEventListener('blur', () => {
@@ -1515,14 +1501,17 @@ function fitViewport() {
   document.documentElement.style.setProperty('--app-h', Math.round(h) + 'px');
   document.documentElement.style.setProperty('--app-top', Math.round(top) + 'px');
   const isTouchDevice = !window.matchMedia('(pointer: fine)').matches;
-  const focused = document.activeElement && document.activeElement.id === 'msgInput';
-  const kb = isTouchDevice && (focused || (vv && window.screen && vv.height < window.screen.height * 0.68));
+  const kb = isTouchDevice && vv && window.screen && vv.height < window.screen.height * 0.72;
   const wasKb = document.body.classList.contains('kb-open');
   document.body.classList.toggle('kb-open', !!kb);
-  if (kb && !wasKb) {
+  if (kb) {
     window.scrollTo(0, 0);
-    const sc = $('#chatScroll');
-    if (sc) requestAnimationFrame(() => { sc.scrollTop = sc.scrollHeight; });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    if (!wasKb) {
+      const sc = $('#chatScroll');
+      if (sc) requestAnimationFrame(() => { sc.scrollTop = sc.scrollHeight; });
+    }
   }
 }
 
