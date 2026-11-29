@@ -705,8 +705,14 @@ function renderTasks() {
                 ? `<span class="t-badge is-sync-pending">🔄 노션 반영 대기</span>`
                 : `<span class="t-badge is-sync-ok">📓 노션 연동</span>`)
               : '';
+            const notionStatusBadge = t.notionStatus
+              ? (t.notionStatus === '전자결재 필요'
+                ? `<span class="t-badge is-approval">✍️ 전자결재 필요</span>`
+                : `<span class="t-badge">${esc(t.notionStatus)}</span>`)
+              : '';
             const badges = [
               `<span class="t-badge ${catMeta.cls}">${catMeta.label}</span>`,
+              notionStatusBadge,
               t.vendor ? `<span class="t-badge is-vendor">🏢 ${esc(t.vendor)}</span>` : '',
               amtTxt ? `<span class="t-badge is-amount">₩ ${esc(amtTxt)}</span>` : '',
               t.kind ? `<span class="t-badge">${esc(t.kind)}</span>` : '',
@@ -715,16 +721,35 @@ function renderTasks() {
               isStale ? `<span class="t-badge is-stale">⏳ 정체 24h+</span>` : '',
             ].filter(Boolean).join('');
             const notionLink = t.notionUrl ? `<a class="t-notion-link" href="${esc(t.notionUrl)}" target="_blank" rel="noopener">노션↗</a>` : '';
+            const isEditing = state.editingTaskId === t.id;
+            const curNStatus = t.notionStatus || (t.status === 'doing' ? '진행 중' : t.status === 'done' ? '결재 및 진행 완료' : '시작 전');
+            const editHtml = isEditing ? `<form class="task-edit-form" data-edit-form="${t.id}">
+              <input type="text" name="vendor" value="${esc(t.vendor || '')}" placeholder="업체명">
+              <input type="number" name="amount" value="${t.amount != null ? esc(String(t.amount)) : ''}" placeholder="금액(원)" min="0">
+              <input type="text" name="due" value="${esc(t.due || '')}" placeholder="종료일 (예: 2026-12-05)">
+              <select name="notionStatus">
+                <option value="시작 전" ${curNStatus === '시작 전' ? 'selected' : ''}>시작 전</option>
+                <option value="진행 중" ${curNStatus === '진행 중' ? 'selected' : ''}>진행 중</option>
+                <option value="전자결재 필요" ${curNStatus === '전자결재 필요' ? 'selected' : ''}>✍️ 전자결재 필요</option>
+                <option value="결재 및 진행 완료" ${curNStatus === '결재 및 진행 완료' ? 'selected' : ''}>결재 및 진행 완료</option>
+              </select>
+              <div class="task-edit-btns">
+                <button type="button" class="tb" data-task="${t.id}" data-act="edit">취소</button>
+                <button type="submit" class="tb is-save">저장</button>
+              </div>
+            </form>` : '';
             return `<div class="task ${isDone ? 'is-done' : ''} ${isStale ? 'is-stale' : ''}">
               <div class="task-txt">${badges ? `<div class="task-badges">${badges}</div>` : ''}<span class="task-title-txt">${esc(t.title)}</span>${notionLink}</div>
               <div class="task-meta">
                 <span class="task-who">${a.emoji} ${esc(a.label)} · ${timeAgo(t.ts)}</span>
                 <span class="task-btns">
+                  <button class="tb" data-task="${t.id}" data-act="edit" title="수정" aria-label="수정">✏️</button>
                   <button class="tb" data-task="${t.id}" data-act="left" title="이전 단계" aria-label="이전 단계">◀</button>
                   <button class="tb" data-task="${t.id}" data-act="right" title="다음 단계" aria-label="다음 단계">▶</button>
                   <button class="tb del" data-task="${t.id}" data-act="del" title="삭제" aria-label="삭제">✕</button>
                 </span>
               </div>
+              ${editHtml}
             </div>`;
           }).join('')
         : `<div class="col-empty">비어 있어요</div>`);
@@ -742,6 +767,27 @@ function renderTasks() {
     btn.addEventListener('click', () => {
       state.doneOpen = !state.doneOpen;
       renderTasks();
+    });
+  });
+  $('#kanban').querySelectorAll('[data-edit-form]').forEach(form => {
+    form.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const id = form.dataset.editForm;
+      const t = (state.tasks || {})[id];
+      if (!t) return;
+      const fd = new FormData(form);
+      const vendor = String(fd.get('vendor') || '').trim();
+      const rawAmt = String(fd.get('amount') || '').trim();
+      const amount = rawAmt && Number.isFinite(Number(rawAmt)) ? Number(rawAmt) : null;
+      const due = String(fd.get('due') || '').trim();
+      const notionStatus = String(fd.get('notionStatus') || '시작 전');
+      const status = notionStatus === '결재 및 진행 완료' ? 'done'
+        : (notionStatus === '진행 중' || notionStatus === '전자결재 필요') ? 'doing' : 'waiting';
+      const patch = { vendor: vendor || null, amount, due, notionStatus, status, updatedAt: Date.now() };
+      if (t.notionPageId || inferTaskCat(t) === 'work') patch.syncStatus = 'pending';
+      state.editingTaskId = null;
+      await store.update(`tasks/${id}`, patch);
+      toast(patch.syncStatus === 'pending' ? '수정 완료 · 노션 반영 대기' : '작업을 수정했어요');
     });
   });
 }
@@ -769,6 +815,10 @@ async function addTask(ev) {
   const payload = { title, category, assignee, status, kind, due, ts: now, updatedAt: now };
   if (vendor) payload.vendor = vendor;
   if (amount !== null) payload.amount = amount;
+  if (category === 'work') {
+    payload.notionStatus = status === 'doing' ? '진행 중' : status === 'done' ? '결재 및 진행 완료' : '시작 전';
+    payload.syncStatus = 'pending';
+  }
   await store.push('tasks', payload);
   $('#taskTitle').value = '';
   if ($('#taskVendor')) $('#taskVendor').value = '';
@@ -782,6 +832,11 @@ const ORDER = ['doing', 'waiting', 'done'];
 async function taskAction(id, act) {
   const t = (state.tasks || {})[id];
   if (!t) return;
+  if (act === 'edit') {
+    state.editingTaskId = (state.editingTaskId === id ? null : id);
+    renderTasks();
+    return;
+  }
   if (act === 'del') {
     await store.remove(`tasks/${id}`);
     toast('작업을 삭제했어요');
@@ -790,8 +845,12 @@ async function taskAction(id, act) {
   const i = ORDER.indexOf(t.status || 'waiting');
   const ni = act === 'left' ? Math.max(0, i - 1) : Math.min(ORDER.length - 1, i + 1);
   if (ni === i) return;
-  const patch = { status: ORDER[ni], updatedAt: Date.now() };
-  if (t.notionPageId) patch.syncStatus = 'pending';
+  const nextStatus = ORDER[ni];
+  const patch = { status: nextStatus, updatedAt: Date.now() };
+  if (t.notionPageId || inferTaskCat(t) === 'work') {
+    patch.notionStatus = nextStatus === 'done' ? '결재 및 진행 완료' : nextStatus === 'doing' ? '진행 중' : '시작 전';
+    patch.syncStatus = 'pending';
+  }
   await store.update(`tasks/${id}`, patch);
 }
 
