@@ -1849,6 +1849,12 @@ async function boot() {
     fitViewport();
   }
   await ensureUnlocked();
+  try {
+    const u = authCtrl && await authCtrl.waitForUser();
+    if (window.AndroidBridge && typeof window.AndroidBridge.onAuth === 'function' && u && u.refreshToken) {
+      window.AndroidBridge.onAuth(u.refreshToken, FIREBASE_CONFIG.apiKey || '', FIREBASE_CONFIG.databaseURL || '');
+    }
+  } catch (e) { console.warn('[bridge] onAuth', e); }
   const savedMotion = localStorage.getItem('office.motion');
   if (savedMotion === 'off' || savedMotion === 'on') state.motion = savedMotion;
   applyMotion();
@@ -1864,6 +1870,7 @@ async function boot() {
     connPill.addEventListener('click', async () => {
       if (!confirm('비서실에서 로그아웃하시겠어요?')) return;
       try { await authCtrl.signOut(); } catch (e) { console.warn('[auth] signOut', e); }
+      try { if (window.AndroidBridge && typeof window.AndroidBridge.onSignOut === 'function') window.AndroidBridge.onSignOut(); } catch {}
       location.reload();
     });
   }

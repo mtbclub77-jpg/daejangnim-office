@@ -1,0 +1,226 @@
+package com.daejangnim.office
+
+import android.app.*
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+
+class OfficeNotifyService : Service() {
+
+    companion object {
+        @Volatile
+        var isAppForeground = false
+
+        private const val CH_KEEPALIVE = "office_keepalive"
+        private const val CH_MESSAGES = "office_messages"
+        private const val KEEPALIVE_ID = 1001
+
+        fun start(context: Context) {
+            val intent = Intent(context, OfficeNotifyService::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
+        }
+    }
+
+    @Volatile
+    private var running = false
+    private var worker: Thread? = null
+    private var notifSeq = 2000
+
+    override fun onCreate() {
+        super.onCreate()
+        ensureChannels()
+        val notif = NotificationCompat.Builder(this, CH_KEEPALIVE)
+            .setSmallIcon(R.drawable.ic_stat_office)
+            .setContentTitle("대장님 비서실")
+            .setContentText("새 메시지 실시간 알림 대기 중")
+            .setOngoing(true)
+            .setPriority(NotificationCompat.PRIORITY_MIN)
+            .build()
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(KEEPALIVE_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        } else {
+            startForeground(KEEPALIVE_ID, notif)
+        }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (!running) {
+            running = true
+            worker = Thread { pollLoop() }.apply { start() }
+        }
+        return START_STICKY
+    }
+
+    override fun onDestroy() {
+        running = false
+        worker?.interrupt()
+        super.onDestroy()
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    private fun ensureChannels() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        nm.createNotificationChannel(
+            NotificationChannel(CH_KEEPALIVE, "비서실 연결 유지", NotificationManager.IMPORTANCE_MIN).apply {
+                setShowBadge(false)
+            }
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(CH_MESSAGES, "비서실 새 메시지", NotificationManager.IMPORTANCE_HIGH).apply {
+                enableVibration(true)
+                description = "맹대리·댕주임·밍인턴 새 보고 알림"
+            }
+        )
+    }
+
+    private fun pollLoop() {
+        while (running) {
+            try {
+                checkOnce()
+            } catch (_: InterruptedException) {
+                break
+            } catch (_: Exception) {}
+            try {
+                Thread.sleep(12_000L)
+            } catch (_: InterruptedException) {
+                break
+            }
+        }
+    }
+
+    private fun getValidIdToken(): String? {
+        val prefs = getSharedPreferences("office_prefs", MODE_PRIVATE)
+        val refreshToken = prefs.getString("refresh_token", "") ?: ""
+        val apiKey = prefs.getString("api_key", "") ?: ""
+        if (refreshToken.isBlank() || apiKey.isBlank()) return null
+
+        val nowSec = System.currentTimeMillis() / 1000L
+        val cached = prefs.getString("id_token", "") ?: ""
+        val exp = prefs.getLong("token_exp", 0L)
+        if (cached.isNotBlank() && exp > nowSec + 300L) {
+            return cached
+        }
+
+        val url = URL("https://securetoken.googleapis.com/v1/token?key=$apiKey")
+        val conn = (url.openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 10_000
+            readTimeout = 10_000
+            doOutput = true
+            setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
+            setRequestProperty("Referer", "https://mtbclub77-jpg.github.io/")
+        }
+        val body = "grant_type=refresh_token&refresh_token=${URLEncoder.encode(refreshToken, "UTF-8")}"
+        conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+        if (conn.responseCode !in 200..299) return null
+
+        val res = JSONObject(conn.inputStream.bufferedReader().readText())
+        val newIdToken = res.optString("id_token", "")
+        val newRefresh = res.optString("refresh_token", refreshToken)
+        val expiresIn = res.optLong("expires_in", 3600L)
+        if (newIdToken.isBlank()) return null
+
+        prefs.edit()
+            .putString("id_token", newIdToken)
+            .putString("refresh_token", newRefresh)
+            .putLong("token_exp", nowSec + expiresIn)
+            .apply()
+        return newIdToken
+    }
+
+    private fun checkOnce() {
+        val prefs = getSharedPreferences("office_prefs", MODE_PRIVATE)
+        val dbUrl = prefs.getString("db_url", "") ?: ""
+        if (dbUrl.isBlank()) return
+        val token = getValidIdToken() ?: return
+
+        val lastTs = prefs.getLong("last_ts", 0L)
+        var maxTs = lastTs
+
+        val channels = listOf(
+            "command" to "통합 회의실",
+            "updates" to "패치방",
+            "sns" to "부수입·SNS방"
+        )
+
+        val pending = mutableListOf<Triple<String, String, JSONObject>>()
+
+        for ((ch, chTitle) in channels) {
+            val u = "$dbUrl/office/channels/$ch/messages.json?orderBy=%22ts%22&limitToLast=5&auth=$token"
+            val conn = (URL(u).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 10_000
+                readTimeout = 10_000
+            }
+            if (conn.responseCode !in 200..299) continue
+            val raw = conn.inputStream.bufferedReader().readText().trim()
+            if (raw.isEmpty() || raw == "null") continue
+
+            val obj = JSONObject(raw)
+            val keys = obj.keys()
+            while (keys.hasNext()) {
+                val k = keys.next()
+                val m = obj.optJSONObject(k) ?: continue
+                val ts = m.optLong("ts", 0L)
+                if (ts > maxTs) maxTs = ts
+                if (lastTs > 0L && ts > lastTs) {
+                    val senderId = m.optString("senderId", "")
+                    if (senderId != "daejangnim") {
+                        pending.add(Triple(ch, chTitle, m))
+                    }
+                }
+            }
+        }
+
+        if (maxTs > lastTs) {
+            prefs.edit().putLong("last_ts", maxTs).apply()
+        }
+
+        if (lastTs == 0L || isAppForeground || pending.isEmpty()) return
+
+        pending.sortBy { it.third.optLong("ts", 0L) }
+        for ((ch, chTitle, m) in pending.takeLast(3)) {
+            val senderName = m.optString("senderName", "").ifBlank { m.optString("senderId", "비서실") }
+            val text = m.optString("text", "").ifBlank { "새 사진/파일이 도착했습니다." }
+            showMsgNotification(ch, "[$chTitle] $senderName", text)
+        }
+    }
+
+    private fun showMsgNotification(channel: String, title: String, text: String) {
+        val intent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra("channel", channel)
+        }
+        val pi = PendingIntent.getActivity(
+            this,
+            notifSeq,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val notif = NotificationCompat.Builder(this, CH_MESSAGES)
+            .setSmallIcon(R.drawable.ic_stat_office)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(pi)
+            .build()
+
+        val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        nm.notify(notifSeq++, notif)
+    }
+}
