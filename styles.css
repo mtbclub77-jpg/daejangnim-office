@@ -490,9 +490,10 @@ button{cursor:pointer;border:0;background:none}
 .msg{display:flex;gap:8px;max-width:88%;animation:msgIn .22s ease both}
 @keyframes msgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .msg .m-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:#1b2740;border:1px solid var(--line-2);flex:none;margin-top:2px}
-.msg .m-body{min-width:0}
-.msg .m-meta{font-size:10.5px;color:var(--muted);margin-bottom:3px;display:flex;gap:6px;align-items:center}
-.msg .m-meta b{color:var(--ink-2);font-weight:800;font-size:11px}
+.msg .m-body{flex:1;min-width:0}
+.msg .m-meta{font-size:10.5px;color:var(--muted);margin-bottom:3px;display:flex;flex-wrap:wrap;gap:3px 5px;align-items:center}
+.msg .m-meta > *{flex-shrink:0;white-space:nowrap}
+.msg .m-meta b{color:var(--ink-2);font-weight:800;font-size:11px;white-space:nowrap}
 .msg .m-bubble{
   display:flex;flex-direction:column;align-items:flex-start;gap:6px;
   padding:9px 13px;border-radius:16px;border-top-left-radius:6px;font-size:13.5px;line-height:1.5;
@@ -777,9 +778,7 @@ button{cursor:pointer;border:0;background:none}
   #view-chat .chan-tab{padding:4px 9px;font-size:11.5px}
   #view-chat .preset-row{margin-bottom:4px}
   #view-chat .preset-btn{padding:3px 8px;font-size:10.5px}
-  body.kb-open .topbar,
-  body.kb-open .tabs,
-  body.kb-open .chat-hud,
+  body.kb-open .preset-row,
   body.kb-open #view-chat .sec-head,
   body.kb-open .foot,
   body.kb-open .hb-warn{display:none !important}

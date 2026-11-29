@@ -336,17 +336,6 @@ function renderRoomSheet(roomKey) {
 function renderChatHud() {
   const hud = $('#chatHud');
   if (!hud) return;
-  const tasks = Object.values(state.tasks || {}).filter(Boolean);
-  const doing = tasks.filter(t => t.status === 'doing').length;
-  const waiting = tasks.filter(t => t.status === 'waiting').length;
-  const done = tasks.filter(t => t.status === 'done').length;
-  const on = MEMBERS.filter(m => m.active && memState(m.id).status !== '한도 소진').length;
-  hud.innerHTML = `
-    <button class="hud-pill is-doing" type="button" data-hud="tasks">⚡ 진행 <b>${doing}</b></button>
-    <button class="hud-pill" type="button" data-hud="tasks">⏳ 대기 <b>${waiting}</b></button>
-    <button class="hud-pill is-done" type="button" data-hud="tasks">✅ 완료 <b>${done}</b></button>
-    <button class="hud-pill is-on" type="button" data-hud="status">🟢 출근 <b>${on}명</b></button>
-  `;
 }
 
 function renderChanTabs() {
@@ -1079,7 +1068,8 @@ function wire() {
     if (btn && CHANNELS[btn.dataset.chan]) go('chat', btn.dataset.chan);
   });
 
-  $('#chatHud').addEventListener('click', e => {
+  const hudEl = $('#chatHud');
+  if (hudEl) hudEl.addEventListener('click', e => {
     const b = e.target.closest('[data-hud]');
     if (b) go(b.dataset.hud);
   });
@@ -1527,8 +1517,9 @@ function fitViewport() {
   const isTouchDevice = !window.matchMedia('(pointer: fine)').matches;
   const focused = document.activeElement && document.activeElement.id === 'msgInput';
   const kb = isTouchDevice && (focused || (vv && window.screen && vv.height < window.screen.height * 0.68));
+  const wasKb = document.body.classList.contains('kb-open');
   document.body.classList.toggle('kb-open', !!kb);
-  if (kb) {
+  if (kb && !wasKb) {
     window.scrollTo(0, 0);
     const sc = $('#chatScroll');
     if (sc) requestAnimationFrame(() => { sc.scrollTop = sc.scrollHeight; });
