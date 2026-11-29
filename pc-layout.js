@@ -95,6 +95,16 @@ export function renderPcRoster({ MEMBERS, memState, ROOMS, onSelectMember }) {
   }
 }
 
+const OWNER_LABELS = {
+  daejangnim: '대장님',
+  maeng: '맹대리',
+  daeng: '댕주임',
+  staff4: '밍인턴',
+  jigo: '지고문',
+  keugo: '클고문',
+  gu: '잼이사',
+};
+
 export function renderPcSched({ tasks, schedules }) {
   const host = document.getElementById('pc-sched');
   if (!host) return;
@@ -103,37 +113,61 @@ export function renderPcSched({ tasks, schedules }) {
   const todayStr = new Date().toISOString().slice(0, 10);
 
   // 1) 노션 업무·부수입·패치 작업 중 미완료 건 (개인 일정 제외)
-  Object.entries(tasks || {}).forEach(([id, t]) => {
+  Object.entries(tasks || {}).forEach(([, t]) => {
     if (!t || t.status === 'done') return;
     if (t.category === 'personal') return;
-    const due = t.dueDate || '';
+    const due = String(t.due || t.dueDate || '').trim();
     const isDoing = t.status === 'doing';
-    if (!due && !isDoing && t.priority !== 'high') return;
+    const isApproval = Boolean(t.needsApproval);
+    if (!due && !isDoing && !isApproval && t.priority !== 'high') return;
     const catLabel = t.category === 'work' ? '💼 업무' : (t.category === 'sns' ? '💰 부수입' : '🛠️ 패치');
-    const soon = due && due <= todayStr;
+    const isDate = /^\d{4}-\d{2}-\d{2}/.test(due);
+    const soon = isDate ? due.slice(0, 10) <= todayStr : isDoing;
+    const dateText = isDate ? due.slice(5, 10) : (due || (isApproval ? '결재필요' : '진행 중'));
+    const assignee = t.assigneeName || OWNER_LABELS[t.assignee] || '';
     items.push({
-      sortKey: (due || '9999-99-99') + (isDoing ? '0' : '1'),
-      dateText: due ? due.slice(5) : (isDoing ? '진행 중' : '긴급'),
-      soon: !!soon || isDoing,
+      sortKey: (isDate ? '1-' + due.slice(0, 10) : (isApproval ? '2-' : '3-')) + (isDoing ? '0' : '1'),
+      dateText,
+      soon: Boolean(soon || isApproval),
       title: t.title || '(제목 없음)',
-      meta: [catLabel, t.vendor || '', t.assigneeName || ''].filter(Boolean),
+      meta: [catLabel, t.vendor || '', assignee].filter(Boolean),
     });
   });
 
-  // 2) 비서실 정기 루틴 (schedules)
-  Object.entries(schedules || {}).forEach(([id, s]) => {
-    if (!s || s.paused) return;
-    items.push({
-      sortKey: '8888-' + String(s.time || id),
-      dateText: s.time || '정기',
-      soon: false,
-      title: s.title || id,
-      meta: ['⏰ 루틴', s.owner || ''].filter(Boolean),
-    });
+  // 2) 비서실 정기 루틴 (schedules는 { id: string[] } 또는 객체 형태 모두 지원)
+  Object.entries(schedules || {}).forEach(([id, val]) => {
+    if (!val) return;
+    const owner = OWNER_LABELS[id] || id;
+    if (Array.isArray(val)) {
+      val.forEach((raw, idx) => {
+        const line = String(raw || '').trim();
+        if (!line || line.includes('상시 임원실 대기') || line.includes('상시 자문 대기')) return;
+        const m = line.match(/^((?:매일|매주\s*[월화수목금토일]|[월화수목금토일]|5분마다)\s*(?:\d{1,2}:\d{2}(?:\s*·\s*\d{1,2}:\d{2})*)?)\s*(.+)$/);
+        const timeStr = m ? m[1].trim() : '정기';
+        const titleStr = m ? m[2].trim() : line;
+        items.push({
+          sortKey: '8-' + id + '-' + idx,
+          dateText: timeStr.replace(/^매일\s*/, '').slice(0, 12),
+          soon: false,
+          title: titleStr,
+          meta: ['⏰ 루틴', owner],
+        });
+      });
+      return;
+    }
+    if (typeof val === 'object' && !val.paused) {
+      items.push({
+        sortKey: '8-' + String(val.time || id),
+        dateText: val.time || '정기',
+        soon: false,
+        title: val.title || owner,
+        meta: ['⏰ 루틴', val.owner || owner].filter(Boolean),
+      });
+    }
   });
 
   items.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
-  const shown = items.slice(0, 10);
+  const shown = items.slice(0, 12);
 
   host.innerHTML = `
     <div class="pc-panel-head">

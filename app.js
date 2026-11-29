@@ -3,7 +3,7 @@
    ========================================================= */
 import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v97';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v104';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v105';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -169,6 +169,10 @@ function renderLastSeen() {
 
 const isPcWide = () => window.matchMedia && window.matchMedia('(min-width: 1280px)').matches;
 function coords() { return isPcWide() ? PC_COORDS : COORDS; }
+if (window.matchMedia) {
+  const pcMq = window.matchMedia('(min-width: 1280px)');
+  if (pcMq.addEventListener) pcMq.addEventListener('change', () => renderMap());
+}
 
 /* 움직임 토글 상태를 화면에 반영 */
 function applyMotion() {
