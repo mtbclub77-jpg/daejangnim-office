@@ -429,10 +429,22 @@ function renderComposerSender() {
     : `${s.emoji} <b>${esc(s.label)}</b>으로 발신 중`;
 }
 
+function formatMsgText(raw) {
+  if (!raw) return '';
+  const escaped = esc(raw);
+  return escaped
+    .replace(/https?:\/\/[^\s<]+/g, url => {
+      const clean = url.replace(/[.,!?)]+$/, '');
+      const trail = url.slice(clean.length);
+      return `<a class="m-link" href="${clean}" target="_blank" rel="noopener noreferrer">${clean}</a>${trail}`;
+    })
+    .replace(/@([가-힣A-Za-z0-9_]+)/g, '<span class="m-mention">@$1</span>');
+}
+
 function msgHtml(m) {
   const mb = resolveMsgSender(m.senderId);
   const me = m.senderId === 'daejangnim';
-  const text = m.text ? esc(m.text).replace(/@([가-힣A-Za-z0-9_]+)/g, '<span class="m-mention">@$1</span>') : '';
+  const text = formatMsgText(m.text);
   const imgList = Array.isArray(m.imgs) && m.imgs.length ? m.imgs : (m.img ? [m.img] : []);
   const imgHtml = imgList.length > 1
     ? `<div class="m-imgs">${imgList.map(src => `<img class="m-img" src="${esc(src)}" alt="첨부 사진" loading="lazy">`).join('')}</div>`
@@ -592,6 +604,43 @@ function renderReplyPreview() {
   host.hidden = false;
   const clr = $('#replyClear');
   if (clr) clr.addEventListener('click', () => { state.replyTarget = null; renderReplyPreview(); });
+}
+
+function openMsgActionMenu(msgId, msgEl) {
+  const m = (state.messages[state.channel] || []).find(x => x && x.id === msgId);
+  if (!m) return;
+  const old = $('#msgActionMenu');
+  if (old) old.remove();
+  const menu = document.createElement('div');
+  menu.id = 'msgActionMenu';
+  menu.className = 'msg-menu';
+  menu.innerHTML = `<div class="msg-menu-box" role="dialog" aria-label="메시지 동작 선택">
+    <button type="button" data-act="reply">↩ 답글 달기</button>
+    <button type="button" data-act="copy">📋 전체 복사</button>
+    <button type="button" data-act="select">✍️ 문장 선택하기</button>
+  </div>`;
+  document.body.appendChild(menu);
+  const close = () => menu.remove();
+  menu.addEventListener('click', async e => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) { if (e.target === menu) close(); return; }
+    const act = btn.dataset.act;
+    close();
+    if (act === 'reply') {
+      setReplyTarget(msgId);
+    } else if (act === 'copy') {
+      const txt = m.text || '';
+      try { await navigator.clipboard.writeText(txt); toast('메시지를 복사했습니다'); }
+      catch { toast('복사할 내용이 없거나 브라우저가 막았어요'); }
+    } else if (act === 'select') {
+      const bubble = msgEl && msgEl.querySelector('.m-bubble');
+      if (bubble) {
+        bubble.classList.add('is-select-mode');
+        toast('원하는 문장을 길게 눌러 선택·복사하세요');
+        setTimeout(() => bubble.classList.remove('is-select-mode'), 12000);
+      }
+    }
+  });
 }
 
 function setReplyTarget(msgId) {
@@ -1652,6 +1701,7 @@ function wire() {
   let lpStart = null;
   chatListEl.addEventListener('touchstart', e => {
     const bubble = e.target.closest('.m-bubble');
+    if (bubble && bubble.classList.contains('is-select-mode')) return;
     const msgEl = bubble && bubble.closest('[data-msg-id]');
     if (!msgEl || !msgEl.dataset.msgId || e.target.closest('a,button,.m-quote')) return;
     const t = e.touches && e.touches[0];
@@ -1660,7 +1710,7 @@ function wire() {
     lpTimer = setTimeout(() => {
       lpTimer = null;
       if (navigator.vibrate) try { navigator.vibrate(18); } catch {}
-      setReplyTarget(msgEl.dataset.msgId);
+      openMsgActionMenu(msgEl.dataset.msgId, msgEl);
     }, 420);
   }, { passive: true });
   chatListEl.addEventListener('touchmove', e => {
@@ -1674,10 +1724,11 @@ function wire() {
   chatListEl.addEventListener('touchcancel', () => { clearTimeout(lpTimer); lpTimer = null; }, { passive: true });
   chatListEl.addEventListener('contextmenu', e => {
     const bubble = e.target.closest('.m-bubble');
+    if (bubble && bubble.classList.contains('is-select-mode')) return;
     const msgEl = bubble && bubble.closest('[data-msg-id]');
     if (!msgEl || !msgEl.dataset.msgId || e.target.closest('a')) return;
     e.preventDefault();
-    setReplyTarget(msgEl.dataset.msgId);
+    openMsgActionMenu(msgEl.dataset.msgId, msgEl);
   });
   chatListEl.addEventListener('click', e => {
     const replyBtn = e.target.closest('[data-reply-id]');

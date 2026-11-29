@@ -807,6 +807,21 @@ button{cursor:pointer;border:0;background:none}
 }
 .m-reply-btn:hover,.m-reply-btn:active{color:var(--gold);border-color:rgba(217,187,124,.35);background:rgba(217,187,124,.08)}
 .msg.is-highlight .m-bubble{box-shadow:0 0 0 2px var(--gold);transition:box-shadow .25s ease}
+.m-link{color:#60a5fa;text-decoration:underline;word-break:break-all}
+.m-bubble.is-select-mode .m-text{user-select:text;-webkit-user-select:text;background:rgba(96,165,250,.12);border-radius:6px;padding:2px 4px}
+.msg-menu{
+  position:fixed;inset:0;z-index:110;background:rgba(6,10,18,.55);
+  display:grid;place-items:center;padding:20px;
+}
+.msg-menu-box{
+  width:100%;max-width:260px;border-radius:16px;padding:8px;
+  background:#141f36;border:1px solid var(--line-2);box-shadow:0 20px 44px rgba(0,0,0,.65);
+  display:flex;flex-direction:column;gap:4px;
+}
+.msg-menu-box button{
+  width:100%;padding:11px 12px;border-radius:10px;text-align:left;font-size:13.5px;font-weight:700;color:var(--ink);
+}
+.msg-menu-box button:hover,.msg-menu-box button:active{background:rgba(255,255,255,.07);color:var(--gold)}
 .m-file{
   display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;
   background:rgba(255,255,255,.06);border:1px solid var(--line-2);color:var(--ink);font-size:12.5px;text-decoration:none;
