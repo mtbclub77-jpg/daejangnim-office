@@ -160,7 +160,7 @@ class OfficeNotifyService : Service() {
         val pending = mutableListOf<Triple<String, String, JSONObject>>()
 
         for ((ch, chTitle) in channels) {
-            val u = "$dbUrl/office/channels/$ch/messages.json?orderBy=%22ts%22&limitToLast=5&auth=$token"
+            val u = "$dbUrl/office/channels/$ch/messages.json?orderBy=%22%24key%22&limitToLast=5&auth=$token"
             val conn = (URL(u).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 10_000
                 readTimeout = 10_000

@@ -129,6 +129,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         setContentView(webView)
+        webView.clearCache(false)
         val ch = intent?.getStringExtra("channel")
         webView.loadUrl(if (!ch.isNullOrBlank()) "$baseUrl#chat:$ch" else baseUrl)
 
