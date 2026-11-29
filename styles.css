@@ -539,9 +539,9 @@ button{cursor:pointer;border:0;background:none}
 .mention-meta{display:flex;flex-direction:column;min-width:0}
 .mention-name{font-weight:700;font-size:13px;line-height:1.25}
 .mention-role{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.composer-sender{display:flex;align-items:center;gap:6px;margin-bottom:6px;padding:0 2px;font-size:11px;color:var(--muted);line-height:1.2}
+.composer-sender{display:none;align-items:center;gap:6px;margin-bottom:5px;padding:0 2px;font-size:11px;color:var(--muted);line-height:1.2}
 .composer-sender b{color:var(--gold);font-weight:800}
-.composer-sender.is-proxy{padding:4px 8px;border-radius:8px;background:rgba(240,185,11,.12);border:1px solid rgba(240,185,11,.35);color:#f3ecd9}
+.composer-sender.is-proxy{display:flex;padding:4px 8px;border-radius:8px;background:rgba(240,185,11,.12);border:1px solid rgba(240,185,11,.35);color:#f3ecd9}
 .send-as{display:flex;gap:7px;align-items:center;margin-bottom:7px;overflow-x:auto;scrollbar-width:none}
 .send-as::-webkit-scrollbar{display:none}
 .send-as-lbl{font-size:10.5px;color:var(--muted-2);font-weight:700;flex:none}
@@ -770,7 +770,12 @@ button{cursor:pointer;border:0;background:none}
 .img-modal img{max-width:100%;max-height:88dvh;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
 @media (max-width:759px){
   .foot{display:none}
-  #view-chat .composer{padding:6px 0 calc(6px + var(--sab))}
+  #view-chat .composer{padding:5px 0 calc(2px + max(0px, var(--sab) - 12px))}
+  #view-chat .input-row{gap:6px;align-items:center}
+  #view-chat .attach-btn{width:36px;height:36px;border-radius:50%;font-size:16px}
+  #view-chat #msgInput,#view-chat .input-row .msg-editor{min-height:36px;max-height:96px;padding:7px 12px;border-radius:18px;line-height:1.35}
+  #view-chat .send-btn{height:36px;padding:0 14px;border-radius:18px;font-size:13px}
+  #view-chat .mention-row{display:none}
   #view-chat .sec-head{margin-bottom:4px}
   #view-chat .sec-head p{display:none}
   #view-chat .chat-hud{margin-bottom:5px;gap:4px}

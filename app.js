@@ -1500,7 +1500,7 @@ function fitViewport() {
   document.documentElement.style.setProperty('--app-h', Math.round(h) + 'px');
   document.documentElement.style.setProperty('--app-top', Math.round(top) + 'px');
   const isTouchDevice = !window.matchMedia('(pointer: fine)').matches;
-  const kb = isTouchDevice && vv && window.screen && vv.height < window.screen.height * 0.72;
+  const kb = isTouchDevice && vv && window.innerHeight && vv.height < window.innerHeight - 110;
   const wasKb = document.body.classList.contains('kb-open');
   document.body.classList.toggle('kb-open', !!kb);
   if (kb) {
