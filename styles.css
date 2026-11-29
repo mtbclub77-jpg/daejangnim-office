@@ -704,6 +704,12 @@ button{cursor:pointer;border:0;background:none}
   background:rgba(22,32,54,.92);border:1px solid var(--line-2);font-size:12px;color:var(--mint);
 }
 .attach-preview button{color:var(--muted);font-size:14px;padding:0 4px}
+#view-chat.is-dragover{
+  outline:2px dashed rgba(217,187,124,.75);
+  outline-offset:-6px;
+  border-radius:14px;
+  background:rgba(22,32,54,.45);
+}
 .m-img{display:block;max-width:220px;max-height:220px;border-radius:10px;margin-bottom:6px;cursor:pointer;object-fit:cover}
 .m-file{
   display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;margin-bottom:4px;

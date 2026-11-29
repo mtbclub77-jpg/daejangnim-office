@@ -1,7 +1,7 @@
 /* =========================================================
    app.js — 대장님 비서실 화면 로직
    ========================================================= */
-import { createStore, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v83';
+import { createStore, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v84';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -1093,9 +1093,35 @@ function wire() {
     if (!getMsgText(input).replace(/\n/g, '').trim() && !input.querySelector('img')) input.innerHTML = '';
     autoGrow(input);
   });
-  input.addEventListener('paste', e => {
+  async function handleAttachFile(f) {
+    if (!f) return;
+    try {
+      if (f.type && f.type.startsWith('image/')) {
+        state.pendingAttach = await compressImageFile(f);
+      } else {
+        if (f.size > 1.5 * 1024 * 1024) { toast('파일은 1.5MB 이하만 첨부돼요 (큰 파일은 피클 채팅 이용)'); return; }
+        state.pendingAttach = await readSmallFile(f);
+      }
+      renderAttachPreview();
+      input.focus();
+    } catch {
+      toast('파일을 읽지 못했어요');
+    }
+  }
+  input.addEventListener('paste', async e => {
     const dt = e.clipboardData || window.clipboardData;
     if (!dt) return;
+    const items = dt.items ? Array.from(dt.items) : [];
+    const imgItem = items.find(it => it.kind === 'file' && it.type && it.type.startsWith('image/'));
+    const fileItem = imgItem || (dt.files && dt.files.length ? { getAsFile: () => dt.files[0] } : null);
+    if (fileItem) {
+      const f = fileItem.getAsFile();
+      if (f) {
+        e.preventDefault();
+        await handleAttachFile(f);
+        return;
+      }
+    }
     const txt = dt.getData('text/plain');
     if (txt == null) return;
     e.preventDefault();
@@ -1132,18 +1158,36 @@ function wire() {
     $('#fileInput').addEventListener('change', async e => {
       const f = e.target.files && e.target.files[0];
       e.target.value = '';
-      if (!f) return;
-      try {
-        if (f.type && f.type.startsWith('image/')) {
-          state.pendingAttach = await compressImageFile(f);
-        } else {
-          if (f.size > 1.5 * 1024 * 1024) { toast('파일은 1.5MB 이하만 첨부돼요 (큰 파일은 피클 채팅 이용)'); return; }
-          state.pendingAttach = await readSmallFile(f);
-        }
-        renderAttachPreview();
-      } catch {
-        toast('파일을 읽지 못했어요');
-      }
+      await handleAttachFile(f);
+    });
+  }
+  const chatDropZone = $('#view-chat');
+  if (chatDropZone) {
+    let dragDepth = 0;
+    const hasFiles = e => e.dataTransfer && e.dataTransfer.types && Array.from(e.dataTransfer.types).includes('Files');
+    chatDropZone.addEventListener('dragenter', e => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      dragDepth += 1;
+      chatDropZone.classList.add('is-dragover');
+    });
+    chatDropZone.addEventListener('dragover', e => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+      chatDropZone.classList.add('is-dragover');
+    });
+    chatDropZone.addEventListener('dragleave', e => {
+      if (!hasFiles(e)) return;
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) chatDropZone.classList.remove('is-dragover');
+    });
+    chatDropZone.addEventListener('drop', async e => {
+      e.preventDefault();
+      dragDepth = 0;
+      chatDropZone.classList.remove('is-dragover');
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) await handleAttachFile(f);
     });
   }
   $('#chatList').addEventListener('click', e => {
