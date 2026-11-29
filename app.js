@@ -3,8 +3,8 @@
    ========================================================= */
 import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v97';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v108';
-import { renderSnsDashboard } from './sns-dashboard.js?v108';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v109';
+import { renderSnsDashboard } from './sns-dashboard.js?v109';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -80,7 +80,13 @@ function memState(id) {
   const m = memberById(id), s = state.members[id] || {};
   const rawRoom = s.room === 'exec' ? 'meeting' : s.room;
   const room = (rawRoom && ROOMS[rawRoom]) ? rawRoom : m.defaultRoom;
-  return { status: s.status || m.defaultStatus, room };
+  return {
+    status: s.status || m.defaultStatus,
+    room,
+    lastPollAt: Number(s.lastPollAt) || 0,
+    lastResponseAt: Number(s.lastResponseAt) || 0,
+    currentTask: typeof s.currentTask === 'string' ? s.currentTask : '',
+  };
 }
 function statusPillCls(status, active = true) {
   if (!active) return 'empty';
@@ -141,6 +147,12 @@ function renderMap() {
 
   renderOverlay();
   renderMiniList();
+  renderPcRosterNow();
+  if (state.activeRoom) renderRoomSheet(state.activeRoom);
+}
+
+/* PC 좌측 조직도 — 비서별 상태·최근 응답 시간 카드 */
+function renderPcRosterNow() {
   renderPcRoster({
     MEMBERS,
     memState,
@@ -150,7 +162,6 @@ function renderMap() {
       if (m && typeof insertMention === 'function') insertMention(m.label);
     },
   });
-  if (state.activeRoom) renderRoomSheet(state.activeRoom);
 }
 
 /* 배너의 마지막 활동 줄만 갱신 — 메시지·작업·메모가 늦게 로드돼도 바로 반영 */
@@ -173,7 +184,7 @@ const isPcWide = () => window.matchMedia && window.matchMedia('(min-width: 1280p
 function coords() { return isPcWide() ? PC_COORDS : COORDS; }
 if (window.matchMedia) {
   const pcMq = window.matchMedia('(min-width: 1280px)');
-  if (pcMq.addEventListener) pcMq.addEventListener('change', () => renderMap());
+  if (pcMq.addEventListener) pcMq.addEventListener('change', () => { renderMap(); applyRoute(); });
 }
 
 /* 움직임 토글 상태를 화면에 반영 */
@@ -1095,7 +1106,9 @@ function renderSns() {
 function applyRoute() {
   const raw = location.hash.replace(/^#/, '') || 'map';
   const [v, ch] = raw.split('/');
-  const view = ['map', 'chat', 'tasks', 'status', 'limits', 'library', 'sns'].includes(v) ? v : 'map';
+  let view = ['map', 'chat', 'tasks', 'status', 'limits', 'library', 'sns'].includes(v) ? v : 'map';
+  // PC(1280px+)에서는 사무실·작업보드 탭을 감추고 회의실을 기본 화면으로 쓴다 (중앙=회의실, 우측=작업보드 고정)
+  if (isPcWide() && (view === 'map' || view === 'tasks')) view = 'chat';
   if (view === 'chat') {
     state.channel = (ch && CHANNELS[ch]) ? ch : (CHANNELS[state.channel] ? state.channel : 'command');
   }
@@ -1691,6 +1704,8 @@ function subscribe() {
   store.watch('heartbeat', v => { state.heartbeat = v || null; renderHeartbeat(); });
   store.watch('briefing', v => { state.briefing = v || null; renderBriefing(); });
   setInterval(renderHeartbeat, 30000);
+  // 좌측 조직도의 '3분 전 응답' 같은 경과 시간을 1분마다 새로 고칩니다
+  setInterval(() => { if (isPcWide()) renderPcRosterNow(); }, 60000);
   Object.keys(CHANNELS).forEach(ch => {
     store.watch(`channels/${ch}/messages`, v => onMessages(ch, v), null, { limit: MSG_LIMIT });
   });

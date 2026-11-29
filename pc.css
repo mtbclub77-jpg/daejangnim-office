@@ -5,6 +5,8 @@
 
 .plan-pc { display: none; }
 .pc-panel { display: none; }
+/* PC 전용 나열 탭은 1279px 이하(모바일·태블릿)에서는 기존 탭 구성 그대로 */
+.tab-pc-only { display: none; }
 
 @media (min-width: 1280px) {
   .app {
@@ -24,15 +26,28 @@
     margin-bottom: 0;
   }
 
-  /* PC에서는 3단이 한 화면에 모두 보이므로 상단 탭은 보조 화면 전환용 컴팩트 바 */
+  /* PC에서는 3단이 한 화면에 모두 보이므로 상단 탭은 보조 화면 전환용 컴팩트 바
+     — 사무실(오피스맵)·작업보드·더보기는 이미 중앙/우측에 있어 감추고,
+       회의실 · 조직도 · 출퇴근 · 자료함 · SNS 수익화 5개를 그대로 나열한다 */
   .tabs {
     flex: 0 0 auto;
     margin: 0;
     padding: 4px;
-    max-width: 520px;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
     align-self: flex-start;
   }
-  .tabs .tab { padding: 6px 12px; font-size: 12.5px; }
+  .tabs::-webkit-scrollbar { width: 0; height: 0; }
+  .tabs .tab { flex: 0 0 auto; padding: 6px 12px; font-size: 12.5px; gap: 6px; }
+  #tabs [data-view="map"],
+  #tabs [data-view="tasks"],
+  #tabs .tab-more-wrap { display: none !important; }
+  #tabs .tab-pc-only { display: flex; }
 
   .views {
     flex: 1 1 0;
@@ -229,6 +244,21 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  /* 비서별 최근 응답/확인 경과 시간 */
+  .pc-member-resp {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10.5px;
+    font-weight: 600;
+    margin-top: 3px;
+    color: #7dd3fc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pc-member-resp.is-poll { color: #94a3b8; }
+  .pc-member-resp.is-stale { color: #fbbf24; }
   .pc-badge {
     flex: 0 0 auto;
     font-size: 10px;

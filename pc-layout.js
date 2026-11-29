@@ -46,6 +46,37 @@ function statusBadgeCls(st, active, chief) {
   return 'is-on';
 }
 
+/* 경과 시간 표기 — '방금', '3분 전', '1시간 전', '2일 전' */
+function agoText(ts, now) {
+  const d = Math.max(0, now - ts);
+  if (d < 60 * 1000) return '방금';
+  if (d < 60 * 60 * 1000) return `${Math.floor(d / 60000)}분 전`;
+  if (d < 24 * 60 * 60 * 1000) return `${Math.floor(d / 3600000)}시간 전`;
+  return `${Math.floor(d / 86400000)}일 전`;
+}
+
+/* 비서 카드용 최근 응답 시간 — lastResponseAt 우선, 없으면 lastPollAt으로 '확인' 보조 표기 */
+function respInfo(st, now) {
+  const s = st || {};
+  const resp = Number(s.lastResponseAt) || 0;
+  const poll = Number(s.lastPollAt) || 0;
+  const ts = resp || poll;
+  if (!ts) return null;
+  const stale = s.status !== '한도 소진' && (now - ts) > 11 * 60 * 1000;
+  return {
+    text: `${agoText(ts, now)} ${resp ? '응답' : '확인'}`,
+    kind: resp ? 'resp' : 'poll',
+    stale,
+    ts,
+  };
+}
+
+function absTime(ts) {
+  const d = new Date(ts);
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
 export function renderPcRoster({ MEMBERS, memState, ROOMS, onSelectMember }) {
   const host = document.getElementById('pc-roster');
   if (!host) return;
@@ -62,6 +93,9 @@ export function renderPcRoster({ MEMBERS, memState, ROOMS, onSelectMember }) {
     const label = m.chief ? '총괄' : st.status;
     const cls = statusBadgeCls(st.status, m.active, m.chief);
     const task = st.currentTask ? esc(st.currentTask) : `${esc(room)} · ${esc(m.role || '')}`;
+    const isStaff = !m.chief && !m.advisor;
+    const resp = isStaff ? respInfo(st, Date.now()) : null;
+    const respCls = resp ? ['pc-member-resp', resp.kind === 'poll' ? 'is-poll' : '', resp.stale ? 'is-stale' : ''].filter(Boolean).join(' ') : '';
     return `<button class="pc-member-card" type="button" data-pc-member="${esc(m.id)}" title="${esc(m.label)} 멘션">
       <span class="pc-member-ava">${avatarSvg(m, 34)}</span>
       <span class="pc-member-info">
@@ -70,6 +104,7 @@ export function renderPcRoster({ MEMBERS, memState, ROOMS, onSelectMember }) {
           <span class="pc-badge ${cls}">${esc(label)}</span>
         </span>
         <span class="pc-member-role">${esc(room)} · ${esc(m.role || '')}</span>
+        ${resp ? `<span class="${respCls}" title="${esc(absTime(resp.ts))} ${resp.kind === 'resp' ? '응답' : '폴링 확인'}">${resp.kind === 'resp' ? '💬' : '👀'} ${esc(resp.text)}</span>` : ''}
         ${st.currentTask ? `<span class="pc-member-task">${task}</span>` : ''}
       </span>
     </button>`;
