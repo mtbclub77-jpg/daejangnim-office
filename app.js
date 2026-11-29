@@ -5,6 +5,9 @@ import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STAT
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
 import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v111';
 import { renderSnsDashboard } from './sns-dashboard.js?v111';
+import { renderSalesDashboard } from './sales-dashboard.js?v118';
+
+const OWNER_UID = 'Dn2QuQ2arhceC2vmUWqYPNgAJRt1';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -1162,17 +1165,27 @@ function renderSns() {
   });
 }
 
+function renderSales() {
+  if (!state.isOwner) return;
+  const host = $('#view-sales');
+  if (!host) return;
+  renderSalesDashboard({ host, data: state.privateSales });
+}
+
 function applyRoute() {
   const raw = location.hash.replace(/^#/, '') || 'map';
   const [v, ch] = raw.split('/');
-  let view = ['map', 'chat', 'tasks', 'status', 'limits', 'library', 'sns'].includes(v) ? v : 'map';
+  const allowed = state.isOwner
+    ? ['map', 'chat', 'tasks', 'status', 'limits', 'library', 'sns', 'sales']
+    : ['map', 'chat', 'tasks', 'status', 'limits', 'library', 'sns'];
+  let view = allowed.includes(v) ? v : 'map';
   // PC(1280px+)에서는 사무실·작업보드 탭을 감추고 회의실을 기본 화면으로 쓴다 (중앙=회의실, 우측=작업보드 고정)
   if (isPcWide() && (view === 'map' || view === 'tasks')) view = 'chat';
   if (view === 'chat') {
     state.channel = (ch && CHANNELS[ch]) ? ch : (CHANNELS[state.channel] ? state.channel : 'command');
   }
   state.view = view;
-  const MORE_LABELS = { status: '조직도', limits: '출퇴근', library: '자료함', sns: 'SNS 수익화' };
+  const MORE_LABELS = { status: '조직도', limits: '출퇴근', library: '자료함', sns: 'SNS 수익화', sales: '회사 매출' };
   $$('.tab[data-view]').forEach(b => {
     const on = b.dataset.view === view;
     b.classList.toggle('is-on', on);
@@ -1813,6 +1826,9 @@ function subscribe() {
   store.watch('schedules', v => { state.schedules = v || {}; refreshStatusSeen(); renderPcSched({ tasks: state.tasks, schedules: state.schedules }); });
   store.watch('heartbeat', v => { state.heartbeat = v || null; renderHeartbeat(); });
   store.watch('briefing', v => { state.briefing = v || null; renderBriefing(); });
+  if (state.isOwner && store.watchRoot) {
+    store.watchRoot('privateSales/golfzon', v => { state.privateSales = v || null; renderSales(); });
+  }
   setInterval(renderHeartbeat, 30000);
   // 좌측 조직도의 '3분 전 응답' 같은 경과 시간을 1분마다 새로 고칩니다
   setInterval(() => { if (isPcWide()) renderPcRosterNow(); }, 60000);
@@ -1941,6 +1957,10 @@ async function boot() {
   await ensureUnlocked();
   try {
     const u = authCtrl && await authCtrl.waitForUser();
+    state.isOwner = Boolean(u && u.uid === OWNER_UID);
+    document.querySelectorAll('[data-view="sales"], #view-sales').forEach(el => {
+      el.hidden = !state.isOwner;
+    });
     if (window.AndroidBridge && typeof window.AndroidBridge.onAuth === 'function' && u && u.refreshToken) {
       window.AndroidBridge.onAuth(u.refreshToken, FIREBASE_CONFIG.apiKey || '', FIREBASE_CONFIG.databaseURL || '');
     }

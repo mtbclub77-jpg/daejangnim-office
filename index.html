@@ -15,8 +15,8 @@
 <link rel="icon" href="assets/favicon-32.png?v112" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/icon-192.png?v112" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v112" sizes="180x180">
-<link rel="stylesheet" href="styles.css?v117">
-<link rel="stylesheet" href="pc.css?v111">
+<link rel="stylesheet" href="styles.css?v118">
+<link rel="stylesheet" href="pc.css?v118">
 </head>
 <body>
 
@@ -74,6 +74,7 @@
         <button class="tab-more-item" data-view="limits" role="menuitem" type="button"><span>⚡</span><span>출퇴근</span></button>
         <button class="tab-more-item" data-view="library" role="menuitem" type="button"><span>📚</span><span>자료함</span></button>
         <button class="tab-more-item" data-view="sns" role="menuitem" type="button"><span>📊</span><span>SNS 수익화</span></button>
+        <button class="tab-more-item" data-view="sales" role="menuitem" type="button" hidden><span>⛳</span><span>회사 매출</span></button>
       </div>
     </div>
     <!-- PC(1280px+) 전용: 사무실·작업보드·더보기 대신 5개 탭을 위쪽에 그대로 나열 (1279px 이하에서는 숨김) -->
@@ -81,6 +82,7 @@
     <button class="tab tab-pc-only" data-view="limits"  role="tab" aria-selected="false"><span class="ti">⚡</span><span class="tt">출퇴근</span></button>
     <button class="tab tab-pc-only" data-view="library" role="tab" aria-selected="false"><span class="ti">📚</span><span class="tt">자료함</span></button>
     <button class="tab tab-pc-only" data-view="sns"     role="tab" aria-selected="false"><span class="ti">📊</span><span class="tt">SNS 수익화</span></button>
+    <button class="tab tab-pc-only" data-view="sales"   role="tab" aria-selected="false" hidden><span class="ti">⛳</span><span class="tt">회사 매출</span></button>
   </nav>
 
   <div class="hb-warn" id="hbWarn" hidden></div>
@@ -382,6 +384,9 @@
       <div class="lib-list" id="libList"></div>
     </section>
 
+    <!-- ================= 회사 매출 (대장님 전용) ================= -->
+    <section class="view" id="view-sales" role="tabpanel" hidden></section>
+
     <!-- ================= SNS 4채널 수익화 ================= -->
     <section class="view" id="view-sns" role="tabpanel"></section>
 
@@ -400,6 +405,6 @@
   <button class="img-modal-close" id="imgModalClose" type="button" aria-label="이미지 닫기">✕</button>
   <img id="imgModalSrc" alt="첨부 이미지 확대">
 </div>
-<script type="module" src="app.js?v117"></script>
+<script type="module" src="app.js?v118"></script>
 </body>
 </html>

@@ -112,6 +112,11 @@ class FirebaseStore {
       snap => cb(snap.val()),
       err => { console.warn('[fb]', path, err); onErr && onErr(err); });
   }
+  watchRoot(absPath, cb, onErr) {
+    return this.mod.onValue(this.mod.ref(this.db, absPath),
+      snap => cb(snap.val()),
+      err => { console.warn('[fb-root]', absPath, err); onErr && onErr(err); });
+  }
   async get(path) {
     const snap = await this.mod.get(this._ref(path));
     return snap.val();
@@ -196,6 +201,10 @@ class LocalStore {
     this.watchers.add(w);
     queueMicrotask(() => cb(read()));
     return () => this.watchers.delete(w);
+  }
+  watchRoot(absPath, cb) {
+    queueMicrotask(() => cb(null));
+    return () => {};
   }
   async get(path) { return this._read(path); }
   async set(path, val) { this._write(path, val); this._save(); }

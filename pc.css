@@ -101,7 +101,8 @@
   body.pc-subview #view-status.is-on,
   body.pc-subview #view-limits.is-on,
   body.pc-subview #view-library.is-on,
-  body.pc-subview #view-sns.is-on {
+  body.pc-subview #view-sns.is-on,
+  body.pc-subview #view-sales.is-on {
     display: flex !important;
     flex-direction: column;
     grid-column: 2;
