@@ -110,11 +110,15 @@ export function renderSalesDashboard({ host, data }) {
     </div>
 
     <div class="sales-rem-bar">
+      <div><span>월 풀케파</span><b>${esc(fmtNum(kpi.monthFullCapa, '팀'))}</b></div>
+      <div><span>총 예약팀수</span><b>${esc(fmtNum(kpi.monthReservedTeams, '팀'))}</b></div>
+      <div><span>실 내장팀수</span><b>${esc(fmtNum(kpi.monthActualTeams, '팀'))}</b></div>
       <div><span>잔여 영업일</span><b>${esc(fmtNum(kpi.remainingDays, '일'))}</b></div>
-      <div><span>가용팀</span><b>${esc(fmtNum(avail, '팀'))}</b></div>
-      <div><span>예약팀</span><b>${esc(fmtNum(reserved, '팀'))}</b></div>
+      <div><span>잔여 가용팀</span><b>${esc(fmtNum(avail, '팀'))}</b></div>
       <div><span>잔여타임</span><b>${esc(fmtNum(openTeams, '팀'))}</b></div>
       <div><span>팀당 평균</span><b>${esc(fmtMoney(kpi.avgPerTeam))}</b></div>
+      <div><span>골프객단가</span><b>${esc(fmtMoney(kpi.golfAvgPerPerson))}</b></div>
+      <div><span>월 가동률</span><b>${esc(fmtRate(kpi.monthOccRate))}</b></div>
     </div>
 
     <div class="card sales-trend-card">
