@@ -3,6 +3,7 @@
    ========================================================= */
 import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v97';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v104';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -138,6 +139,15 @@ function renderMap() {
 
   renderOverlay();
   renderMiniList();
+  renderPcRoster({
+    MEMBERS,
+    memState,
+    ROOMS,
+    onSelectMember: id => {
+      const m = memberById(id);
+      if (m && typeof insertMention === 'function') insertMention(m.label);
+    },
+  });
   if (state.activeRoom) renderRoomSheet(state.activeRoom);
 }
 
@@ -157,7 +167,8 @@ function renderLastSeen() {
   }).join('');
 }
 
-function coords() { return COORDS; }
+const isPcWide = () => window.matchMedia && window.matchMedia('(min-width: 1280px)').matches;
+function coords() { return isPcWide() ? PC_COORDS : COORDS; }
 
 /* 움직임 토글 상태를 화면에 반영 */
 function applyMotion() {
@@ -1076,6 +1087,7 @@ function applyRoute() {
   if (moreLabel) moreLabel.textContent = MORE_LABELS[view] || '더보기';
   $$('.tab-more-item').forEach(b => b.classList.toggle('is-on', b.dataset.view === view));
   $$('.view').forEach(s => s.classList.toggle('is-on', s.id === 'view-' + view));
+  document.body.classList.toggle('pc-subview', Boolean(MORE_LABELS[view]));
 
   if (view === 'chat') { markChannelSeen(state.channel); renderChat(true); }
   if (view === 'map') renderMap();
@@ -1643,10 +1655,10 @@ function subscribe() {
     state.loaded = true;
     renderMap(); renderStatus(); renderChat();
   });
-  store.watch('tasks', v => { state.tasks = v || {}; renderTasks(); renderBriefing(); renderLastSeen(); refreshStatusSeen(); });
+  store.watch('tasks', v => { state.tasks = v || {}; renderTasks(); renderBriefing(); renderLastSeen(); refreshStatusSeen(); renderPcSched({ tasks: state.tasks, schedules: state.schedules }); });
   store.watch('library', v => { state.library = v || {}; renderLibrary(); renderLastSeen(); refreshStatusSeen(); });
   store.watch('limits', v => { state.limits = v || {}; renderLimits(); });
-  store.watch('schedules', v => { state.schedules = v || {}; refreshStatusSeen(); });
+  store.watch('schedules', v => { state.schedules = v || {}; refreshStatusSeen(); renderPcSched({ tasks: state.tasks, schedules: state.schedules }); });
   store.watch('heartbeat', v => { state.heartbeat = v || null; renderHeartbeat(); });
   store.watch('briefing', v => { state.briefing = v || null; renderBriefing(); });
   setInterval(renderHeartbeat, 30000);
@@ -1783,6 +1795,7 @@ async function boot() {
   renderChat();
   wire();
   const logoutBtn = $('#logoutBtn');
+  window.addEventListener('resize', () => { renderOverlay(); });
   if (logoutBtn && authCtrl) {
     logoutBtn.addEventListener('click', async () => {
       if (!confirm('비서실에서 로그아웃하시겠어요?')) return;

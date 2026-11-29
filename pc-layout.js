@@ -1,0 +1,155 @@
+/* =========================================================
+   pc-layout.js — PC 3단 레이아웃(1280px+) 전용 좌표·아바타·패널 렌더러
+   ========================================================= */
+
+export const PC_COORDS = {
+  meeting: { label: [12.5, 12], anchor: [12.5, 56], slots: [[6.5, 42], [18.5, 42], [12.5, 72]], owners: ['jigo', 'keugo', 'gu'] },
+  command: { label: [37.5, 12], anchor: [37.5, 58], slots: [[37.5, 54]], owners: ['daejangnim'] },
+  work:    { label: [63.5, 12], anchor: [63.5, 58], slots: [[56, 46], [71, 46], [63.5, 74]], owners: ['maeng', 'daeng', 'staff4'] },
+  lounge:  { label: [89, 12],   anchor: [89, 58],   slots: [[89, 44], [89, 72]] },
+};
+
+const AVA_PALETTE = {
+  daejangnim: { bg: '#1e3a5f', ring: '#fbbf24', hair: '#0f172a', shirt: '#1d4ed8', badge: '👑' },
+  maeng:      { bg: '#172e4d', ring: '#60a5fa', hair: '#1e293b', shirt: '#2563eb', badge: '' },
+  daeng:      { bg: '#2b2a3d', ring: '#f59e0b', hair: '#334155', shirt: '#d97706', badge: '' },
+  staff4:     { bg: '#13313b', ring: '#34d399', hair: '#0f172a', shirt: '#0d9488', badge: '' },
+  jigo:       { bg: '#1a2842', ring: '#7dd3fc', hair: '#334155', shirt: '#0284c7', badge: '' },
+  keugo:      { bg: '#21293d', ring: '#94a3b8', hair: '#475569', shirt: '#475569', badge: '' },
+  gu:         { bg: '#192c3e', ring: '#38bdf8', hair: '#1e293b', shirt: '#0369a1', badge: '' },
+};
+
+/* 2안 일러스트 스타일 1차 flat SVG 아바타 (네이비·차콜 톤) */
+export function avatarSvg(member, size = 34) {
+  const id = (member && member.id) || 'staff4';
+  const p = AVA_PALETTE[id] || { bg: '#1e293b', ring: '#64748b', hair: '#0f172a', shirt: '#334155', badge: '' };
+  const s = Number(size) || 34;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true">
+    <circle cx="20" cy="20" r="18.5" fill="${p.bg}" stroke="${p.ring}" stroke-width="1.6"/>
+    <path d="M9 34c1.5-6.2 6-9.5 11-9.5s9.5 3.3 11 9.5" fill="${p.shirt}"/>
+    <circle cx="20" cy="17" r="6.4" fill="#f1d2b6"/>
+    <path d="M13.5 16.5c0-4.2 3-7 6.5-7s6.5 2.8 6.5 7c-1.4-2-3.6-2.8-6.5-2.8s-5.1.8-6.5 2.8z" fill="${p.hair}"/>
+    <circle cx="17.8" cy="17.4" r="0.9" fill="#0f172a"/>
+    <circle cx="22.2" cy="17.4" r="0.9" fill="#0f172a"/>
+    <path d="M18.2 20.2c1.1.9 2.5.9 3.6 0" fill="none" stroke="#9a6b52" stroke-width="1.1" stroke-linecap="round"/>
+  </svg>`;
+}
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+function statusBadgeCls(st, active, chief) {
+  if (chief) return 'is-on';
+  if (!active) return 'is-off';
+  if (st === '작업 중') return 'is-busy';
+  if (st === '한도 소진') return 'is-off';
+  if (st === '자문 대기') return 'is-adv';
+  return 'is-on';
+}
+
+export function renderPcRoster({ MEMBERS, memState, ROOMS, onSelectMember }) {
+  const host = document.getElementById('pc-roster');
+  if (!host) return;
+
+  const activeMembers = MEMBERS.filter(m => m.active);
+  const chief = activeMembers.filter(m => m.chief);
+  const staff = activeMembers.filter(m => !m.chief && !m.advisor);
+  const advisors = activeMembers.filter(m => m.advisor);
+  const workingCount = staff.filter(m => memState(m.id).status === '작업 중').length;
+
+  const card = m => {
+    const st = memState(m.id);
+    const room = (ROOMS[st.room] && ROOMS[st.room].name) || '사무실';
+    const label = m.chief ? '총괄' : st.status;
+    const cls = statusBadgeCls(st.status, m.active, m.chief);
+    const task = st.currentTask ? esc(st.currentTask) : `${esc(room)} · ${esc(m.role || '')}`;
+    return `<button class="pc-member-card" type="button" data-pc-member="${esc(m.id)}" title="${esc(m.label)} 멘션">
+      <span class="pc-member-ava">${avatarSvg(m, 34)}</span>
+      <span class="pc-member-info">
+        <span class="pc-member-top">
+          <span class="pc-member-name">${m.chief ? '👑 ' : ''}${esc(m.label)}</span>
+          <span class="pc-badge ${cls}">${esc(label)}</span>
+        </span>
+        <span class="pc-member-role">${esc(room)} · ${esc(m.role || '')}</span>
+        ${st.currentTask ? `<span class="pc-member-task">${task}</span>` : ''}
+      </span>
+    </button>`;
+  };
+
+  host.innerHTML = `
+    <div class="pc-panel-head">
+      <span class="pc-panel-title">🏢 비서실 조직</span>
+      <span class="pc-panel-sub">작업 중 ${workingCount}명</span>
+    </div>
+    <div class="pc-sec-label">대표</div>
+    ${chief.map(card).join('')}
+    <div class="pc-sec-label">비서진 (3인)</div>
+    ${staff.map(card).join('')}
+    <div class="pc-sec-label">고문 · 이사</div>
+    ${advisors.map(card).join('')}
+  `;
+
+  if (typeof onSelectMember === 'function') {
+    host.querySelectorAll('[data-pc-member]').forEach(btn => {
+      btn.addEventListener('click', () => onSelectMember(btn.getAttribute('data-pc-member')));
+    });
+  }
+}
+
+export function renderPcSched({ tasks, schedules }) {
+  const host = document.getElementById('pc-sched');
+  if (!host) return;
+
+  const items = [];
+  const todayStr = new Date().toISOString().slice(0, 10);
+
+  // 1) 노션 업무·부수입·패치 작업 중 미완료 건 (개인 일정 제외)
+  Object.entries(tasks || {}).forEach(([id, t]) => {
+    if (!t || t.status === 'done') return;
+    if (t.category === 'personal') return;
+    const due = t.dueDate || '';
+    const isDoing = t.status === 'doing';
+    if (!due && !isDoing && t.priority !== 'high') return;
+    const catLabel = t.category === 'work' ? '💼 업무' : (t.category === 'sns' ? '💰 부수입' : '🛠️ 패치');
+    const soon = due && due <= todayStr;
+    items.push({
+      sortKey: (due || '9999-99-99') + (isDoing ? '0' : '1'),
+      dateText: due ? due.slice(5) : (isDoing ? '진행 중' : '긴급'),
+      soon: !!soon || isDoing,
+      title: t.title || '(제목 없음)',
+      meta: [catLabel, t.vendor || '', t.assigneeName || ''].filter(Boolean),
+    });
+  });
+
+  // 2) 비서실 정기 루틴 (schedules)
+  Object.entries(schedules || {}).forEach(([id, s]) => {
+    if (!s || s.paused) return;
+    items.push({
+      sortKey: '8888-' + String(s.time || id),
+      dateText: s.time || '정기',
+      soon: false,
+      title: s.title || id,
+      meta: ['⏰ 루틴', s.owner || ''].filter(Boolean),
+    });
+  });
+
+  items.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+  const shown = items.slice(0, 10);
+
+  host.innerHTML = `
+    <div class="pc-panel-head">
+      <span class="pc-panel-title">📅 업무 · 일정 브리핑</span>
+      <span class="pc-panel-sub">${items.length}건</span>
+    </div>
+    <div class="pc-sched-list">
+      ${shown.length ? shown.map(it => `
+        <div class="pc-sched-item">
+          <span class="pc-sched-date ${it.soon ? 'is-soon' : ''}">${esc(it.dateText)}</span>
+          <div class="pc-sched-body">
+            <div class="pc-sched-title" title="${esc(it.title)}">${esc(it.title)}</div>
+            ${it.meta.length ? `<div class="pc-sched-meta">${it.meta.map(m => `<span>${esc(m)}</span>`).join('')}</div>` : ''}
+          </div>
+        </div>
+      `).join('') : '<div class="pc-sched-empty">표시할 예정 일정이 없습니다.</div>'}
+    </div>
+  `;
+}

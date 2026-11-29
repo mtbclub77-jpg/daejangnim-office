@@ -1,0 +1,321 @@
+/* =========================================================
+   pc.css — 1280px 이상 PC 전체 화면 3단 Grid 확장 (네이비·차콜 톤)
+   모바일(1279px 이하) 및 styles.css 기본 레이아웃은 건드리지 않습니다.
+   ========================================================= */
+
+.plan-pc { display: none; }
+.pc-panel { display: none; }
+
+@media (min-width: 1280px) {
+  .app {
+    max-width: none;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    padding: 10px 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .topbar {
+    flex: 0 0 auto;
+    padding: 6px 14px;
+    margin-bottom: 0;
+  }
+
+  /* PC에서는 3단이 한 화면에 모두 보이므로 상단 탭은 보조 화면 전환용 컴팩트 바 */
+  .tabs {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 4px;
+    max-width: 520px;
+    align-self: flex-start;
+  }
+  .tabs .tab { padding: 6px 12px; font-size: 12.5px; }
+
+  .views {
+    flex: 1 1 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: clamp(240px, 16vw, 300px) minmax(0, 1fr) clamp(380px, 27vw, 520px);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  /* ── 좌측 컬럼: 조직도 · 비서 상태 패널 ── */
+  .pc-roster {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    grid-column: 1;
+    grid-row: 1 / -1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(19, 29, 49, .94), rgba(13, 21, 36, .96));
+    border: 1px solid #263450;
+    scrollbar-width: thin;
+  }
+
+  /* ── 중앙 상단: 가로 4방 일렬 오피스맵 ── */
+  #view-map {
+    display: flex !important;
+    flex-direction: column;
+    grid-column: 2;
+    grid-row: 1;
+    min-height: 0;
+    padding: 10px 12px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(18, 28, 48, .92), rgba(13, 20, 35, .94));
+    border: 1px solid #263450;
+  }
+  #view-map .banner-compact,
+  #view-map .brief-card,
+  #view-map .map-side,
+  #view-map .legend {
+    display: none;
+  }
+  #view-map .chip-row {
+    margin: 0 0 6px;
+    gap: 6px;
+  }
+  #view-map .map-grid {
+    display: block;
+    margin: 0;
+  }
+  #view-map .map-main { width: 100%; }
+  #view-map .stage {
+    aspect-ratio: 1200 / 340;
+    max-height: 235px;
+    width: 100%;
+    margin: 0 auto;
+    border-radius: 14px;
+  }
+  #view-map .plan-mobile { display: none; }
+  #view-map .plan-pc { display: block; width: 100%; height: 100%; }
+
+  /* ── 중앙 하단: 회의실 ── */
+  #view-chat {
+    display: flex !important;
+    flex-direction: column;
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 0;
+    padding: 10px 12px 10px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(17, 26, 44, .92), rgba(12, 19, 33, .95));
+    border: 1px solid #263450;
+  }
+  #view-chat .chan-head { padding: 0 2px 6px; }
+  #view-chat .composer { padding: 8px 0 2px; }
+  #view-chat .mention-row { margin-top: 6px; }
+
+  /* 보조 뷰(조직도/출퇴근/자료함) 선택 시 중앙 하단 전환 */
+  body.pc-subview #view-chat { display: none !important; }
+  body.pc-subview #view-status.is-on,
+  body.pc-subview #view-limits.is-on,
+  body.pc-subview #view-library.is-on {
+    display: flex !important;
+    flex-direction: column;
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(17, 26, 44, .94), rgba(12, 19, 33, .96));
+    border: 1px solid #263450;
+  }
+
+  /* ── 우측 상단: 일정 합성 패널 (#pc-sched) ── */
+  .pc-sched {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    grid-column: 3;
+    grid-row: 1;
+    max-height: 280px;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(19, 29, 49, .94), rgba(13, 21, 36, .96));
+    border: 1px solid #263450;
+    scrollbar-width: thin;
+  }
+
+  /* ── 우측 하단: 작업보드 (#view-tasks) ── */
+  #view-tasks {
+    display: flex !important;
+    flex-direction: column;
+    grid-column: 3;
+    grid-row: 2;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(17, 26, 44, .94), rgba(12, 19, 33, .96));
+    border: 1px solid #263450;
+    scrollbar-width: thin;
+  }
+  #view-tasks .sec-head { margin-bottom: 8px; }
+  #view-tasks .task-cat-tabs { margin-bottom: 8px; }
+
+  .foot { display: none; }
+
+  /* ── PC 패널 내부 타이포 · 카드 ── */
+  .pc-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(56, 78, 118, .35);
+  }
+  .pc-panel-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #e2e8f0;
+    letter-spacing: -.01em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pc-panel-sub {
+    font-size: 11px;
+    color: #8fa3c7;
+    font-weight: 600;
+  }
+
+  .pc-sec-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #7c93ba;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin: 4px 0 2px;
+  }
+
+  .pc-member-card {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 9px;
+    border-radius: 12px;
+    background: rgba(24, 36, 61, .68);
+    border: 1px solid rgba(55, 76, 114, .35);
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    transition: border-color .14s ease, background .14s ease;
+  }
+  .pc-member-card:hover {
+    background: rgba(31, 47, 79, .85);
+    border-color: rgba(96, 165, 250, .45);
+  }
+  .pc-member-ava { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
+  .pc-member-info { flex: 1; min-width: 0; }
+  .pc-member-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .pc-member-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #f1f5f9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pc-member-role {
+    font-size: 10.5px;
+    color: #94a3b8;
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pc-member-task {
+    font-size: 11px;
+    color: #cbd5e1;
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pc-badge {
+    flex: 0 0 auto;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(51, 65, 85, .65);
+    color: #cbd5e1;
+  }
+  .pc-badge.is-busy { background: rgba(245, 158, 11, .18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, .35); }
+  .pc-badge.is-on   { background: rgba(16, 185, 129, .18); color: #34d399; border: 1px solid rgba(16, 185, 129, .35); }
+  .pc-badge.is-adv  { background: rgba(56, 189, 248, .18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, .35); }
+  .pc-badge.is-off  { background: rgba(100, 116, 139, .24); color: #94a3b8; border: 1px solid rgba(100, 116, 139, .35); }
+
+  /* 일정 합성 카드 */
+  .pc-sched-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pc-sched-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    background: rgba(23, 34, 58, .72);
+    border: 1px solid rgba(55, 76, 114, .32);
+  }
+  .pc-sched-date {
+    flex: 0 0 auto;
+    min-width: 54px;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    text-align: center;
+    background: rgba(30, 58, 138, .35);
+    color: #93c5fd;
+    border: 1px solid rgba(59, 130, 246, .28);
+  }
+  .pc-sched-date.is-soon {
+    background: rgba(217, 119, 6, .24);
+    color: #fcd34d;
+    border-color: rgba(245, 158, 11, .35);
+  }
+  .pc-sched-body { flex: 1; min-width: 0; }
+  .pc-sched-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #e2e8f0;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pc-sched-meta {
+    font-size: 10.5px;
+    color: #8fa3c7;
+    margin-top: 2px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pc-sched-empty {
+    font-size: 12px;
+    color: #64748b;
+    padding: 12px 4px;
+    text-align: center;
+  }
+}

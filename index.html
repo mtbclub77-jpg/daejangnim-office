@@ -15,7 +15,8 @@
 <link rel="icon" href="assets/favicon-32.png?v87" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/icon-192.png?v87" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v87" sizes="180x180">
-<link rel="stylesheet" href="styles.css?v103">
+<link rel="stylesheet" href="styles.css?v104">
+<link rel="stylesheet" href="pc.css?v104">
 </head>
 <body>
 
@@ -81,6 +82,8 @@
 
   <main class="views">
 
+    <aside class="pc-panel pc-roster" id="pc-roster" aria-label="비서실 조직도"></aside>
+
     <!-- ================= 사무실 ================= -->
     <section class="view is-on" id="view-map" role="tabpanel">
       <div class="banner banner-compact">
@@ -98,7 +101,7 @@
       <div class="map-grid">
       <div class="map-main">
       <div class="stage" id="stage" data-motion="on">
-        <svg class="plan" viewBox="0 0 400 400" role="img" aria-label="오피스 평면도 — 임원실, 대표실, 사무실, 당직실">
+        <svg class="plan plan-mobile" viewBox="0 0 400 400" role="img" aria-label="오피스 평면도 — 임원실, 대표실, 사무실, 당직실">
           <defs>
             <linearGradient id="gFloor" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stop-color="#16203a"/><stop offset="1" stop-color="#0e1728"/>
@@ -170,6 +173,46 @@
           </g>
         </svg>
 
+        <!-- PC 1280px+ 가로 4방 일렬 평면도 (1200×340) -->
+        <svg class="plan plan-pc" viewBox="0 0 1200 340" role="img" aria-label="PC 가로 4방 오피스 평면도 — 임원실, 대표실, 사무실, 당직실">
+          <defs>
+            <linearGradient id="gFloorPc" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#141e35"/><stop offset="1" stop-color="#0d1526"/>
+            </linearGradient>
+            <linearGradient id="gRoomPc" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1c2740"/><stop offset="1" stop-color="#151e31"/>
+            </linearGradient>
+          </defs>
+          <rect x="6" y="6" width="1188" height="328" rx="22" fill="url(#gFloorPc)" stroke="#26324d" stroke-width="1.2"/>
+          <!-- 임원실 (0~25%) -->
+          <g class="plan-room" data-room="meeting">
+            <rect x="20" y="22" width="276" height="296" rx="16" fill="url(#gRoomPc)" stroke="#2d4a78" stroke-width="1.2"/>
+            <rect x="78" y="128" width="160" height="68" rx="14" fill="#20304d" stroke="#3b5a8d"/>
+            <rect x="100" y="150" width="116" height="18" rx="6" fill="#18263d" stroke="#2f4364"/>
+          </g>
+          <!-- 대표실 (25~50%) -->
+          <g class="plan-room" data-room="command">
+            <rect x="312" y="22" width="276" height="296" rx="16" fill="url(#gRoomPc)" stroke="#3a5580" stroke-width="1.2"/>
+            <rect x="410" y="88" width="80" height="34" rx="6" fill="#101d31" stroke="#46d3ae"/>
+            <rect x="378" y="150" width="144" height="54" rx="12" fill="#243356" stroke="#3f5f94"/>
+            <circle cx="450" cy="232" r="14" fill="#1b2a45" stroke="#3a5580"/>
+          </g>
+          <!-- 사무실 (50~78%) -->
+          <g class="plan-room" data-room="work">
+            <rect x="604" y="22" width="320" height="296" rx="16" fill="url(#gRoomPc)" stroke="#2c4167" stroke-width="1.2"/>
+            <rect x="636" y="114" width="96" height="44" rx="8" fill="#243354" stroke="#3b5787"/>
+            <rect x="796" y="114" width="96" height="44" rx="8" fill="#243354" stroke="#3b5787"/>
+            <rect x="716" y="210" width="96" height="44" rx="8" fill="#243354" stroke="#3b5787"/>
+          </g>
+          <!-- 당직실 (78~100%) -->
+          <g class="plan-room" data-room="lounge">
+            <rect x="940" y="22" width="240" height="296" rx="16" fill="url(#gRoomPc)" stroke="#2c4167" stroke-width="1.2"/>
+            <rect x="962" y="96" width="30" height="128" rx="12" fill="#22304c" stroke="#3a5580"/>
+            <ellipse cx="1076" cy="148" rx="34" ry="22" fill="#1b2740" stroke="#2f4166"/>
+            <ellipse cx="1076" cy="230" rx="28" ry="18" fill="#1b2740" stroke="#2f4166"/>
+          </g>
+        </svg>
+
         <div class="overlay" id="overlay"></div>
       </div>
 
@@ -217,6 +260,8 @@
         <div class="mention-row" id="mentionRow"></div>
       </div>
     </section>
+
+    <aside class="pc-panel pc-sched" id="pc-sched" aria-label="업무 및 일정 브리핑"></aside>
 
     <!-- ================= 작업실 ================= -->
     <section class="view" id="view-tasks" role="tabpanel">
@@ -342,6 +387,6 @@
   <button class="img-modal-close" id="imgModalClose" type="button" aria-label="이미지 닫기">✕</button>
   <img id="imgModalSrc" alt="첨부 이미지 확대">
 </div>
-<script type="module" src="app.js?v103"></script>
+<script type="module" src="app.js?v104"></script>
 </body>
 </html>
