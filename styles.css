@@ -108,13 +108,15 @@ button{cursor:pointer;border:0;background:none}
 .lock-logo img{width:100%;height:100%;object-fit:contain;display:block}
 .lock-card h2{margin:0;font-size:17px;font-weight:800;color:var(--ink)}
 .lock-card p{margin:0 0 6px;font-size:12.5px;color:var(--muted)}
-.lock-input{
-  width:100%;padding:12px;border-radius:12px;border:1px solid var(--line-2);
-  background:#0a1222;color:var(--ink);font-size:22px;font-weight:800;letter-spacing:10px;text-align:center;
-  outline:none;
+.lock-fields{width:100%;display:flex;flex-direction:column;gap:8px}
+.lock-text-input{
+  width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--line-2);
+  background:#0a1222;color:var(--ink);font-size:16px;font-weight:600;
+  outline:none;transition:border-color .15s;
 }
-.lock-input:focus{border-color:var(--gold)}
+.lock-text-input:focus{border-color:var(--gold)}
 .lock-btn{width:100%;margin-top:4px;padding:11px;font-size:13.5px}
+.lock-btn:disabled{opacity:.6;cursor:wait}
 .lock-err{min-height:16px;font-size:11.5px;color:#f87171;font-weight:700}
 
 .lib-links{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}

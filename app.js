@@ -1,7 +1,7 @@
 /* =========================================================
    app.js — 대장님 비서실 화면 로직
    ========================================================= */
-import { createStore, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v87';
+import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v97';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -1518,57 +1518,88 @@ function fitViewport() {
   }
 }
 
-const LOCK_HASH = '8800ef05211ae307359cb7edc992c7f172cc34d92b7d926d71f57bfcadf1c254';
+let authCtrl = null;
 
-async function sha256Hex(str) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+function authErrMsg(err) {
+  const code = (err && err.code) || '';
+  if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+    return '이메일 또는 비밀번호가 맞지 않아요';
+  }
+  if (code === 'auth/invalid-email') return '이메일 형식을 확인해 주세요';
+  if (code === 'auth/too-many-requests') return '시도가 너무 많아요. 잠시 후 다시 시도해 주세요';
+  if (code === 'auth/network-request-failed') return '네트워크 연결을 확인해 주세요';
+  return '로그인에 실패했어요. 다시 확인해 주세요';
 }
 
-function ensureUnlocked() {
+async function ensureUnlocked() {
   const appRoot = $('#appRoot');
   const gate = $('#lockGate');
-  if (localStorage.getItem('office.unlocked') === LOCK_HASH) {
-    if (appRoot) appRoot.hidden = false;
-    return Promise.resolve();
+  const logoutBtn = $('#logoutBtn');
+  try {
+    authCtrl = await initAuth(FIREBASE_CONFIG);
+  } catch (e) {
+    console.warn('[auth] init failed', e);
   }
-  if (!gate) {
+  if (!authCtrl || !gate) {
     if (appRoot) appRoot.hidden = false;
-    return Promise.resolve();
+    return;
   }
+
+  const existing = await authCtrl.waitForUser();
+  if (existing) {
+    gate.hidden = true;
+    if (appRoot) appRoot.hidden = false;
+    if (logoutBtn) logoutBtn.hidden = false;
+    return;
+  }
+
   gate.hidden = false;
-  const input = $('#lockInput');
+  if (appRoot) appRoot.hidden = true;
+  const emailInput = $('#authEmail');
+  const pwInput = $('#authPassword');
+  const submitBtn = $('#lockSubmitBtn');
   const err = $('#lockErr');
   const form = $('#lockForm');
   const card = form.closest('.lock-card');
-  setTimeout(() => input && input.focus(), 60);
+  setTimeout(() => pwInput && pwInput.focus(), 60);
 
   return new Promise(resolve => {
-    async function tryUnlock() {
-      const val = (input.value || '').trim();
-      if (!val) return;
-      const h = await sha256Hex(val);
-      if (h === LOCK_HASH) {
-        localStorage.setItem('office.unlocked', LOCK_HASH);
+    let busy = false;
+    async function trySignIn() {
+      if (busy) return;
+      const email = (emailInput && emailInput.value || '').trim();
+      const pw = (pwInput && pwInput.value) || '';
+      if (!email || !pw) {
+        err.textContent = '이메일과 비밀번호를 모두 입력해 주세요';
+        return;
+      }
+      busy = true;
+      err.textContent = '';
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '로그인 중...'; }
+      try {
+        await authCtrl.signIn(email, pw);
         gate.hidden = true;
         if (appRoot) appRoot.hidden = false;
+        if (logoutBtn) logoutBtn.hidden = false;
         resolve();
-      } else {
-        err.textContent = '비밀번호가 맞지 않아요';
-        input.value = '';
-        card.classList.remove('is-shake');
-        void card.offsetWidth;
-        card.classList.add('is-shake');
-        input.focus();
+      } catch (e) {
+        err.textContent = authErrMsg(e);
+        if (pwInput) { pwInput.value = ''; pwInput.focus(); }
+        if (card) {
+          card.classList.remove('is-shake');
+          void card.offsetWidth;
+          card.classList.add('is-shake');
+        }
+      } finally {
+        busy = false;
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '로그인'; }
       }
     }
-    input.addEventListener('input', () => {
-      err.textContent = '';
-      if (input.value.trim().length === 6) tryUnlock();
-    });
+    if (pwInput) pwInput.addEventListener('input', () => { err.textContent = ''; });
+    if (emailInput) emailInput.addEventListener('input', () => { err.textContent = ''; });
     form.addEventListener('submit', e => {
       e.preventDefault();
-      tryUnlock();
+      trySignIn();
     });
   });
 }
@@ -1589,6 +1620,14 @@ async function boot() {
   renderMap();
   renderChat();
   wire();
+  const logoutBtn = $('#logoutBtn');
+  if (logoutBtn && authCtrl) {
+    logoutBtn.addEventListener('click', async () => {
+      if (!confirm('비서실에서 로그아웃하시겠어요?')) return;
+      try { await authCtrl.signOut(); } catch (e) { console.warn('[auth] signOut', e); }
+      location.reload();
+    });
+  }
   updateConnPill();
 
   try {

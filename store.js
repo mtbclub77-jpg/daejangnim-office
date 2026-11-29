@@ -7,6 +7,7 @@
 
 const FB_APP = 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
 const FB_DB = 'https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js';
+const FB_AUTH = 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 const ROOT = 'office';
 const LS_KEY = 'daejangnim-office-v1';
 
@@ -216,12 +217,36 @@ class LocalStore {
 /* =========================================================
    생성 + 시드 보장
    ========================================================= */
+export async function initAuth(config) {
+  if (!config || !config.apiKey) return null;
+  const [appMod, authMod] = await Promise.all([import(FB_APP), import(FB_AUTH)]);
+  const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(config);
+  const auth = authMod.getAuth(app);
+  try {
+    await authMod.setPersistence(auth, authMod.browserLocalPersistence);
+  } catch (e) {
+    console.warn('[auth] setPersistence failed', e);
+  }
+  return {
+    auth,
+    waitForUser: () => new Promise(resolve => {
+      const unsub = authMod.onAuthStateChanged(auth, user => {
+        unsub();
+        resolve(user || null);
+      }, () => { unsub(); resolve(null); });
+    }),
+    signIn: (email, password) => authMod.signInWithEmailAndPassword(auth, email, password),
+    signOut: () => authMod.signOut(auth),
+    getCurrentUser: () => auth.currentUser,
+  };
+}
+
 export async function createStore(config) {
   let store = null;
   if (config && config.databaseURL) {
     try {
       const [appMod, dbMod] = await Promise.all([import(FB_APP), import(FB_DB)]);
-      const app = appMod.initializeApp(config);
+      const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(config);
       const db = dbMod.getDatabase(app);
       const probe = new FirebaseStore(dbMod, db);
       const ok = await Promise.race([
