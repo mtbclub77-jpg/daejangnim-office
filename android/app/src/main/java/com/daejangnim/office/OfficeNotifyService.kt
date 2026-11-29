@@ -70,19 +70,30 @@ class OfficeNotifyService : Service() {
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        val restartIntent = Intent(applicationContext, OfficeNotifyService::class.java)
-        val pi = PendingIntent.getService(
-            applicationContext,
-            1002,
-            restartIntent,
-            PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val am = getSystemService(ALARM_SERVICE) as AlarmManager
-        am.setExactAndAllowWhileIdle(
-            AlarmManager.RTC_WAKEUP,
-            System.currentTimeMillis() + 2000L,
-            pi
-        )
+        try {
+            val restartIntent = Intent(applicationContext, OfficeNotifyService::class.java)
+            val pi = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                PendingIntent.getForegroundService(
+                    applicationContext,
+                    1002,
+                    restartIntent,
+                    PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE
+                )
+            } else {
+                PendingIntent.getService(
+                    applicationContext,
+                    1002,
+                    restartIntent,
+                    PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE
+                )
+            }
+            val am = getSystemService(ALARM_SERVICE) as AlarmManager
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + 2000L, pi)
+            } else {
+                am.set(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + 2000L, pi)
+            }
+        } catch (_: Exception) {}
         super.onTaskRemoved(rootIntent)
     }
 
