@@ -174,7 +174,8 @@ button{cursor:pointer;border:0;background:none}
 
 /* ---------- 탭 ---------- */
 .tabs{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+  position:relative;z-index:30;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
   padding:6px;border-radius:18px;background:rgba(17,26,43,.75);
   border:1px solid var(--line);backdrop-filter:blur(8px);margin-bottom:10px;flex:none;
 }
@@ -188,6 +189,20 @@ button{cursor:pointer;border:0;background:none}
 .tab.is-on .ti{filter:none}
 .tab:active{transform:scale(.97)}
 .tab-badge{position:absolute;top:5px;right:11px;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(217,187,124,.18)}
+.tab-more-wrap{position:relative;display:flex}
+.tab-more-btn{width:100%}
+.tab-more-menu{
+  position:absolute;top:calc(100% + 6px);right:0;min-width:136px;padding:6px;border-radius:14px;
+  background:rgba(17,26,43,.98);border:1px solid var(--line-2);
+  box-shadow:0 16px 36px rgba(0,0,0,.55);z-index:60;display:grid;gap:4px;
+}
+.tab-more-menu[hidden]{display:none !important}
+.tab-more-item{
+  display:flex;align-items:center;gap:8px;width:100%;padding:9px 11px;border-radius:10px;
+  color:var(--ink-2);font-size:13px;font-weight:700;text-align:left;
+}
+.tab-more-item:hover,.tab-more-item.is-on{background:rgba(35,55,90,.85);color:var(--ink)}
+.tab-more-item:active{transform:scale(.98)}
 
 /* ---------- 뷰 ---------- */
 .views{flex:1;min-height:0;overflow:hidden}
@@ -777,7 +792,7 @@ button{cursor:pointer;border:0;background:none}
 @media (min-width:760px){
   body{font-size:15.5px}
   .app{padding:0 20px}
-  .tabs{grid-template-columns:repeat(6,1fr);gap:6px;border-radius:16px;padding:6px}
+  .tabs{grid-template-columns:repeat(4,1fr);gap:6px;border-radius:16px;padding:6px}
   .tab{flex-direction:row;gap:7px;padding:10px 6px;font-size:13px;border-radius:12px}
   .tab .ti{font-size:16px}
   .tab-badge{position:static;margin-left:2px;width:6px;height:6px}

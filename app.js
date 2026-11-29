@@ -946,11 +946,17 @@ function applyRoute() {
     state.channel = (ch && CHANNELS[ch]) ? ch : (CHANNELS[state.channel] ? state.channel : 'command');
   }
   state.view = view;
-  $$('.tab').forEach(b => {
+  const MORE_LABELS = { status: '조직도', limits: '출퇴근', library: '자료함' };
+  $$('.tab[data-view]').forEach(b => {
     const on = b.dataset.view === view;
     b.classList.toggle('is-on', on);
     b.setAttribute('aria-selected', String(on));
   });
+  const moreBtn = $('#tabMoreBtn');
+  const moreLabel = $('#tabMoreLabel');
+  if (moreBtn) moreBtn.classList.toggle('is-on', Boolean(MORE_LABELS[view]));
+  if (moreLabel) moreLabel.textContent = MORE_LABELS[view] || '더보기';
+  $$('.tab-more-item').forEach(b => b.classList.toggle('is-on', b.dataset.view === view));
   $$('.view').forEach(s => s.classList.toggle('is-on', s.id === 'view-' + view));
 
   if (view === 'chat') { markChannelSeen(state.channel); renderChat(true); }
@@ -971,10 +977,35 @@ function go(view, channel) {
    이벤트
    ========================================================= */
 function wire() {
-  // 탭
+  // 탭 & 더보기 메뉴
+  const moreBtn = $('#tabMoreBtn');
+  const moreMenu = $('#tabMoreMenu');
+  const closeMoreMenu = () => {
+    if (!moreMenu || !moreBtn) return;
+    moreMenu.hidden = true;
+    moreBtn.setAttribute('aria-expanded', 'false');
+  };
   $('#tabs').addEventListener('click', e => {
-    const t = e.target.closest('.tab');
-    if (t) go(t.dataset.view);
+    const item = e.target.closest('.tab-more-item');
+    if (item) {
+      closeMoreMenu();
+      go(item.dataset.view);
+      return;
+    }
+    if (e.target.closest('#tabMoreBtn')) {
+      const nextOpen = moreMenu.hidden;
+      moreMenu.hidden = !nextOpen;
+      moreBtn.setAttribute('aria-expanded', String(nextOpen));
+      return;
+    }
+    const t = e.target.closest('.tab[data-view]');
+    if (t) {
+      closeMoreMenu();
+      go(t.dataset.view);
+    }
+  });
+  document.addEventListener('click', e => {
+    if (moreMenu && !moreMenu.hidden && !e.target.closest('.tab-more-wrap')) closeMoreMenu();
   });
   window.addEventListener('hashchange', applyRoute);
 
