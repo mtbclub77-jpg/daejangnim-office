@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Office" parent="Theme.AppCompat.DayNight.NoActionBar">
+    <color name="office_bg">#0a101c</color>
+    <style name="Theme.Office" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@color/office_bg</item>
         <item name="android:statusBarColor">@color/office_bg</item>
         <item name="android:navigationBarColor">@color/office_bg</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
-    <color name="office_bg">#0a101c</color>
 </resources>
