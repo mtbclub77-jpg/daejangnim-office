@@ -3,7 +3,8 @@
    ========================================================= */
 import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v97';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v107';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v108';
+import { renderSnsDashboard } from './sns-dashboard.js?v108';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -25,6 +26,7 @@ const state = {
   members: {},
   tasks: {},
   library: {},
+  snsStats: {},
   limits: {},
   schedules: {},
   messages: { command: [], meeting: [], lounge: [] },
@@ -357,6 +359,8 @@ function renderChanTabs() {
 function renderChat(scrollBottom = false) {
   const ch = state.channel;
   renderChanTabs();
+  const sqb = $('#snsQuickBar');
+  if (sqb) sqb.hidden = ch !== 'sns';
   const on = MEMBERS.filter(m => m.active && memState(m.id).status !== '한도 소진').length;
   $('#chanOn').textContent = `ON ${on}명`;
   renderChatHud();
@@ -1071,15 +1075,32 @@ function updateConnPill() {
   }
 }
 
+function renderSns() {
+  const host = $('#view-sns');
+  if (!host) return;
+  const sender = memberById(state.sender);
+  renderSnsDashboard({
+    host,
+    stats: state.snsStats,
+    senderName: sender.label || state.sender,
+    onSave: async next => {
+      state.snsStats = next;
+      await store.set('snsStats', next);
+      renderSns();
+    },
+    toast,
+  });
+}
+
 function applyRoute() {
   const raw = location.hash.replace(/^#/, '') || 'map';
   const [v, ch] = raw.split('/');
-  const view = ['map', 'chat', 'tasks', 'status', 'limits', 'library'].includes(v) ? v : 'map';
+  const view = ['map', 'chat', 'tasks', 'status', 'limits', 'library', 'sns'].includes(v) ? v : 'map';
   if (view === 'chat') {
     state.channel = (ch && CHANNELS[ch]) ? ch : (CHANNELS[state.channel] ? state.channel : 'command');
   }
   state.view = view;
-  const MORE_LABELS = { status: '조직도', limits: '출퇴근', library: '자료함' };
+  const MORE_LABELS = { status: '조직도', limits: '출퇴근', library: '자료함', sns: 'SNS 수익화' };
   $$('.tab[data-view]').forEach(b => {
     const on = b.dataset.view === view;
     b.classList.toggle('is-on', on);
@@ -1099,6 +1120,7 @@ function applyRoute() {
   if (view === 'status') renderStatus();
   if (view === 'limits') renderLimits();
   if (view === 'library') renderLibrary();
+  if (view === 'sns') renderSns();
 }
 
 function go(view, channel) {
@@ -1142,6 +1164,8 @@ function wire() {
     if (moreMenu && !moreMenu.hidden && !e.target.closest('.tab-more-wrap')) closeMoreMenu();
   });
   window.addEventListener('hashchange', applyRoute);
+  const sqBtn = $('#snsQuickBtn');
+  if (sqBtn) sqBtn.addEventListener('click', () => go('sns'));
 
   // 움직임 토글
   $('#motionToggle').addEventListener('click', () => {
@@ -1661,6 +1685,7 @@ function subscribe() {
   });
   store.watch('tasks', v => { state.tasks = v || {}; renderTasks(); renderBriefing(); renderLastSeen(); refreshStatusSeen(); renderPcSched({ tasks: state.tasks, schedules: state.schedules }); });
   store.watch('library', v => { state.library = v || {}; renderLibrary(); renderLastSeen(); refreshStatusSeen(); });
+  store.watch('snsStats', v => { state.snsStats = v || {}; renderSns(); });
   store.watch('limits', v => { state.limits = v || {}; renderLimits(); });
   store.watch('schedules', v => { state.schedules = v || {}; refreshStatusSeen(); renderPcSched({ tasks: state.tasks, schedules: state.schedules }); });
   store.watch('heartbeat', v => { state.heartbeat = v || null; renderHeartbeat(); });

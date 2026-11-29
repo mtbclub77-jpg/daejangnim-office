@@ -172,7 +172,7 @@ export function renderPcSched({ tasks, schedules }) {
   host.innerHTML = `
     <div class="pc-panel-head">
       <span class="pc-panel-title">📅 업무 · 일정 브리핑</span>
-      <span class="pc-panel-sub">${items.length}건</span>
+      <button class="pc-sns-pill" type="button" id="pcSnsBtn">📊 SNS 수익화</button>
     </div>
     <div class="pc-sched-list">
       ${shown.length ? shown.map(it => `
@@ -186,4 +186,6 @@ export function renderPcSched({ tasks, schedules }) {
       `).join('') : '<div class="pc-sched-empty">표시할 예정 일정이 없습니다.</div>'}
     </div>
   `;
+  const snsBtn = host.querySelector('#pcSnsBtn');
+  if (snsBtn) snsBtn.addEventListener('click', () => { location.hash = '#sns'; });
 }

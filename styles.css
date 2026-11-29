@@ -858,3 +858,88 @@ button{cursor:pointer;border:0;background:none}
 @media (min-width:1060px){
   .mcard{flex:0 0 calc(25% - 8px)}
 }
+
+/* =========================================================
+   SNS 4채널 수익화 대시보드 (네이비·차콜 톤)
+   ========================================================= */
+.sns-quick-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin:4px 0 6px;padding:7px 11px;border-radius:10px;
+  background:var(--panel-2);border:1px solid var(--line);font-size:12px;color:var(--ink-2);
+}
+.sns-quick-btn{padding:4px 10px;font-size:11.5px;white-space:nowrap}
+.pc-sns-pill{
+  border:1px solid var(--line-2);background:var(--panel-3);color:var(--ink);
+  border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:600;cursor:pointer;
+}
+.pc-sns-pill:hover{background:var(--blue-soft);border-color:var(--blue);color:#fff}
+
+.sns-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.sns-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.sns-sum-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:12px 14px;display:flex;flex-direction:column;gap:4px;
+}
+.sns-sum-lbl{font-size:11.5px;color:var(--muted)}
+.sns-sum-val{font-size:20px;font-weight:700;color:var(--ink);letter-spacing:-0.02em}
+.sns-sum-val.is-gold{color:var(--gold)}
+.sns-sum-note{font-size:11px;color:var(--muted-2)}
+
+.sns-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sns-card{padding:14px;display:flex;flex-direction:column;gap:12px}
+.sns-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.sns-ch-title{font-size:15px;font-weight:700;color:var(--ink)}
+.sns-handle{font-size:12px;font-weight:500;color:var(--muted);margin-left:4px}
+.sns-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.sns-tag,.sns-fresh{
+  font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel-2);color:var(--ink-2);
+}
+.sns-tag.is-blue{background:var(--blue-soft);color:var(--blue);border-color:rgba(91,147,248,.3)}
+.sns-tag.is-mint{background:var(--mint-soft);color:var(--mint);border-color:rgba(70,211,174,.3)}
+.sns-tag.is-amber{background:var(--amber-soft);color:var(--amber);border-color:rgba(232,164,92,.3)}
+.sns-tag.is-gold{background:var(--gold-soft);color:var(--gold);border-color:rgba(217,187,124,.3)}
+.sns-tag.is-charcoal{background:var(--panel-3);color:var(--muted)}
+.sns-fresh.is-ok{color:var(--mint);border-color:rgba(70,211,174,.25)}
+.sns-fresh.is-warn{color:var(--amber);border-color:rgba(232,164,92,.25)}
+.sns-fresh.is-stale{color:var(--muted);border-color:var(--line)}
+
+.sns-kpi-big{text-align:right;font-size:22px;font-weight:800;color:var(--ink);line-height:1.1}
+.sns-kpi-big small{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:2px}
+
+.sns-metrics{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
+  background:var(--bg-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;
+}
+.sns-metrics>div{display:flex;flex-direction:column;gap:2px}
+.sns-metrics span{font-size:10.5px;color:var(--muted)}
+.sns-metrics b{font-size:12.5px;color:var(--ink);font-weight:600}
+
+.sns-bars{display:flex;flex-direction:column;gap:8px}
+.sns-track-title{font-size:11.5px;font-weight:700;color:var(--ink-2);margin-top:2px}
+.sns-ok{font-style:normal;font-size:10.5px;color:var(--mint);margin-left:6px}
+.sns-bar-item{display:flex;flex-direction:column;gap:4px}
+.sns-bar-top{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted)}
+.sns-bar-top b{color:var(--ink-2);font-weight:600}
+.sns-track{height:7px;border-radius:999px;background:var(--panel-3);overflow:hidden}
+.sns-fill{height:100%;border-radius:999px;transition:width .25s ease}
+.sns-fill.tone-blue{background:var(--blue)}
+.sns-fill.tone-mint{background:var(--mint)}
+.sns-fill.tone-amber{background:var(--amber)}
+.sns-fill.tone-gold{background:var(--gold)}
+
+.sns-foot-note{font-size:11.5px;color:var(--muted);line-height:1.45;border-top:1px solid var(--line);padding-top:8px}
+
+.sns-form{margin-bottom:14px}
+.sns-form-title{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:10px}
+.sns-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sns-form-group{background:var(--bg-2);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:7px}
+.sns-form-head{font-size:12.5px;font-weight:700;color:var(--ink);margin-bottom:2px}
+
+@media (max-width:759px){
+  .sns-summary{grid-template-columns:1fr}
+  .sns-grid{grid-template-columns:1fr}
+  .sns-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sns-form-grid{grid-template-columns:1fr}
+}
+

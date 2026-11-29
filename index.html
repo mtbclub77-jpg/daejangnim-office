@@ -15,8 +15,8 @@
 <link rel="icon" href="assets/favicon-32.png?v87" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/icon-192.png?v87" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v87" sizes="180x180">
-<link rel="stylesheet" href="styles.css?v107">
-<link rel="stylesheet" href="pc.css?v107">
+<link rel="stylesheet" href="styles.css?v108">
+<link rel="stylesheet" href="pc.css?v108">
 </head>
 <body>
 
@@ -74,6 +74,7 @@
         <button class="tab-more-item" data-view="status" role="menuitem" type="button"><span>🏢</span><span>조직도</span></button>
         <button class="tab-more-item" data-view="limits" role="menuitem" type="button"><span>⚡</span><span>출퇴근</span></button>
         <button class="tab-more-item" data-view="library" role="menuitem" type="button"><span>📚</span><span>자료함</span></button>
+        <button class="tab-more-item" data-view="sns" role="menuitem" type="button"><span>📊</span><span>SNS 수익화</span></button>
       </div>
     </div>
   </nav>
@@ -239,6 +240,10 @@
         <div class="chan-tabs" id="chanTabs" role="tablist" aria-label="회의실 채널"></div>
         <span class="chan-on" id="chanOn">ON 3명</span>
       </div>
+      <div class="sns-quick-bar" id="snsQuickBar" hidden>
+        <span>📊 4채널 조회수 · 수익화 진행률 한눈에 보기</span>
+        <button class="ghost-btn sns-quick-btn" id="snsQuickBtn" type="button">대시보드 열기 →</button>
+      </div>
 
       <div class="chat-stage">
         <div class="chat" id="chatScroll">
@@ -372,6 +377,9 @@
       <div class="lib-list" id="libList"></div>
     </section>
 
+    <!-- ================= SNS 4채널 수익화 ================= -->
+    <section class="view" id="view-sns" role="tabpanel"></section>
+
   </main>
 
   <footer class="foot">
@@ -387,6 +395,6 @@
   <button class="img-modal-close" id="imgModalClose" type="button" aria-label="이미지 닫기">✕</button>
   <img id="imgModalSrc" alt="첨부 이미지 확대">
 </div>
-<script type="module" src="app.js?v107"></script>
+<script type="module" src="app.js?v108"></script>
 </body>
 </html>
