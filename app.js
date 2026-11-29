@@ -75,7 +75,9 @@ function timeAgo(ts) {
 /* ---------------- 상태 헬퍼 ---------------- */
 function memState(id) {
   const m = memberById(id), s = state.members[id] || {};
-  return { status: s.status || m.defaultStatus, room: s.room || m.defaultRoom };
+  const rawRoom = s.room === 'exec' ? 'meeting' : s.room;
+  const room = (rawRoom && ROOMS[rawRoom]) ? rawRoom : m.defaultRoom;
+  return { status: s.status || m.defaultStatus, room };
 }
 function statusPillCls(status, active = true) {
   if (!active) return 'empty';
@@ -665,8 +667,12 @@ function fmtAmount(n) {
 
 function renderTasks() {
   const allEntries = Object.entries(state.tasks || {}).filter(([, t]) => !!t);
-  const counts = { all: allEntries.length, work: 0, sns: 0, patch: 0 };
-  allEntries.forEach(([, t]) => { counts[inferTaskCat(t)]++; });
+  const counts = { all: 0, work: 0, sns: 0, patch: 0 };
+  allEntries.forEach(([, t]) => {
+    if (t.status === 'done') return;
+    counts.all++;
+    counts[inferTaskCat(t)]++;
+  });
 
   const catTabs = $('#taskCatTabs');
   if (catTabs) {
@@ -692,7 +698,7 @@ function renderTasks() {
     const isDone = key === 'done';
     const collapsed = isDone && !state.doneOpen;
     const body = collapsed
-      ? `<button type="button" class="col-empty" data-toggle-done style="width:100%;cursor:pointer">완료된 ${g.length}건 펼쳐보기 ▾</button>`
+      ? `<button type="button" class="col-empty" data-toggle-done style="width:100%;cursor:pointer">완료된 항목 펼쳐보기 ▾</button>`
       : (g.length
         ? g.map(t => {
             const a = t.assignee === 'all' ? { emoji: '👥', label: '전체' } : memberById(t.assignee);
@@ -754,7 +760,7 @@ function renderTasks() {
           }).join('')
         : `<div class="col-empty">비어 있어요</div>`);
     const headRight = isDone
-      ? `<button type="button" data-toggle-done style="font-size:12px;color:var(--muted);cursor:pointer">${g.length}건 ${state.doneOpen ? '접기 ▴' : '펼치기 ▾'}</button>`
+      ? `<button type="button" data-toggle-done style="font-size:12px;color:var(--muted);cursor:pointer">${state.doneOpen ? '접기 ▴' : '펼치기 ▾'}</button>`
       : `<span>${g.length}건</span>`;
     return `<section class="col ${key}">
       <div class="col-head"><b><i></i>${TASK_STATUS[key]}</b>${headRight}</div>
