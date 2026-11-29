@@ -1,7 +1,7 @@
 /* =========================================================
    app.js — 대장님 비서실 화면 로직
    ========================================================= */
-import { createStore, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v86';
+import { createStore, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v87';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -423,7 +423,7 @@ function msgHtml(m) {
       <span class="m-av">${mb.emoji}</span>
       <div class="m-body">
         <div class="m-meta"><b>${esc(mb.label)}</b><span>${esc(mb.role || '')}</span>${behalfHtml}${toHtml}<span>${fmtTime(m.ts)}</span>${ackHtml}<button class="m-to-task" type="button" data-to-task="${esc(m.id)}" title="작업실 카드로 등록">📋 작업등록</button></div>
-        <div class="m-bubble">${imgHtml}${fileHtml}${text ? `<div>${text}</div>` : ''}</div>
+        <div class="m-bubble">${imgHtml}${fileHtml}${text ? `<div class="m-text">${text}</div>` : ''}</div>
       </div>
     </div>`;
 }
@@ -1207,9 +1207,33 @@ function wire() {
       toast('파일을 읽지 못했어요');
     }
   }
+  async function extractInlineInputImages() {
+    const imgs = Array.from(input.querySelectorAll('img'));
+    if (!imgs.length) return false;
+    for (const imgEl of imgs) {
+      const src = imgEl.getAttribute('src') || '';
+      imgEl.remove();
+      if (!src) continue;
+      try {
+        const res = await fetch(src);
+        const blob = await res.blob();
+        const ext = (blob.type && blob.type.split('/')[1]) || 'png';
+        const f = new File([blob], `pasted-${Date.now()}.${ext}`, { type: blob.type || 'image/png' });
+        await handleAttachFile(f);
+      } catch {
+        toast('복사한 이미지를 불러오지 못했어요');
+      }
+    }
+    if (!getMsgText(input).replace(/\n/g, '').trim()) input.innerHTML = '';
+    autoGrow(input);
+    return true;
+  }
   input.addEventListener('paste', async e => {
     const dt = e.clipboardData || window.clipboardData;
-    if (!dt) return;
+    if (!dt) {
+      setTimeout(() => { extractInlineInputImages(); }, 30);
+      return;
+    }
     const items = dt.items ? Array.from(dt.items) : [];
     const imgItem = items.find(it => it.kind === 'file' && it.type && it.type.startsWith('image/'));
     const fileItem = imgItem || (dt.files && dt.files.length ? { getAsFile: () => dt.files[0] } : null);
@@ -1221,12 +1245,33 @@ function wire() {
         return;
       }
     }
-    const txt = dt.getData('text/plain');
-    if (txt == null) return;
+    const html = dt.getData ? dt.getData('text/html') : '';
+    const mImg = html && html.match(/<img[^>]+src=["']([^"']+)["']/i);
+    if (mImg && mImg[1]) {
+      e.preventDefault();
+      try {
+        const res = await fetch(mImg[1]);
+        const blob = await res.blob();
+        const ext = (blob.type && blob.type.split('/')[1]) || 'png';
+        const f = new File([blob], `pasted-${Date.now()}.${ext}`, { type: blob.type || 'image/png' });
+        await handleAttachFile(f);
+        return;
+      } catch {
+        /* fallback to inline DOM extraction */
+      }
+    }
+    const txt = dt.getData ? dt.getData('text/plain') : '';
+    if (!txt) {
+      setTimeout(() => { extractInlineInputImages(); }, 40);
+      return;
+    }
     e.preventDefault();
     insertPlainTextAtCaret(txt);
     if (!getMsgText(input).replace(/\n/g, '').trim()) input.innerHTML = '';
     autoGrow(input);
+  });
+  input.addEventListener('input', () => {
+    if (input.querySelector('img')) extractInlineInputImages();
   });
   input.addEventListener('focus', () => {
     if (!window.matchMedia('(pointer: fine)').matches) {
@@ -1323,7 +1368,11 @@ function wire() {
     }
   });
   if ($('#imgModal')) {
-    $('#imgModal').addEventListener('click', () => { $('#imgModal').hidden = true; });
+    $('#imgModal').addEventListener('click', e => {
+      if (e.target.id === 'imgModal' || e.target.closest('#imgModalClose')) {
+        $('#imgModal').hidden = true;
+      }
+    });
   }
 
   // 작업실
