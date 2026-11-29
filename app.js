@@ -1,7 +1,7 @@
 /* =========================================================
    app.js — 대장님 비서실 화면 로직
    ========================================================= */
-import { createStore, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v82';
+import { createStore, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v83';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -1104,7 +1104,9 @@ function wire() {
     autoGrow(input);
   });
   input.addEventListener('focus', () => {
-    document.body.classList.add('kb-open');
+    if (!window.matchMedia('(pointer: fine)').matches) {
+      document.body.classList.add('kb-open');
+    }
     fitViewport();
     setTimeout(fitViewport, 120);
     setTimeout(fitViewport, 350);
@@ -1273,8 +1275,9 @@ function fitViewport() {
   const top = vv ? vv.offsetTop : 0;
   document.documentElement.style.setProperty('--app-h', Math.round(h) + 'px');
   document.documentElement.style.setProperty('--app-top', Math.round(top) + 'px');
+  const isTouchDevice = !window.matchMedia('(pointer: fine)').matches;
   const focused = document.activeElement && document.activeElement.id === 'msgInput';
-  const kb = focused || (vv && window.screen && vv.height < window.screen.height * 0.68);
+  const kb = isTouchDevice && (focused || (vv && window.screen && vv.height < window.screen.height * 0.68));
   document.body.classList.toggle('kb-open', !!kb);
   if (kb) {
     window.scrollTo(0, 0);
