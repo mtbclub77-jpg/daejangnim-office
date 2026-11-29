@@ -30,6 +30,7 @@ export const MEMBERS = [
 
 export const CHANNELS = {
   command: { label:'💬 통합 회의실', short:'통합 회의실', icon:'💬', desc:'대장님 지시 · 전체 보고 통합 채널' },
+  sns:     { label:'💰 부수입·SNS방', short:'부수입·SNS방', icon:'💰', desc:'블로그 · 스레드 · 유튜브 · 인스타 및 부수입 자동화 전용 보고·지시방' },
   updates: { label:'🛠️ 패치방', short:'패치방', icon:'🛠️', desc:'맹대리 · 밍인턴 · 임원단 비서실 패치 및 배포 안내' },
 };
 
