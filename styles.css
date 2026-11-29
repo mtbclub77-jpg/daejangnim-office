@@ -996,6 +996,24 @@ button{cursor:pointer;border:0;background:none}
   background:rgba(217,187,124,.14);border:1px solid rgba(217,187,124,.38);
   color:var(--gold);font-size:11px;font-weight:700;vertical-align:middle;margin-left:6px;
 }
+.sales-period-card{
+  display:flex;flex-direction:column;gap:8px;margin-bottom:10px;padding:10px;border-radius:14px;
+  background:var(--panel);border:1px solid var(--line);
+}
+.sales-year-tabs{display:flex;gap:6px}
+.sales-year-btn{
+  padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;
+  background:#0c1426;border:1px solid var(--line);color:var(--muted);
+}
+.sales-year-btn.is-active{background:rgba(217,187,124,.16);border-color:rgba(217,187,124,.45);color:var(--gold)}
+.sales-month-chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+@media (min-width:640px){.sales-month-chips{grid-template-columns:repeat(12,minmax(0,1fr))}}
+.sales-month-btn{
+  padding:6px 4px;border-radius:9px;font-size:11.5px;font-weight:700;text-align:center;
+  background:#0c1426;border:1px solid var(--line);color:var(--ink-2);
+}
+.sales-month-btn.is-active{background:#1b2c4e;border-color:#60a5fa;color:#fff}
+.sales-month-btn:disabled{opacity:.32;cursor:not-allowed}
 .sales-kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
 @media (min-width:760px){.sales-kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .sales-kpi-card{

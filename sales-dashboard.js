@@ -4,6 +4,8 @@
    - 소스 내 실제 수치 하드코딩 금지
    ========================================================= */
 
+let selectedYm = null;
+
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -59,22 +61,52 @@ export function renderSalesDashboard({ host, data }) {
     return;
   }
 
-  const kpi = data.kpi || {};
-  const monthLabel = data.monthLabel || '당월';
-  const baseDate = data.baseDate || '-';
+  const months = (data.months && typeof data.months === 'object') ? data.months : {};
+  const defaultYm = data.defaultMonth || '2026-11';
+  const hasMonth = ym => Boolean(months[ym] || (ym === defaultYm && data.kpi));
+
+  if (!selectedYm || !hasMonth(selectedYm)) {
+    selectedYm = defaultYm;
+  }
+
+  const selYear = selectedYm.slice(0, 4);
+  const years = [...new Set(['2025', '2026', ...Object.keys(months).map(k => k.slice(0, 4))])].filter(Boolean).sort();
+
+  const mObj = months[selectedYm] || (selectedYm === defaultYm ? data : {});
+  const kpi = mObj.kpi || data.kpi || {};
+  const monthLabel = mObj.monthLabel || (selectedYm === defaultYm ? data.monthLabel : `${selYear}년 ${Number(selectedYm.slice(5, 7))}월`) || '당월';
+  const baseDate = mObj.baseDate || (selectedYm === defaultYm ? data.baseDate : '-') || '-';
+  const isClosed = Boolean(mObj.isClosed);
+  const note = mObj.note ?? (selectedYm === defaultYm ? data.note : '');
+  const recent7 = Array.isArray(mObj.recent7) ? mObj.recent7 : (selectedYm === defaultYm && Array.isArray(data.recent7) ? data.recent7 : []);
+
   const monthRate = Number(kpi.monthRate) || 0;
   const yearRate = Number(kpi.yearRate) || 0;
   const monthGap = (Number(kpi.monthTarget) || 0) - (Number(kpi.monthForecast) || 0);
   const avail = Number(kpi.remainingAvailTeams) || 0;
   const reserved = Number(kpi.remainingReservedTeams) || 0;
   const openTeams = Math.max(0, avail - reserved);
-  const recent7 = Array.isArray(data.recent7) ? data.recent7 : [];
   const maxRev = Math.max(1, ...recent7.map(r => Math.max(Number(r.actualRev) || 0, Number(r.forecastRev) || 0)));
 
   host.innerHTML = `
     <div class="sec-head">
       <h2>⛳ 회사 매출 <span class="sales-lock-badge">🔒 대장님 전용</span></h2>
-      <span class="muted">기준 ${esc(baseDate)} · ${esc(agoText(data.updatedAt))}</span>
+      <span class="muted">기준 ${esc(baseDate)} · ${esc(agoText(mObj.updatedAt || data.updatedAt))}</span>
+    </div>
+
+    <div class="sales-period-card">
+      <div class="sales-year-tabs" role="tablist" aria-label="연도 선택">
+        ${years.map(y => `<button type="button" class="sales-year-btn ${y === selYear ? 'is-active' : ''}" data-sales-year="${esc(y)}">${esc(y)}년</button>`).join('')}
+      </div>
+      <div class="sales-month-chips" role="tablist" aria-label="월 선택">
+        ${Array.from({ length: 12 }, (_, idx) => {
+          const mm = String(idx + 1).padStart(2, '0');
+          const ym = `${selYear}-${mm}`;
+          const enabled = hasMonth(ym);
+          const active = ym === selectedYm;
+          return `<button type="button" class="sales-month-btn ${active ? 'is-active' : ''}" data-sales-ym="${esc(ym)}" ${enabled ? '' : 'disabled'}>${idx + 1}월</button>`;
+        }).join('')}
+      </div>
     </div>
 
     <div class="sales-kpi-grid">
@@ -106,7 +138,7 @@ export function renderSalesDashboard({ host, data }) {
         <span>${esc(fmtRate(monthRate))} · ${monthGap > 0 ? `부족 ${esc(fmtMoney(monthGap))}` : `초과 ${esc(fmtMoney(Math.abs(monthGap)))}`}</span>
       </div>
       <div class="sg-bar"><div class="sg-fill" style="width:${Math.max(0, Math.min(100, monthRate))}%"></div></div>
-      ${data.note ? `<p class="sg-note">${esc(data.note)}</p>` : ''}
+      ${note ? `<p class="sg-note">${esc(note)}</p>` : ''}
     </div>
 
     <div class="sales-rem-bar">
@@ -121,38 +153,62 @@ export function renderSalesDashboard({ host, data }) {
       <div><span>월 가동률</span><b>${esc(fmtRate(kpi.monthOccRate))}</b></div>
     </div>
 
-    <div class="card sales-trend-card">
-      <div class="sg-head">
-        <b>최근 7일 추이</b>
-        <span class="muted">실적 / 예상</span>
-      </div>
-      ${recent7.length ? `
-        <div class="sales-bars">
-          ${recent7.map(r => {
-            const act = Number(r.actualRev) || 0;
-            const fct = Number(r.forecastRev) || 0;
-            const hAct = Math.round((act / maxRev) * 100);
-            const hFct = Math.round((fct / maxRev) * 100);
-            return `<div class="sb-col" title="${esc(r.date || '')}">
-              <div class="sb-track">
-                <div class="sb-bar is-fct" style="height:${hFct}%"></div>
-                <div class="sb-bar is-act" style="height:${hAct}%"></div>
-              </div>
-              <span class="sb-lbl">${esc(r.label || r.date || '')}</span>
-            </div>`;
-          }).join('')}
+    ${isClosed && !recent7.length ? `
+      <div class="card notice">마감 월(${esc(monthLabel)}) 요약입니다. 일별 최근 7일 추이는 당월 뷰에서 표시됩니다.</div>
+    ` : `
+      <div class="card sales-trend-card">
+        <div class="sg-head">
+          <b>최근 7일 추이</b>
+          <span class="muted">실적 / 예상</span>
         </div>
-        <table class="sales-tbl">
-          <thead><tr><th>일자</th><th>구분</th><th>실적</th><th>예상</th></tr></thead>
-          <tbody>
-            ${recent7.map(r => `<tr>
-              <td>${esc(r.label || r.date || '-')}</td>
-              <td>${esc(r.dayType || '-')}</td>
-              <td>${esc(fmtNum(r.actualTeams, '팀'))} · ${esc(fmtMoney(r.actualRev))}</td>
-              <td>${esc(fmtNum(r.forecastTeams, '팀'))} · ${esc(fmtMoney(r.forecastRev))}</td>
-            </tr>`).join('')}
-          </tbody>
-        </table>
-      ` : '<div class="col-empty">최근 7일 데이터가 아직 없습니다.</div>'}
-    </div>`;
+        ${recent7.length ? `
+          <div class="sales-bars">
+            ${recent7.map(r => {
+              const act = Number(r.actualRev) || 0;
+              const fct = Number(r.forecastRev) || 0;
+              const hAct = Math.round((act / maxRev) * 100);
+              const hFct = Math.round((fct / maxRev) * 100);
+              return `<div class="sb-col" title="${esc(r.date || '')}">
+                <div class="sb-track">
+                  <div class="sb-bar is-fct" style="height:${hFct}%"></div>
+                  <div class="sb-bar is-act" style="height:${hAct}%"></div>
+                </div>
+                <span class="sb-lbl">${esc(r.label || r.date || '')}</span>
+              </div>`;
+            }).join('')}
+          </div>
+          <table class="sales-tbl">
+            <thead><tr><th>일자</th><th>구분</th><th>실적</th><th>예상</th></tr></thead>
+            <tbody>
+              ${recent7.map(r => `<tr>
+                <td>${esc(r.label || r.date || '-')}</td>
+                <td>${esc(r.dayType || '-')}</td>
+                <td>${esc(fmtNum(r.actualTeams, '팀'))} · ${esc(fmtMoney(r.actualRev))}</td>
+                <td>${esc(fmtNum(r.forecastTeams, '팀'))} · ${esc(fmtMoney(r.forecastRev))}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        ` : '<div class="col-empty">최근 7일 데이터가 아직 없습니다.</div>'}
+      </div>
+    `}`;
+
+  host.querySelectorAll('[data-sales-year]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const y = btn.dataset.salesYear;
+      if (!y || y === selYear) return;
+      const sameMonth = `${y}-${selectedYm.slice(5, 7)}`;
+      const candidates = Array.from({ length: 12 }, (_, i) => `${y}-${String(12 - i).padStart(2, '0')}`).filter(hasMonth);
+      selectedYm = hasMonth(sameMonth) ? sameMonth : (candidates[0] || `${y}-01`);
+      renderSalesDashboard({ host, data });
+    });
+  });
+
+  host.querySelectorAll('[data-sales-ym]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const ym = btn.dataset.salesYm;
+      if (!ym || btn.disabled) return;
+      selectedYm = ym;
+      renderSalesDashboard({ host, data });
+    });
+  });
 }
