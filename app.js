@@ -440,11 +440,18 @@ function msgHtml(m) {
   const toList = Array.isArray(m.to) ? m.to : (m.to ? [m.to] : []);
   const toHtml = toList.length ? `<span class="m-to">→ ${toList.map(id => esc(memberById(id).label)).join(', ')}</span>` : '';
   const behalfHtml = m.onBehalfOf ? `<span class="m-behalf">대리 · ${esc(memberById(m.onBehalfOf).label)}</span>` : '';
-  return `<div class="msg ${me ? 'me' : ''}">
+  const refMsg = m.replyTo ? (state.messages[state.channel] || []).find(x => x && x.id === m.replyTo) : null;
+  const qWho = (m.replyQuote && m.replyQuote.senderName) || (refMsg && resolveMsgSender(refMsg.senderId).label) || '';
+  const qTxt = (m.replyQuote && m.replyQuote.text) || (refMsg && (refMsg.text || (refMsg.img || (refMsg.imgs && refMsg.imgs.length) ? '사진' : '첨부'))) || '';
+  const quoteHtml = (m.replyTo && (qWho || qTxt))
+    ? `<div class="m-quote" data-jump-id="${esc(m.replyTo)}"><b>↩ ${esc(qWho || '원문')}</b><span>${esc(qTxt)}</span></div>`
+    : '';
+  const replyBtn = m.id ? `<button class="m-reply-btn" type="button" data-reply-id="${esc(m.id)}" title="답글 달기" aria-label="답글 달기">↩</button>` : '';
+  return `<div class="msg ${me ? 'me' : ''}" data-msg-id="${esc(m.id || '')}">
       <span class="m-av">${mb.emoji}</span>
       <div class="m-body">
-        <div class="m-meta"><b>${esc(mb.label)}</b><span>${esc(mb.role || '')}</span>${behalfHtml}${toHtml}<span>${fmtTime(m.ts)}</span>${ackHtml}</div>
-        <div class="m-bubble">${imgHtml}${fileHtml}${text ? `<div class="m-text">${text}</div>` : ''}</div>
+        <div class="m-meta"><b>${esc(mb.label)}</b><span>${esc(mb.role || '')}</span>${behalfHtml}${toHtml}<span>${fmtTime(m.ts)}</span>${ackHtml}${replyBtn}</div>
+        <div class="m-bubble">${quoteHtml}${imgHtml}${fileHtml}${text ? `<div class="m-text">${text}</div>` : ''}</div>
       </div>
     </div>`;
 }
@@ -572,6 +579,30 @@ function renderSenderChips() {
   $('#mentionRow').innerHTML = mentions.map(m => `<button class="mention" type="button" data-mention="${m}">${esc(m)}</button>`).join('');
 }
 
+function renderReplyPreview() {
+  const host = $('#replyPreview');
+  if (!host) return;
+  const rt = state.replyTarget;
+  if (!rt) { host.hidden = true; host.innerHTML = ''; return; }
+  const previewTxt = rt.text || '사진·첨부';
+  host.innerHTML = `<div class="reply-preview-body"><span class="reply-preview-who">↩ ${esc(rt.senderName)}에게 답글</span><span class="reply-preview-txt">${esc(previewTxt)}</span></div><button type="button" id="replyClear" aria-label="답글 취소">✕</button>`;
+  host.hidden = false;
+  const clr = $('#replyClear');
+  if (clr) clr.addEventListener('click', () => { state.replyTarget = null; renderReplyPreview(); });
+}
+
+function setReplyTarget(msgId) {
+  if (!msgId) return;
+  const m = (state.messages[state.channel] || []).find(x => x && x.id === msgId);
+  if (!m) return;
+  const mb = resolveMsgSender(m.senderId);
+  const txt = (m.text || '').trim() || ((m.img || (m.imgs && m.imgs.length)) ? '사진' : '첨부 파일');
+  state.replyTarget = { id: m.id, senderId: m.senderId, senderName: mb.label, text: txt.slice(0, 80) };
+  renderReplyPreview();
+  const input = $('#msgInput');
+  if (input) input.focus();
+}
+
 function renderAttachPreview() {
   const host = $('#attachPreview');
   if (!host) return;
@@ -668,13 +699,23 @@ async function sendMessage() {
   state.lastSentAt = now;
   input.textContent = '';
   autoGrow(input);
+  const rt = state.replyTarget;
   state.pendingAttaches = [];
+  state.replyTarget = null;
   renderAttachPreview();
+  renderReplyPreview();
   const payload = { senderId: sender.id, senderName: sender.label, text, ts: now };
   const toMap = { '맹대리': 'maeng', '댕주임': 'daeng', '밍인턴': 'staff4' };
   const to = [];
   for (const [k, v] of Object.entries(toMap)) {
     if (text.includes('@' + k) && !to.includes(v)) to.push(v);
+  }
+  if (rt && rt.id) {
+    payload.replyTo = rt.id;
+    payload.replyQuote = { senderId: rt.senderId, senderName: rt.senderName, text: rt.text };
+    if (['maeng', 'daeng', 'staff4'].includes(rt.senderId) && !to.includes(rt.senderId)) {
+      to.push(rt.senderId);
+    }
   }
   if (to.length) payload.to = to;
   const imgs = list.filter(a => a.kind === 'image');
@@ -1593,7 +1634,56 @@ function wire() {
       for (const f of files) await handleAttachFile(f);
     });
   }
-  $('#chatList').addEventListener('click', e => {
+  const chatListEl = $('#chatList');
+  let lpTimer = null;
+  let lpStart = null;
+  chatListEl.addEventListener('touchstart', e => {
+    const bubble = e.target.closest('.m-bubble');
+    const msgEl = bubble && bubble.closest('[data-msg-id]');
+    if (!msgEl || !msgEl.dataset.msgId || e.target.closest('a,button,.m-quote')) return;
+    const t = e.touches && e.touches[0];
+    lpStart = t ? { x: t.clientX, y: t.clientY } : null;
+    clearTimeout(lpTimer);
+    lpTimer = setTimeout(() => {
+      lpTimer = null;
+      if (navigator.vibrate) try { navigator.vibrate(18); } catch {}
+      setReplyTarget(msgEl.dataset.msgId);
+    }, 420);
+  }, { passive: true });
+  chatListEl.addEventListener('touchmove', e => {
+    if (!lpTimer || !lpStart) return;
+    const t = e.touches && e.touches[0];
+    if (t && (Math.abs(t.clientX - lpStart.x) > 12 || Math.abs(t.clientY - lpStart.y) > 12)) {
+      clearTimeout(lpTimer); lpTimer = null;
+    }
+  }, { passive: true });
+  chatListEl.addEventListener('touchend', () => { clearTimeout(lpTimer); lpTimer = null; }, { passive: true });
+  chatListEl.addEventListener('touchcancel', () => { clearTimeout(lpTimer); lpTimer = null; }, { passive: true });
+  chatListEl.addEventListener('contextmenu', e => {
+    const bubble = e.target.closest('.m-bubble');
+    const msgEl = bubble && bubble.closest('[data-msg-id]');
+    if (!msgEl || !msgEl.dataset.msgId || e.target.closest('a')) return;
+    e.preventDefault();
+    setReplyTarget(msgEl.dataset.msgId);
+  });
+  chatListEl.addEventListener('click', e => {
+    const replyBtn = e.target.closest('[data-reply-id]');
+    if (replyBtn) {
+      setReplyTarget(replyBtn.dataset.replyId);
+      return;
+    }
+    const jump = e.target.closest('[data-jump-id]');
+    if (jump) {
+      const target = chatListEl.querySelector(`[data-msg-id="${CSS.escape(jump.dataset.jumpId)}"]`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.remove('is-highlight');
+        void target.offsetWidth;
+        target.classList.add('is-highlight');
+        setTimeout(() => target.classList.remove('is-highlight'), 1400);
+      }
+      return;
+    }
     const img = e.target.closest('.m-img');
     if (img && $('#imgModal') && $('#imgModalSrc')) {
       $('#imgModalSrc').src = img.src;
