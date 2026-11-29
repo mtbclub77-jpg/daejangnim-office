@@ -400,7 +400,6 @@ function msgHtml(m) {
       <div class="m-body">
         <div class="m-meta"><b>${esc(mb.label)}</b><span>${esc(mb.role || '')}</span>${behalfHtml}${toHtml}<span>${fmtTime(m.ts)}</span>${ackHtml}</div>
         <div class="m-bubble">${imgHtml}${fileHtml}${text ? `<div class="m-text">${text}</div>` : ''}</div>
-        <div class="m-actions"><button class="m-to-task" type="button" data-to-task="${esc(m.id)}" title="작업실 카드로 등록">📋 작업등록</button></div>
       </div>
     </div>`;
 }

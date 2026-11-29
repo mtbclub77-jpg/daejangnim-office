@@ -207,6 +207,7 @@ button{cursor:pointer;border:0;background:none}
 /* ---------- 뷰 ---------- */
 .views{flex:1;min-height:0;overflow:hidden}
 .view{display:none;height:100%;overflow-y:auto;overflow-x:hidden;padding-bottom:26px;scrollbar-width:none;justify-content:flex-start}
+#view-chat{padding-bottom:0;overflow:hidden}
 .view.is-on{display:flex;flex-direction:column}
 .view::-webkit-scrollbar{width:0;height:0}
 
@@ -449,13 +450,7 @@ button{cursor:pointer;border:0;background:none}
 .hud-pill.is-done{border-color:rgba(70,211,174,.32);color:var(--mint)}
 .hud-pill.is-on{border-color:rgba(96,165,250,.35)}
 
-.m-actions{display:flex;align-items:center;gap:6px;margin-top:4px}
-.msg.me .m-actions{justify-content:flex-end}
-.m-to-task{
-  padding:2px 8px;border-radius:999px;border:1px solid var(--line);
-  background:rgba(255,255,255,.04);color:var(--muted);font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap;
-}
-.m-to-task:hover,.m-to-task:active{color:var(--gold);border-color:rgba(217,187,124,.55)}
+
 
 .preset-row{display:flex;gap:6px;margin-bottom:7px;overflow-x:auto;scrollbar-width:none}
 .preset-row::-webkit-scrollbar{display:none}
@@ -784,6 +779,9 @@ button{cursor:pointer;border:0;background:none}
   #view-chat .chan-tab{padding:4px 9px;font-size:11.5px}
   #view-chat .preset-row{margin-bottom:4px}
   #view-chat .preset-btn{padding:3px 8px;font-size:10.5px}
+  body.kb-open .app{padding-top:max(6px,var(--sat))}
+  body.kb-open .topbar,
+  body.kb-open .tabs,
   body.kb-open .preset-row,
   body.kb-open #view-chat .sec-head,
   body.kb-open .foot,
