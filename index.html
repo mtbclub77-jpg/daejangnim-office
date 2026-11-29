@@ -15,7 +15,7 @@
 <link rel="icon" href="assets/favicon-32.png?v87" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/icon-192.png?v87" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v87" sizes="180x180">
-<link rel="stylesheet" href="styles.css?v97">
+<link rel="stylesheet" href="styles.css?v98">
 </head>
 <body>
 
@@ -218,8 +218,15 @@
     <!-- ================= 작업실 ================= -->
     <section class="view" id="view-tasks" role="tabpanel">
       <div class="sec-head">
-        <h2>📋 작업실</h2>
+        <h2>📋 작업보드</h2>
         <button class="ghost-btn" id="taskFormToggle" type="button">＋ 새 작업</button>
+      </div>
+
+      <div class="task-cat-tabs" id="taskCatTabs" role="tablist" aria-label="작업 분류">
+        <button class="chan-tab is-on" data-task-cat="all" type="button">전체</button>
+        <button class="chan-tab" data-task-cat="work" type="button">💼 업무</button>
+        <button class="chan-tab" data-task-cat="sns" type="button">💰 부수입</button>
+        <button class="chan-tab" data-task-cat="patch" type="button">🛠️ 패치</button>
       </div>
 
       <form class="card form" id="taskForm" autocomplete="off" hidden>
@@ -228,6 +235,14 @@
           <input id="taskTitle" type="text" maxlength="120" placeholder="예: 12월 마감자료 정리" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other">
         </label>
         <div class="field-row">
+          <label class="field">
+            <span>분류</span>
+            <select id="taskCategory">
+              <option value="work">💼 업무</option>
+              <option value="sns">💰 부수입</option>
+              <option value="patch">🛠️ 패치</option>
+            </select>
+          </label>
           <label class="field">
             <span>담당</span>
             <select id="taskAssignee"></select>
@@ -239,6 +254,16 @@
               <option value="waiting">대기</option>
               <option value="done">완료</option>
             </select>
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>업체 (선택)</span>
+            <input id="taskVendor" type="text" maxlength="60" placeholder="예: 거래처명" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other">
+          </label>
+          <label class="field">
+            <span>금액 (원, 선택)</span>
+            <input id="taskAmount" type="number" min="0" step="1000" placeholder="예: 550000" autocomplete="off" data-form-type="other">
           </label>
         </div>
         <div class="field-row">
@@ -314,6 +339,6 @@
   <button class="img-modal-close" id="imgModalClose" type="button" aria-label="이미지 닫기">✕</button>
   <img id="imgModalSrc" alt="첨부 이미지 확대">
 </div>
-<script type="module" src="app.js?v97"></script>
+<script type="module" src="app.js?v98"></script>
 </body>
 </html>

@@ -19,6 +19,7 @@ const state = {
   motion: 'on',
   notify: localStorage.getItem('office.notify') === 'on',
   channel: 'command',
+  taskCat: 'all',
   sender: 'daejangnim',
   members: {},
   tasks: {},
@@ -642,12 +643,47 @@ function autoGrow(el) {
 /* =========================================================
    작업실
    ========================================================= */
+const TASK_CATS = {
+  work:  { label: '💼 업무', cls: 'is-cat-work' },
+  sns:   { label: '💰 부수입', cls: 'is-cat-sns' },
+  patch: { label: '🛠️ 패치', cls: 'is-cat-patch' },
+};
+
+function inferTaskCat(t) {
+  if (t && t.category && TASK_CATS[t.category]) return t.category;
+  const txt = `${(t && t.title) || ''} ${(t && t.kind) || ''}`;
+  if (/패치|보안|Auth|RTDB|UI|앱|웹앱|버전|v\d+/.test(txt)) return 'patch';
+  if (/스레드|인스타|블로그|유튜브|릴스|쇼츠|틱톡|SNS|팔로우/.test(txt)) return 'sns';
+  return 'work';
+}
+
+function fmtAmount(n) {
+  const num = Number(n);
+  if (!Number.isFinite(num) || num <= 0) return '';
+  return num.toLocaleString('ko-KR') + '원';
+}
+
 function renderTasks() {
+  const allEntries = Object.entries(state.tasks || {}).filter(([, t]) => !!t);
+  const counts = { all: allEntries.length, work: 0, sns: 0, patch: 0 };
+  allEntries.forEach(([, t]) => { counts[inferTaskCat(t)]++; });
+
+  const catTabs = $('#taskCatTabs');
+  if (catTabs) {
+    catTabs.querySelectorAll('[data-task-cat]').forEach(btn => {
+      const c = btn.dataset.taskCat;
+      btn.classList.toggle('is-on', c === state.taskCat);
+      const baseLabel = c === 'all' ? '전체' : TASK_CATS[c].label;
+      btn.textContent = `${baseLabel} (${counts[c] || 0})`;
+    });
+  }
+
   const groups = { doing: [], waiting: [], done: [] };
-  Object.entries(state.tasks || {}).forEach(([id, t]) => {
-    if (!t) return;
+  allEntries.forEach(([id, t]) => {
+    const cat = inferTaskCat(t);
+    if (state.taskCat !== 'all' && cat !== state.taskCat) return;
     const s = groups[t.status] ? t.status : 'waiting';
-    groups[s].push(Object.assign({ id }, t));
+    groups[s].push(Object.assign({ id, _cat: cat }, t));
   });
   Object.values(groups).forEach(g => g.sort((a, b) => (b.ts || 0) - (a.ts || 0)));
 
@@ -662,13 +698,25 @@ function renderTasks() {
             const a = t.assignee === 'all' ? { emoji: '👥', label: '전체' } : memberById(t.assignee);
             const lastUpd = t.updatedAt || t.ts || 0;
             const isStale = key === 'doing' && lastUpd && (Date.now() - lastUpd > 24 * 60 * 60 * 1000);
+            const catMeta = TASK_CATS[t._cat] || TASK_CATS.work;
+            const amtTxt = fmtAmount(t.amount);
+            const syncBadge = t.notionPageId
+              ? (t.syncStatus === 'pending'
+                ? `<span class="t-badge is-sync-pending">🔄 노션 반영 대기</span>`
+                : `<span class="t-badge is-sync-ok">📓 노션 연동</span>`)
+              : '';
             const badges = [
+              `<span class="t-badge ${catMeta.cls}">${catMeta.label}</span>`,
+              t.vendor ? `<span class="t-badge is-vendor">🏢 ${esc(t.vendor)}</span>` : '',
+              amtTxt ? `<span class="t-badge is-amount">₩ ${esc(amtTxt)}</span>` : '',
               t.kind ? `<span class="t-badge">${esc(t.kind)}</span>` : '',
               t.due ? `<span class="t-badge is-due">📅 ${esc(t.due)}</span>` : '',
+              syncBadge,
               isStale ? `<span class="t-badge is-stale">⏳ 정체 24h+</span>` : '',
             ].filter(Boolean).join('');
+            const notionLink = t.notionUrl ? `<a class="t-notion-link" href="${esc(t.notionUrl)}" target="_blank" rel="noopener">노션↗</a>` : '';
             return `<div class="task ${isDone ? 'is-done' : ''} ${isStale ? 'is-stale' : ''}">
-              <div class="task-txt">${badges ? `<div class="task-badges">${badges}</div>` : ''}<span class="task-title-txt">${esc(t.title)}</span></div>
+              <div class="task-txt">${badges ? `<div class="task-badges">${badges}</div>` : ''}<span class="task-title-txt">${esc(t.title)}</span>${notionLink}</div>
               <div class="task-meta">
                 <span class="task-who">${a.emoji} ${esc(a.label)} · ${timeAgo(t.ts)}</span>
                 <span class="task-btns">
@@ -709,13 +757,22 @@ async function addTask(ev) {
   ev.preventDefault();
   const title = $('#taskTitle').value.trim();
   if (!title) { $('#taskTitle').focus(); return; }
+  const category = ($('#taskCategory') && $('#taskCategory').value) || 'work';
   const assignee = $('#taskAssignee').value;
   const status = $('#taskStatus').value;
+  const vendor = ($('#taskVendor') && $('#taskVendor').value.trim()) || '';
+  const rawAmount = ($('#taskAmount') && $('#taskAmount').value.trim()) || '';
+  const amount = rawAmount && Number.isFinite(Number(rawAmount)) ? Number(rawAmount) : null;
   const kind = ($('#taskKind') && $('#taskKind').value) || '신규';
   const due = ($('#taskDue') && $('#taskDue').value.trim()) || '';
   const now = Date.now();
-  await store.push('tasks', { title, assignee, status, kind, due, ts: now, updatedAt: now });
+  const payload = { title, category, assignee, status, kind, due, ts: now, updatedAt: now };
+  if (vendor) payload.vendor = vendor;
+  if (amount !== null) payload.amount = amount;
+  await store.push('tasks', payload);
   $('#taskTitle').value = '';
+  if ($('#taskVendor')) $('#taskVendor').value = '';
+  if ($('#taskAmount')) $('#taskAmount').value = '';
   if ($('#taskDue')) $('#taskDue').value = '';
   $('#taskForm').hidden = true;
   toast('작업을 등록했어요');
@@ -733,7 +790,9 @@ async function taskAction(id, act) {
   const i = ORDER.indexOf(t.status || 'waiting');
   const ni = act === 'left' ? Math.max(0, i - 1) : Math.min(ORDER.length - 1, i + 1);
   if (ni === i) return;
-  await store.update(`tasks/${id}`, { status: ORDER[ni], updatedAt: Date.now() });
+  const patch = { status: ORDER[ni], updatedAt: Date.now() };
+  if (t.notionPageId) patch.syncStatus = 'pending';
+  await store.update(`tasks/${id}`, patch);
 }
 
 function renderBriefing() {
@@ -1386,9 +1445,21 @@ function wire() {
   }
 
   // 작업실
+  const taskCatTabs = $('#taskCatTabs');
+  if (taskCatTabs) {
+    taskCatTabs.addEventListener('click', e => {
+      const b = e.target.closest('[data-task-cat]');
+      if (!b) return;
+      state.taskCat = b.dataset.taskCat || 'all';
+      renderTasks();
+    });
+  }
   $('#taskFormToggle').addEventListener('click', () => {
     $('#taskForm').hidden = !$('#taskForm').hidden;
-    if (!$('#taskForm').hidden) $('#taskTitle').focus();
+    if (!$('#taskForm').hidden) {
+      if ($('#taskCategory') && state.taskCat !== 'all') $('#taskCategory').value = state.taskCat;
+      $('#taskTitle').focus();
+    }
   });
   $('#taskCancel').addEventListener('click', () => { $('#taskForm').hidden = true; });
   $('#taskForm').addEventListener('submit', addTask);
