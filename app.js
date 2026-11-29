@@ -362,10 +362,19 @@ function renderChat(scrollBottom = false) {
     list.innerHTML = html;
   }
   renderComposerSender();
-  if (scrollBottom) {
-    const sc = $('#chatScroll');
-    requestAnimationFrame(() => { sc.scrollTop = sc.scrollHeight; });
+  const sc = $('#chatScroll');
+  if (scrollBottom && sc) {
+    requestAnimationFrame(() => { sc.scrollTop = sc.scrollHeight; updateScrollBottomBtn(); });
+  } else {
+    requestAnimationFrame(updateScrollBottomBtn);
   }
+}
+
+function updateScrollBottomBtn() {
+  const sc = $('#chatScroll'), btn = $('#chatScrollBottom');
+  if (!sc || !btn) return;
+  const dist = sc.scrollHeight - sc.scrollTop - sc.clientHeight;
+  btn.hidden = dist <= 80;
 }
 
 function resolveMsgSender(senderId) {
@@ -1475,6 +1484,14 @@ function wire() {
     });
   }
   const chatDropZone = $('#view-chat');
+  const chatScroll = $('#chatScroll');
+  const chatScrollBtn = $('#chatScrollBottom');
+  if (chatScroll && chatScrollBtn) {
+    chatScroll.addEventListener('scroll', updateScrollBottomBtn, { passive: true });
+    chatScrollBtn.addEventListener('click', () => {
+      chatScroll.scrollTo({ top: chatScroll.scrollHeight, behavior: 'smooth' });
+    });
+  }
   if (chatDropZone) {
     let dragDepth = 0;
     const hasFiles = e => e.dataTransfer && e.dataTransfer.types && Array.from(e.dataTransfer.types).includes('Files');
