@@ -1141,12 +1141,16 @@ function wire() {
     const m = before.match(/(?:^|[\s\n])@([^\s@]*)$/);
     if (!m) { closeMentionPop(); return; }
     const q = (m[1] || '').trim().toLowerCase();
-    const list = MEMBERS.filter(mem => mem.active !== false).filter(mem => {
-      if (!q) return true;
-      return (mem.label || '').toLowerCase().includes(q)
-        || (mem.name || '').toLowerCase().includes(q)
-        || (mem.role || '').toLowerCase().includes(q);
-    });
+    const MENTION_PRIORITY = { maeng: 0, daeng: 1, staff4: 2, jigo: 3, keugo: 4, gu: 5 };
+    const list = MEMBERS
+      .filter(mem => mem.active !== false && mem.id !== 'daejangnim')
+      .filter(mem => {
+        if (!q) return true;
+        return (mem.label || '').toLowerCase().includes(q)
+          || (mem.name || '').toLowerCase().includes(q)
+          || (mem.role || '').toLowerCase().includes(q);
+      })
+      .sort((a, b) => (MENTION_PRIORITY[a.id] ?? 99) - (MENTION_PRIORITY[b.id] ?? 99));
     if (!list.length) { closeMentionPop(); return; }
     mentionState.open = true;
     mentionState.items = list;
