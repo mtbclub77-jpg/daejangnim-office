@@ -1838,10 +1838,10 @@ async function boot() {
   renderMap();
   renderChat();
   wire();
-  const logoutBtn = $('#logoutBtn');
+  const connPill = $('#connPill');
   window.addEventListener('resize', () => { renderOverlay(); });
-  if (logoutBtn && authCtrl) {
-    logoutBtn.addEventListener('click', async () => {
+  if (connPill && authCtrl) {
+    connPill.addEventListener('click', async () => {
       if (!confirm('비서실에서 로그아웃하시겠어요?')) return;
       try { await authCtrl.signOut(); } catch (e) { console.warn('[auth] signOut', e); }
       location.reload();
