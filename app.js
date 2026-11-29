@@ -762,7 +762,16 @@ function renderTasks() {
     </section>`;
   };
 
-  $('#kanban').innerHTML = col('doing') + col('waiting') + col('done');
+  const openSum = groups.doing.concat(groups.waiting).reduce((acc, t) => {
+    const n = Number(t.amount);
+    if (Number.isFinite(n) && n > 0) { acc.sum += n; acc.priced++; }
+    else { acc.unpriced++; }
+    return acc;
+  }, { sum: 0, priced: 0, unpriced: 0 });
+  const totalBar = (openSum.priced > 0 || state.taskCat === 'work')
+    ? `<div class="task-total-bar"><span>💰 미완료 총 예정 금액 (금액 입력 ${openSum.priced}건${openSum.unpriced ? ` · 미정 ${openSum.unpriced}건` : ''})</span><b>${openSum.sum.toLocaleString('ko-KR')}원</b></div>`
+    : '';
+  $('#kanban').innerHTML = col('doing') + col('waiting') + col('done') + totalBar;
   $('#kanban').querySelectorAll('[data-toggle-done]').forEach(btn => {
     btn.addEventListener('click', () => {
       state.doneOpen = !state.doneOpen;
