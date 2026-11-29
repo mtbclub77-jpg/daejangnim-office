@@ -69,7 +69,7 @@ class MainActivity : AppCompatActivity() {
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                     val url = request?.url?.toString() ?: return false
-                    return if (url.startsWith("https://mtbclub77-jpg.github.io/daejangnim-office")) {
+                    return if (url.startsWith("https://mtbclub77-jpg.github.io/daejangnim-office") && !url.endsWith(".apk", ignoreCase = true)) {
                         false
                     } else {
                         try {
@@ -220,6 +220,16 @@ class MainActivity : AppCompatActivity() {
                 .putString("db_url", dbUrl.trimEnd('/'))
                 .apply()
             runOnUiThread { startNotifyServiceIfReady() }
+        }
+
+        @JavascriptInterface
+        fun openExternal(url: String) {
+            if (url.isBlank()) return
+            runOnUiThread {
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                } catch (_: Exception) {}
+            }
         }
 
         @JavascriptInterface

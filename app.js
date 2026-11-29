@@ -1701,7 +1701,6 @@ function wire() {
   let lpStart = null;
   chatListEl.addEventListener('touchstart', e => {
     const bubble = e.target.closest('.m-bubble');
-    if (bubble && bubble.classList.contains('is-select-mode')) return;
     const msgEl = bubble && bubble.closest('[data-msg-id]');
     if (!msgEl || !msgEl.dataset.msgId || e.target.closest('a,button,.m-quote')) return;
     const t = e.touches && e.touches[0];
@@ -1710,7 +1709,7 @@ function wire() {
     lpTimer = setTimeout(() => {
       lpTimer = null;
       if (navigator.vibrate) try { navigator.vibrate(18); } catch {}
-      openMsgActionMenu(msgEl.dataset.msgId, msgEl);
+      openMsgActionMenu(msgEl.dataset.msgId);
     }, 420);
   }, { passive: true });
   chatListEl.addEventListener('touchmove', e => {
@@ -1724,13 +1723,27 @@ function wire() {
   chatListEl.addEventListener('touchcancel', () => { clearTimeout(lpTimer); lpTimer = null; }, { passive: true });
   chatListEl.addEventListener('contextmenu', e => {
     const bubble = e.target.closest('.m-bubble');
-    if (bubble && bubble.classList.contains('is-select-mode')) return;
     const msgEl = bubble && bubble.closest('[data-msg-id]');
     if (!msgEl || !msgEl.dataset.msgId || e.target.closest('a')) return;
     e.preventDefault();
-    openMsgActionMenu(msgEl.dataset.msgId, msgEl);
+    openMsgActionMenu(msgEl.dataset.msgId);
   });
   chatListEl.addEventListener('click', e => {
+    const linkEl = e.target.closest('a.m-link');
+    if (linkEl) {
+      e.preventDefault();
+      const url = linkEl.getAttribute('href');
+      if (!url) return;
+      if (!window.confirm(`이동하시겠습니까?\n\n${url}`)) return;
+      if (window.AndroidBridge && typeof window.AndroidBridge.openExternal === 'function') {
+        window.AndroidBridge.openExternal(url);
+      } else if (window.AndroidBridge) {
+        window.location.href = url;
+      } else {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+      return;
+    }
     const replyBtn = e.target.closest('[data-reply-id]');
     if (replyBtn) {
       setReplyTarget(replyBtn.dataset.replyId);
