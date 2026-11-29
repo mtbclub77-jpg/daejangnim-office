@@ -114,6 +114,37 @@
     border: 1px solid #263450;
   }
 
+  /* ── 중앙 조직도(#view-status): 카드 그리드 정리 (v110) ──
+     styles.css 의 .grid-2(flex-wrap) + .mcard(flex:0 0 25%, min-width:260px) 조합은
+     중앙 컬럼 폭에서 260px 고정 3열로만 늘어서 오른쪽에 큰 빈 여백이 생기고,
+     같은 줄 카드가 가장 긴 카드 높이까지 늘어나 뭉개졌음.
+     PC(1280px+)에서는 auto-fit 그리드로 폭을 꽉 채우고 카드는 내용 높이만큼만. */
+  body.pc-subview #view-status.is-on { padding: 16px; }
+  #view-status .sec-head {
+    padding: 0 2px 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(56, 78, 118, .35);
+  }
+  #view-status .sec-head h2 { font-size: 15.5px; }
+  #view-status .sec-head .muted { font-size: 11.5px; }
+  #view-status .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 12px;
+    align-items: start;
+    width: 100%;
+    flex: 0 0 auto;
+  }
+  #view-status .mcard {
+    flex: none;
+    width: auto;
+    min-width: 0;
+    padding: 13px 14px;
+  }
+  /* '핵심 협업 파이프라인' 카드는 한 줄 전체 사용 (인라인 grid-column:1/-1 유지) */
+  #view-status .mcard[style*="grid-column"] { grid-column: 1 / -1; }
+  #view-status .hint { margin: 14px 2px 0; font-size: 11.5px; }
+
   /* ── 우측 상단: 일정 합성 패널 (#pc-sched) ── */
   .pc-sched {
     display: flex;
