@@ -430,7 +430,10 @@ function msgHtml(m) {
   const mb = resolveMsgSender(m.senderId);
   const me = m.senderId === 'daejangnim';
   const text = m.text ? esc(m.text).replace(/@([가-힣A-Za-z0-9_]+)/g, '<span class="m-mention">@$1</span>') : '';
-  const imgHtml = m.img ? `<img class="m-img" src="${esc(m.img)}" alt="첨부 사진" loading="lazy">` : '';
+  const imgList = Array.isArray(m.imgs) && m.imgs.length ? m.imgs : (m.img ? [m.img] : []);
+  const imgHtml = imgList.length > 1
+    ? `<div class="m-imgs">${imgList.map(src => `<img class="m-img" src="${esc(src)}" alt="첨부 사진" loading="lazy">`).join('')}</div>`
+    : (imgList.length === 1 ? `<img class="m-img" src="${esc(imgList[0])}" alt="첨부 사진" loading="lazy">` : '');
   const fileHtml = m.file ? `<a class="m-file" href="${esc(m.file.data)}" download="${esc(m.file.name)}">📎 ${esc(m.file.name)} <span>(${Math.max(1, Math.round((m.file.size || 0) / 1024))}KB)</span></a>` : '';
   const ackCls = (m.ack === '전달됨' || m.ack === '처리 중') ? 'is-wait' : (m.ack === '실패' ? 'is-err' : '');
   const ackHtml = (me && m.ack) ? `<span class="m-ack ${ackCls}">${esc(m.ack)}</span>` : '';
@@ -572,12 +575,24 @@ function renderSenderChips() {
 function renderAttachPreview() {
   const host = $('#attachPreview');
   if (!host) return;
-  const att = state.pendingAttach;
-  if (!att) { host.hidden = true; host.innerHTML = ''; return; }
-  host.innerHTML = `<span>${att.kind === 'image' ? '🖼️' : '📎'} ${esc(att.name)}</span><button type="button" id="attachClear" aria-label="첨부 취소">✕</button>`;
+  const list = Array.isArray(state.pendingAttaches) ? state.pendingAttaches : [];
+  if (!list.length) { host.hidden = true; host.innerHTML = ''; return; }
+  const chips = list.map((att, idx) => {
+    const thumb = att.kind === 'image' ? `<img src="${esc(att.data)}" alt="">` : '📎';
+    return `<span class="attach-chip">${thumb}<span>${esc(att.name)}</span><button type="button" data-att-del="${idx}" aria-label="첨부 삭제">✕</button></span>`;
+  }).join('');
+  const clearAll = list.length > 1 ? `<button type="button" class="attach-clear-all" id="attachClearAll">전체 삭제</button>` : '';
+  host.innerHTML = `${chips}${clearAll}`;
   host.hidden = false;
-  const clr = $('#attachClear');
-  if (clr) clr.addEventListener('click', () => { state.pendingAttach = null; renderAttachPreview(); });
+  host.querySelectorAll('[data-att-del]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.attDel);
+      state.pendingAttaches.splice(idx, 1);
+      renderAttachPreview();
+    });
+  });
+  const clrAll = $('#attachClearAll');
+  if (clrAll) clrAll.addEventListener('click', () => { state.pendingAttaches = []; renderAttachPreview(); });
 }
 
 function compressImageFile(file) {
@@ -640,12 +655,12 @@ function insertPlainTextAtCaret(text) {
 async function sendMessage() {
   const input = $('#msgInput');
   const text = getMsgText(input).trim();
-  const att = state.pendingAttach;
-  if ((!text && !att) || !store) return;
+  const list = Array.isArray(state.pendingAttaches) ? state.pendingAttaches : [];
+  if ((!text && !list.length) || !store) return;
   const sender = memberById(state.sender);
   const now = Date.now();
   const dedupKey = `${sender.id}|${state.channel}|${text}`;
-  if (!att && state.lastSentKey === dedupKey && (now - (state.lastSentAt || 0)) < 3000) {
+  if (!list.length && state.lastSentKey === dedupKey && (now - (state.lastSentAt || 0)) < 3000) {
     toast('같은 메시지를 방금 보냈습니다');
     return;
   }
@@ -653,7 +668,7 @@ async function sendMessage() {
   state.lastSentAt = now;
   input.textContent = '';
   autoGrow(input);
-  state.pendingAttach = null;
+  state.pendingAttaches = [];
   renderAttachPreview();
   const payload = { senderId: sender.id, senderName: sender.label, text, ts: now };
   const toMap = { '맹대리': 'maeng', '댕주임': 'daeng', '밍인턴': 'staff4' };
@@ -662,8 +677,11 @@ async function sendMessage() {
     if (text.includes('@' + k) && !to.includes(v)) to.push(v);
   }
   if (to.length) payload.to = to;
-  if (att && att.kind === 'image') payload.img = att.data;
-  if (att && att.kind === 'file') payload.file = { name: att.name, size: att.size, data: att.data };
+  const imgs = list.filter(a => a.kind === 'image');
+  const files = list.filter(a => a.kind === 'file');
+  if (imgs.length === 1) payload.img = imgs[0].data;
+  else if (imgs.length > 1) payload.imgs = imgs.map(a => a.data);
+  if (files.length) payload.file = { name: files[0].name, size: files[0].size, data: files[0].data };
   try {
     await store.push(`channels/${state.channel}/messages`, payload);
     const patch = { lastSeen: Date.now() };
@@ -1401,12 +1419,15 @@ function wire() {
   });
   async function handleAttachFile(f) {
     if (!f) return;
+    if (!Array.isArray(state.pendingAttaches)) state.pendingAttaches = [];
     try {
       if (f.type && f.type.startsWith('image/')) {
-        state.pendingAttach = await compressImageFile(f);
+        const imgCount = state.pendingAttaches.filter(a => a.kind === 'image').length;
+        if (imgCount >= 10) { toast('사진은 한 번에 최대 10장까지 첨부돼요'); return; }
+        state.pendingAttaches.push(await compressImageFile(f));
       } else {
         if (f.size > 1.5 * 1024 * 1024) { toast('파일은 1.5MB 이하만 첨부돼요 (큰 파일은 피클 채팅 이용)'); return; }
-        state.pendingAttach = await readSmallFile(f);
+        state.pendingAttaches.push(await readSmallFile(f));
       }
       renderAttachPreview();
       input.focus();
@@ -1442,15 +1463,14 @@ function wire() {
       return;
     }
     const items = dt.items ? Array.from(dt.items) : [];
-    const imgItem = items.find(it => it.kind === 'file' && it.type && it.type.startsWith('image/'));
-    const fileItem = imgItem || (dt.files && dt.files.length ? { getAsFile: () => dt.files[0] } : null);
-    if (fileItem) {
-      const f = fileItem.getAsFile();
-      if (f) {
-        e.preventDefault();
-        await handleAttachFile(f);
-        return;
-      }
+    const fileItems = items.filter(it => it.kind === 'file');
+    const filesFromPaste = fileItems.length
+      ? fileItems.map(it => it.getAsFile()).filter(Boolean)
+      : (dt.files && dt.files.length ? Array.from(dt.files) : []);
+    if (filesFromPaste.length) {
+      e.preventDefault();
+      for (const f of filesFromPaste) await handleAttachFile(f);
+      return;
     }
     const html = dt.getData ? dt.getData('text/html') : '';
     const mImg = html && html.match(/<img[^>]+src=["']([^"']+)["']/i);
@@ -1531,9 +1551,9 @@ function wire() {
   if ($('#attachBtn') && $('#fileInput')) {
     $('#attachBtn').addEventListener('click', () => $('#fileInput').click());
     $('#fileInput').addEventListener('change', async e => {
-      const f = e.target.files && e.target.files[0];
+      const files = Array.from(e.target.files || []);
       e.target.value = '';
-      await handleAttachFile(f);
+      for (const f of files) await handleAttachFile(f);
     });
   }
   const chatDropZone = $('#view-chat');
@@ -1569,8 +1589,8 @@ function wire() {
       e.preventDefault();
       dragDepth = 0;
       chatDropZone.classList.remove('is-dragover');
-      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-      if (f) await handleAttachFile(f);
+      const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+      for (const f of files) await handleAttachFile(f);
     });
   }
   $('#chatList').addEventListener('click', e => {
