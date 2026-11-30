@@ -488,10 +488,11 @@ function msgHtml(m) {
   const editedTag = m.editedAt ? `<span class="m-edited">(수정됨)</span>` : '';
   const editBtn = canEdit ? `<button class="m-reply-btn m-edit-btn" type="button" data-edit-id="${esc(m.id)}" title="글 수정" aria-label="글 수정">✏️</button>` : '';
   const replyBtn = m.id ? `<button class="m-reply-btn" type="button" data-reply-id="${esc(m.id)}" title="답글 달기" aria-label="답글 달기">↩</button>` : '';
+  const actsHtml = (editBtn || replyBtn) ? `<span class="m-meta-acts">${editBtn}${replyBtn}</span>` : '';
   return `<div class="msg ${me ? 'me' : ''}" data-msg-id="${esc(m.id || '')}">
       <span class="m-av"${avRingStyle(mb)}>${avHtml(mb)}</span>
       <div class="m-body">
-        <div class="m-meta"><b>${esc(mb.label)}</b><span>${esc(mb.role || '')}</span>${behalfHtml}${toHtml}<span>${fmtTime(m.ts)}</span>${editedTag}${ackHtml}${editBtn}${replyBtn}</div>
+        <div class="m-meta"><b>${esc(mb.label)}</b><span>${esc(mb.role || '')}</span>${behalfHtml}${toHtml}<span>${fmtTime(m.ts)}</span>${editedTag}${ackHtml}${actsHtml}</div>
         <div class="m-bubble">${quoteHtml}${imgHtml}${fileHtml}${text ? `<div class="m-text">${text}</div>` : ''}</div>
       </div>
     </div>`;

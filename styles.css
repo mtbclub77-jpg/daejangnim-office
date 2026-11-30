@@ -500,7 +500,7 @@ button{cursor:pointer;border:0;background:none}
 @keyframes msgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .msg .m-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:#1b2740;border:1px solid var(--line-2);flex:none;margin-top:2px;overflow:hidden}
 .msg .m-body{flex:1;min-width:0}
-.msg .m-meta{font-size:10.5px;color:var(--muted);margin-bottom:3px;display:flex;flex-wrap:wrap;gap:3px 5px;align-items:center}
+.msg .m-meta{font-size:10.5px;color:var(--muted);margin-bottom:3px;display:flex;flex-wrap:wrap;gap:2px 5px;align-items:center;line-height:1.35}
 .msg .m-meta > *{flex-shrink:0;white-space:nowrap}
 .msg .m-meta b{color:var(--ink-2);font-weight:800;font-size:11px;white-space:nowrap}
 .msg .m-bubble{
@@ -802,10 +802,13 @@ button{cursor:pointer;border:0;background:none}
 }
 .m-quote b{display:block;color:var(--gold);font-size:11px;margin-bottom:1px}
 .m-quote span{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.m-meta-acts{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;vertical-align:middle}
 .m-reply-btn{
-  margin-left:4px;padding:1px 5px;border-radius:6px;font-size:11px;color:var(--muted);
-  border:1px solid transparent;line-height:1.2;
+  display:inline-flex;align-items:center;justify-content:center;width:22px;height:20px;
+  padding:0;margin-left:0;border-radius:6px;font-size:11px;color:var(--muted);
+  border:1px solid transparent;line-height:1;flex-shrink:0;
 }
+.m-edit-btn{font-size:10.5px}
 .m-reply-btn:hover,.m-reply-btn:active{color:var(--gold);border-color:rgba(217,187,124,.35);background:rgba(217,187,124,.08)}
 .msg.is-highlight .m-bubble{box-shadow:0 0 0 2px var(--gold);transition:box-shadow .25s ease}
 .m-bubble{-webkit-touch-callout:none}
