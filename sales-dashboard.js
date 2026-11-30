@@ -48,7 +48,11 @@ function fmtRate(v) {
 }
 
 function agoText(ts) {
-  const t = Number(ts) || 0;
+  let t = Number(ts) || 0;
+  if (!t && typeof ts === 'string' && ts.trim()) {
+    const parsed = Date.parse(ts);
+    if (Number.isFinite(parsed)) t = parsed;
+  }
   if (!t) return '갱신 기록 없음';
   const diff = Math.max(0, Math.floor((Date.now() - t) / 60000));
   if (diff < 1) return '방금 갱신';
