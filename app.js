@@ -3,9 +3,9 @@
    ========================================================= */
 import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v97';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v131';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v132';
 import { renderSnsDashboard } from './sns-dashboard.js?v111';
-import { renderSalesDashboard } from './sales-dashboard.js?v125';
+import { renderSalesDashboard } from './sales-dashboard.js?v132';
 
 const OWNER_UID = 'Dn2QuQ2arhceC2vmUWqYPNgAJRt1';
 
@@ -424,7 +424,7 @@ const AVA_RING = {
 };
 function avHtml(mb, cls = '') {
   if (mb && AVATAR_IDS.has(mb.id)) {
-    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v131" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
+    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v132" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
   }
   return mb ? mb.emoji : '❓';
 }

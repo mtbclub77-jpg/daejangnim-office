@@ -106,7 +106,7 @@ function renderDailyCalendar(selectedYm, dailyMap) {
     if (hasData) {
       const act = dObj.totalActual !== undefined && dObj.totalActual !== null ? dObj.totalActual : null;
       const res = dObj.totalReserved !== undefined && dObj.totalReserved !== null ? dObj.totalReserved : null;
-      if (act !== null && res !== null) teamText = `${act}/${res}팀`;
+      if (res !== null && act !== null) teamText = `${res}/${act}팀`;
       else if (act !== null) teamText = `${act}팀`;
       else if (res !== null) teamText = `예${res}팀`;
     }
@@ -128,7 +128,7 @@ function renderDailyCalendar(selectedYm, dailyMap) {
     <div class="card sales-cal-card">
       <div class="sg-head">
         <b>일별 매출 달력 (1부 · 2부)</b>
-        <span class="muted">날짜 클릭 시 상세</span>
+        <span class="muted">예약/내장팀 · 날짜 클릭 시 상세</span>
       </div>
       <div class="sales-cal-dow">
         <span class="is-sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="is-sat">토</span>
@@ -172,6 +172,87 @@ function renderDailyCalendar(selectedYm, dailyMap) {
           </table>
         ` : '<div class="col-empty">해당 날짜의 1부·2부 데이터가 아직 없습니다.</div>'}
       </div>
+    </div>`;
+}
+
+function renderYearlyTrendChart(months, years, selYear) {
+  if (!years || !years.length) return '';
+  const rows = years.map(y => {
+    const mKeys = Object.keys(months).filter(k => k.startsWith(y + '-')).sort();
+    let rev = 0;
+    let actTeams = 0;
+    let resTeams = 0;
+    let capa = 0;
+    mKeys.forEach(ym => {
+      const k = (months[ym] && months[ym].kpi) || {};
+      if (Number(k.monthActual)) rev += Number(k.monthActual);
+      if (Number(k.monthActualTeams)) actTeams += Number(k.monthActualTeams);
+      if (Number(k.monthReservedTeams)) resTeams += Number(k.monthReservedTeams);
+      if (Number(k.monthFullCapa)) capa += Number(k.monthFullCapa);
+    });
+    const m12 = months[`${y}-12`] && months[`${y}-12`].kpi;
+    const isPartial = !m12 || !Number(m12.monthActual);
+    const occ = capa > 0 ? Math.round((actTeams / capa) * 1000) / 10 : 0;
+    return { y, rev, actTeams, resTeams, occ, isPartial };
+  }).filter(r => r.rev > 0);
+
+  if (!rows.length) return '';
+  const maxRev = Math.max(1, ...rows.map(r => r.rev));
+  const minRev = Math.min(...rows.map(r => r.rev));
+  const span = Math.max(1, maxRev - minRev * 0.75);
+  const W = 320, H = 136, padX = 24, padTop = 24, padBot = 24;
+  const usableW = W - padX * 2;
+  const usableH = H - padTop - padBot;
+
+  const pts = rows.map((r, i) => {
+    const x = rows.length === 1 ? W / 2 : padX + (usableW * i) / (rows.length - 1);
+    const yPos = padTop + usableH - ((r.rev - minRev * 0.75) / span) * usableH;
+    return { ...r, x, y: Math.max(padTop, Math.min(padTop + usableH, yPos)) };
+  });
+
+  const linePoints = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const areaPoints = `${pts[0].x.toFixed(1)},${padTop + usableH} ${linePoints} ${pts[pts.length - 1].x.toFixed(1)},${padTop + usableH}`;
+
+  return `
+    <div class="card sales-yearly-card">
+      <div class="sg-head">
+        <b>연도별 매출 추이 (부가세 제외)</b>
+        <span class="muted">${esc(rows[0].y)}~${esc(rows[rows.length - 1].y)}년 · 클릭 시 이동</span>
+      </div>
+      <div class="sy-chart-wrap">
+        <svg class="sy-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="연도별 매출 추이 그래프">
+          <defs>
+            <linearGradient id="syAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#46d3ae" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#2563eb" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <polygon points="${areaPoints}" fill="url(#syAreaGrad)"/>
+          <polyline points="${linePoints}" fill="none" stroke="#46d3ae" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+          ${pts.map(p => {
+            const active = p.y === selYear;
+            const eok = (p.rev / 1e8).toFixed(1);
+            return `
+              <g class="sy-pt ${active ? 'is-active' : ''}" data-sales-year="${esc(p.y)}" style="cursor:pointer">
+                <line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${padTop + usableH}" stroke="rgba(148,163,184,0.18)" stroke-dasharray="2 2"/>
+                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${active ? 5 : 3.8}" fill="${active ? '#fbbf24' : '#46d3ae'}" stroke="#0b1220" stroke-width="1.6"/>
+                <text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" fill="${active ? '#fbbf24' : '#e2e8f0'}" font-size="9.5" font-weight="700">${esc(eok)}억</text>
+                <text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="${active ? '#fbbf24' : '#94a3b8'}" font-size="10" font-weight="${active ? '700' : '600'}">${esc(p.y.slice(2))}년${p.isPartial ? '*' : ''}</text>
+              </g>`;
+          }).join('')}
+        </svg>
+      </div>
+      <table class="sales-tbl sy-tbl">
+        <thead><tr><th>연도</th><th>실 매출</th><th>예약/내장</th><th>가동률</th></tr></thead>
+        <tbody>
+          ${rows.map(r => `<tr class="${r.y === selYear ? 'is-active-row' : ''}" data-sales-year="${esc(r.y)}" style="cursor:pointer">
+            <td><b>${esc(r.y)}년</b>${r.isPartial ? ' <span class="muted">(진행)</span>' : ''}</td>
+            <td>${esc(fmtMoney(r.rev))}</td>
+            <td>${esc(fmtNum(r.resTeams, ''))}/${esc(fmtNum(r.actTeams, '팀'))}</td>
+            <td>${esc(fmtRate(r.occ))}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
     </div>`;
 }
 
@@ -334,6 +415,8 @@ export function renderSalesDashboard({ host, data }) {
           ` : '<div class="col-empty">최근 7일 데이터가 아직 없습니다.</div>'}
         </div>
       `}
+
+      ${renderYearlyTrendChart(months, years, selYear)}
     `}`;
 
   host.querySelectorAll('[data-sales-year]').forEach(btn => {
