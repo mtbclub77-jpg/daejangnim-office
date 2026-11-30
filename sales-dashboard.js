@@ -285,7 +285,7 @@ function renderYearlyTrendChart(months, years, selYear) {
     </div>`;
 }
 
-export function renderSalesDashboard({ host, data }) {
+export function renderSalesDashboard({ host, data, error }) {
   if (!host) return;
   if (!data || typeof data !== 'object') {
     host.innerHTML = `
@@ -294,6 +294,7 @@ export function renderSalesDashboard({ host, data }) {
       </div>
       <div class="card notice">
         <b>/privateSales/golfzon</b> 보안 경로가 연결되었습니다.<br>
+        ${error ? `<span style="color:#f87171">오류: ${esc(error)}</span><br>` : ''}
         맹대리님 측에서 RTDB Rules 잠금 및 실 데이터 입력을 마치면 이 화면에 5초 KPI 요약과 일별 달력이 바로 표시됩니다.
       </div>`;
     return;
