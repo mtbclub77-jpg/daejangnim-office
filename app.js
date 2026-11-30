@@ -3,7 +3,7 @@
    ========================================================= */
 import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v97';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v130';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v131';
 import { renderSnsDashboard } from './sns-dashboard.js?v111';
 import { renderSalesDashboard } from './sales-dashboard.js?v125';
 
@@ -324,7 +324,7 @@ function renderMiniList() {
     const st = memState(m.id);
     const room = ROOMS[st.room] || ROOMS.work;
     return `<button class="mini-row" data-member="${m.id}">
-      <span class="mini-av">${avHtml(m)}</span>
+      <span class="mini-av"${avRingStyle(m)}>${avHtml(m)}</span>
       <span class="mini-txt">
         <b>${esc(m.label)}${m.advisor ? ` <span class="badge-delegate">${esc(m.badge || '자문 고문')}</span>` : ''} <span class="mini-role">${esc(m.role)}</span></b>
         <span>${room.icon} ${room.name} · ${esc(m.area)}</span>
@@ -413,11 +413,24 @@ function updateScrollBottomBtn() {
 }
 
 const AVATAR_IDS = new Set(['daejangnim', 'maeng', 'daeng', 'staff4', 'gu', 'jigo', 'keugo']);
+const AVA_RING = {
+  daejangnim: '#fbbf24',
+  maeng:      '#60a5fa',
+  daeng:      '#f59e0b',
+  staff4:     '#34d399',
+  jigo:       '#7dd3fc',
+  keugo:      '#94a3b8',
+  gu:         '#38bdf8',
+};
 function avHtml(mb, cls = '') {
   if (mb && AVATAR_IDS.has(mb.id)) {
-    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v130" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
+    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v131" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
   }
   return mb ? mb.emoji : '❓';
+}
+function avRingStyle(mb) {
+  const c = mb && AVA_RING[mb.id];
+  return c ? ` style="border:2px solid ${c};box-shadow:0 0 0 1px ${c}33"` : '';
 }
 
 function resolveMsgSender(senderId) {
@@ -473,7 +486,7 @@ function msgHtml(m) {
     : '';
   const replyBtn = m.id ? `<button class="m-reply-btn" type="button" data-reply-id="${esc(m.id)}" title="답글 달기" aria-label="답글 달기">↩</button>` : '';
   return `<div class="msg ${me ? 'me' : ''}" data-msg-id="${esc(m.id || '')}">
-      <span class="m-av">${avHtml(mb)}</span>
+      <span class="m-av"${avRingStyle(mb)}>${avHtml(mb)}</span>
       <div class="m-body">
         <div class="m-meta"><b>${esc(mb.label)}</b><span>${esc(mb.role || '')}</span>${behalfHtml}${toHtml}<span>${fmtTime(m.ts)}</span>${ackHtml}${replyBtn}</div>
         <div class="m-bubble">${quoteHtml}${imgHtml}${fileHtml}${text ? `<div class="m-text">${text}</div>` : ''}</div>
@@ -1113,7 +1126,7 @@ function renderStatus() {
       </div>`;
     return `<article class="mcard ${m.active ? '' : 'is-empty'}">
       <div class="mcard-top">
-        <span class="mcard-av" data-accent="${m.accent || ''}">${avHtml(m)}</span>
+        <span class="mcard-av" data-accent="${m.accent || ''}"${avRingStyle(m)}>${avHtml(m)}</span>
         <span class="mcard-name"><b>${esc(m.label)}</b><span>${esc(m.role)}${m.chief ? ' · 총괄' : ''}</span></span>
         <span class="pill ${pillCls}">${esc(pillText)}</span>
       </div>
@@ -1152,7 +1165,7 @@ function renderLimits() {
     const isOff = st.status === '한도 소진' || l.state === '퇴근';
     return `<article class="lcard">
       <div class="lcard-top">
-        <span class="mcard-av">${avHtml(m)}</span>
+        <span class="mcard-av"${avRingStyle(m)}>${avHtml(m)}</span>
         <b>${esc(m.label)}</b>
         <span class="pill ${isOff ? 'off' : 'on'}">${isOff ? '퇴근' : '출근'}</span>
       </div>
