@@ -1244,7 +1244,12 @@ function renderSales() {
   if (!state.isOwner) return;
   const host = $('#view-sales');
   if (!host) return;
-  renderSalesDashboard({ host, data: state.privateSales, error: state.privateSalesError });
+  try {
+    renderSalesDashboard({ host, data: state.privateSales, error: state.privateSalesError });
+  } catch (e) {
+    console.error('[sales] render error', e);
+    host.innerHTML = `<div class="card notice"><b>회사 매출 렌더링 오류</b><br>${esc(e && e.message ? e.message : String(e))}</div>`;
+  }
 }
 
 function applyRoute() {
