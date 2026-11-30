@@ -3,7 +3,7 @@
    ========================================================= */
 import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v97';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v111';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v126';
 import { renderSnsDashboard } from './sns-dashboard.js?v111';
 import { renderSalesDashboard } from './sales-dashboard.js?v125';
 
@@ -83,11 +83,13 @@ function memState(id) {
   const m = memberById(id), s = state.members[id] || {};
   const rawRoom = s.room === 'exec' ? 'meeting' : s.room;
   const room = (rawRoom && ROOMS[rawRoom]) ? rawRoom : m.defaultRoom;
+  const savedResp = Number(s.lastResponseAt) || 0;
+  const seen = lastSeenOf(id);
   return {
     status: s.status || m.defaultStatus,
     room,
     lastPollAt: Number(s.lastPollAt) || 0,
-    lastResponseAt: Number(s.lastResponseAt) || 0,
+    lastResponseAt: Math.max(savedResp, seen),
     currentTask: typeof s.currentTask === 'string' ? s.currentTask : '',
   };
 }
