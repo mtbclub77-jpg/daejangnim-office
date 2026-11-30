@@ -3,9 +3,9 @@
    ========================================================= */
 import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v97';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v132';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v133';
 import { renderSnsDashboard } from './sns-dashboard.js?v111';
-import { renderSalesDashboard } from './sales-dashboard.js?v132';
+import { renderSalesDashboard } from './sales-dashboard.js?v133';
 
 const OWNER_UID = 'Dn2QuQ2arhceC2vmUWqYPNgAJRt1';
 
@@ -424,7 +424,7 @@ const AVA_RING = {
 };
 function avHtml(mb, cls = '') {
   if (mb && AVATAR_IDS.has(mb.id)) {
-    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v132" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
+    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v133" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
   }
   return mb ? mb.emoji : '❓';
 }
@@ -484,11 +484,14 @@ function msgHtml(m) {
   const quoteHtml = (m.replyTo && (qWho || qTxt))
     ? `<div class="m-quote" data-jump-id="${esc(m.replyTo)}"><b>↩ ${esc(qWho || '원문')}</b><span>${esc(qTxt)}</span></div>`
     : '';
+  const canEdit = Boolean(m.id && (m.senderId === state.sender || (state.isOwner && m.senderId === 'daejangnim')));
+  const editedTag = m.editedAt ? `<span class="m-edited">(수정됨)</span>` : '';
+  const editBtn = canEdit ? `<button class="m-reply-btn m-edit-btn" type="button" data-edit-id="${esc(m.id)}" title="글 수정" aria-label="글 수정">✏️</button>` : '';
   const replyBtn = m.id ? `<button class="m-reply-btn" type="button" data-reply-id="${esc(m.id)}" title="답글 달기" aria-label="답글 달기">↩</button>` : '';
   return `<div class="msg ${me ? 'me' : ''}" data-msg-id="${esc(m.id || '')}">
       <span class="m-av"${avRingStyle(mb)}>${avHtml(mb)}</span>
       <div class="m-body">
-        <div class="m-meta"><b>${esc(mb.label)}</b><span>${esc(mb.role || '')}</span>${behalfHtml}${toHtml}<span>${fmtTime(m.ts)}</span>${ackHtml}${replyBtn}</div>
+        <div class="m-meta"><b>${esc(mb.label)}</b><span>${esc(mb.role || '')}</span>${behalfHtml}${toHtml}<span>${fmtTime(m.ts)}</span>${editedTag}${ackHtml}${editBtn}${replyBtn}</div>
         <div class="m-bubble">${quoteHtml}${imgHtml}${fileHtml}${text ? `<div class="m-text">${text}</div>` : ''}</div>
       </div>
     </div>`;
@@ -1278,6 +1281,7 @@ function applyRoute() {
   if (view === 'limits') renderLimits();
   if (view === 'library') renderLibrary();
   if (view === 'sns') renderSns();
+  if (view === 'sales') renderSales();
 }
 
 function go(view, channel) {
@@ -1764,6 +1768,51 @@ function wire() {
         window.location.href = url;
       } else {
         window.open(url, '_blank', 'noopener,noreferrer');
+      }
+      return;
+    }
+    const editBtn = e.target.closest('[data-edit-id]');
+    if (editBtn) {
+      const msgId = editBtn.dataset.editId;
+      const msgObj = (state.messages[state.channel] || []).find(x => x && x.id === msgId);
+      const msgEl = chatListEl.querySelector(`[data-msg-id="${CSS.escape(msgId)}"]`);
+      const bubble = msgEl && msgEl.querySelector('.m-bubble');
+      if (msgObj && bubble && !bubble.querySelector('.m-edit-box')) {
+        const box = document.createElement('div');
+        box.className = 'm-edit-box';
+        const ta = document.createElement('textarea');
+        ta.className = 'm-edit-input';
+        ta.rows = Math.min(6, Math.max(2, String(msgObj.text || '').split('\n').length));
+        ta.value = msgObj.text || '';
+        const acts = document.createElement('div');
+        acts.className = 'm-edit-actions';
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'btn sm ghost';
+        cancelBtn.textContent = '취소';
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 'btn sm primary';
+        saveBtn.textContent = '저장';
+        cancelBtn.addEventListener('click', () => box.remove());
+        saveBtn.addEventListener('click', async () => {
+          const next = ta.value.trim();
+          if (!next) { toast('내용을 입력해 주세요'); return; }
+          saveBtn.disabled = true;
+          try {
+            await store.update(`channels/${state.channel}/messages/${msgId}`, { text: next, editedAt: Date.now() });
+            box.remove();
+            toast('글을 수정했어요');
+          } catch (err) {
+            toast('수정 실패: ' + (err && err.message ? err.message : '오류'));
+            saveBtn.disabled = false;
+          }
+        });
+        acts.append(cancelBtn, saveBtn);
+        box.append(ta, acts);
+        bubble.appendChild(box);
+        ta.focus();
+        ta.setSelectionRange(ta.value.length, ta.value.length);
       }
       return;
     }

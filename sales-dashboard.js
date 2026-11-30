@@ -180,54 +180,78 @@ function renderYearlyTrendChart(months, years, selYear) {
   const rows = years.map(y => {
     const mKeys = Object.keys(months).filter(k => k.startsWith(y + '-')).sort();
     let rev = 0;
+    let target = 0;
+    let hasTarget = false;
     let actTeams = 0;
     let resTeams = 0;
     let capa = 0;
+    let hasForecast = false;
     mKeys.forEach(ym => {
-      const k = (months[ym] && months[ym].kpi) || {};
-      if (Number(k.monthActual)) rev += Number(k.monthActual);
+      const m = months[ym] || {};
+      const k = m.kpi || {};
+      const act = Number(k.monthActual) || 0;
+      const fct = Number(k.monthForecast) || 0;
+      const tgt = Number(k.monthTarget) || 0;
+      if (tgt > 0) { target += tgt; hasTarget = true; }
+      if (m.isClosed && act > 0) {
+        rev += act;
+      } else if (fct > 0) {
+        rev += fct;
+        hasForecast = true;
+      } else if (act > 0) {
+        rev += act;
+      } else if (tgt > 0) {
+        rev += tgt;
+        hasForecast = true;
+      }
       if (Number(k.monthActualTeams)) actTeams += Number(k.monthActualTeams);
       if (Number(k.monthReservedTeams)) resTeams += Number(k.monthReservedTeams);
       if (Number(k.monthFullCapa)) capa += Number(k.monthFullCapa);
     });
-    const m12 = months[`${y}-12`] && months[`${y}-12`].kpi;
-    const isPartial = !m12 || !Number(m12.monthActual);
+    const m12 = months[`${y}-12`];
+    const isPartial = hasForecast || !m12 || !m12.isClosed;
+    const rate = (hasTarget && target > 0) ? Math.round((rev / target) * 1000) / 10 : null;
     const occ = capa > 0 ? Math.round((actTeams / capa) * 1000) / 10 : 0;
-    return { y, rev, actTeams, resTeams, occ, isPartial };
+    return { y, rev, target: hasTarget ? target : null, rate, actTeams, resTeams, occ, isPartial };
   }).filter(r => r.rev > 0);
 
   if (!rows.length) return '';
-  const maxRev = Math.max(1, ...rows.map(r => r.rev));
-  const minRev = Math.min(...rows.map(r => r.rev));
-  const span = Math.max(1, maxRev - minRev * 0.75);
-  const W = 320, H = 136, padX = 24, padTop = 24, padBot = 24;
+  const allVals = rows.flatMap(r => r.target ? [r.rev, r.target] : [r.rev]);
+  const maxVal = Math.max(1, ...allVals);
+  const minVal = Math.min(...allVals);
+  const baseMin = minVal * 0.78;
+  const span = Math.max(1, maxVal - baseMin);
+  const W = 320, H = 148, padX = 24, padTop = 26, padBot = 24;
   const usableW = W - padX * 2;
   const usableH = H - padTop - padBot;
+  const toY = v => Math.max(padTop, Math.min(padTop + usableH, padTop + usableH - ((v - baseMin) / span) * usableH));
 
   const pts = rows.map((r, i) => {
     const x = rows.length === 1 ? W / 2 : padX + (usableW * i) / (rows.length - 1);
-    const yPos = padTop + usableH - ((r.rev - minRev * 0.75) / span) * usableH;
-    return { ...r, x, y: Math.max(padTop, Math.min(padTop + usableH, yPos)) };
+    return { ...r, x, y: toY(r.rev), ty: r.target ? toY(r.target) : null };
   });
 
   const linePoints = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
   const areaPoints = `${pts[0].x.toFixed(1)},${padTop + usableH} ${linePoints} ${pts[pts.length - 1].x.toFixed(1)},${padTop + usableH}`;
+  const targetPts = pts.filter(p => p.ty !== null);
+  const targetLine = targetPts.map(p => `${p.x.toFixed(1)},${p.ty.toFixed(1)}`).join(' ');
 
   return `
     <div class="card sales-yearly-card">
       <div class="sg-head">
-        <b>연도별 매출 추이 (부가세 제외)</b>
-        <span class="muted">${esc(rows[0].y)}~${esc(rows[rows.length - 1].y)}년 · 클릭 시 이동</span>
+        <b>연도별 매출 추이 (목표 / 실적)</b>
+        <span class="sy-legend"><i class="sy-dot-tgt"></i>목표 <i class="sy-dot-act"></i>실적·예상</span>
       </div>
       <div class="sy-chart-wrap">
-        <svg class="sy-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="연도별 매출 추이 그래프">
+        <svg class="sy-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="연도별 목표 및 실적 매출 추이 그래프">
           <defs>
             <linearGradient id="syAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#46d3ae" stop-opacity="0.32"/>
+              <stop offset="0%" stop-color="#46d3ae" stop-opacity="0.28"/>
               <stop offset="100%" stop-color="#2563eb" stop-opacity="0.02"/>
             </linearGradient>
           </defs>
           <polygon points="${areaPoints}" fill="url(#syAreaGrad)"/>
+          ${targetPts.length >= 2 ? `<polyline points="${targetLine}" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4 3" stroke-linecap="round"/>` : ''}
           <polyline points="${linePoints}" fill="none" stroke="#46d3ae" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
           ${pts.map(p => {
             const active = p.y === selYear;
@@ -235,21 +259,22 @@ function renderYearlyTrendChart(months, years, selYear) {
             return `
               <g class="sy-pt ${active ? 'is-active' : ''}" data-sales-year="${esc(p.y)}" style="cursor:pointer">
                 <line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${padTop + usableH}" stroke="rgba(148,163,184,0.18)" stroke-dasharray="2 2"/>
-                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${active ? 5 : 3.8}" fill="${active ? '#fbbf24' : '#46d3ae'}" stroke="#0b1220" stroke-width="1.6"/>
-                <text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" fill="${active ? '#fbbf24' : '#e2e8f0'}" font-size="9.5" font-weight="700">${esc(eok)}억</text>
-                <text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="${active ? '#fbbf24' : '#94a3b8'}" font-size="10" font-weight="${active ? '700' : '600'}">${esc(p.y.slice(2))}년${p.isPartial ? '*' : ''}</text>
+                ${p.ty !== null ? `<circle cx="${p.x.toFixed(1)}" cy="${p.ty.toFixed(1)}" r="3.4" fill="#fbbf24" stroke="#0b1220" stroke-width="1.4"/>` : ''}
+                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${active ? 5 : 3.8}" fill="${p.isPartial ? '#38bdf8' : '#46d3ae'}" stroke="#0b1220" stroke-width="1.6"/>
+                <text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" fill="${active ? '#fbbf24' : '#e2e8f0'}" font-size="9" font-weight="700">${esc(eok)}억</text>
+                <text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="${active ? '#fbbf24' : '#94a3b8'}" font-size="10" font-weight="${active ? '700' : '600'}">${esc(p.y.slice(2))}년${p.isPartial ? '(예)' : ''}</text>
               </g>`;
           }).join('')}
         </svg>
       </div>
       <table class="sales-tbl sy-tbl">
-        <thead><tr><th>연도</th><th>실 매출</th><th>예약/내장</th><th>가동률</th></tr></thead>
+        <thead><tr><th>연도</th><th>목표</th><th>실적(예상)</th><th>달성률</th></tr></thead>
         <tbody>
           ${rows.map(r => `<tr class="${r.y === selYear ? 'is-active-row' : ''}" data-sales-year="${esc(r.y)}" style="cursor:pointer">
-            <td><b>${esc(r.y)}년</b>${r.isPartial ? ' <span class="muted">(진행)</span>' : ''}</td>
+            <td><b>${esc(r.y)}년</b>${r.isPartial ? ' <span class="muted">(예상)</span>' : ''}</td>
+            <td>${r.target ? esc(fmtMoney(r.target)) : '-'}</td>
             <td>${esc(fmtMoney(r.rev))}</td>
-            <td>${esc(fmtNum(r.resTeams, ''))}/${esc(fmtNum(r.actTeams, '팀'))}</td>
-            <td>${esc(fmtRate(r.occ))}</td>
+            <td>${r.rate !== null ? esc(fmtRate(r.rate)) : '-'}</td>
           </tr>`).join('')}
         </tbody>
       </table>
