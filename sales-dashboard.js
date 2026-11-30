@@ -232,10 +232,10 @@ function renderYearlyTrendChart(months, years, selYear) {
 
   const pts = rows.map((r, i) => {
     const x = rows.length === 1 ? W / 2 : padX + (usableW * i) / (rows.length - 1);
-    return { ...r, x, y: toY(r.rev), ty: r.target ? toY(r.target) : null };
+    return { ...r, x, py: toY(r.rev), ty: r.target ? toY(r.target) : null };
   });
 
-  const linePoints = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const linePoints = pts.map(p => `${p.x.toFixed(1)},${p.py.toFixed(1)}`).join(' ');
   const areaPoints = `${pts[0].x.toFixed(1)},${padTop + usableH} ${linePoints} ${pts[pts.length - 1].x.toFixed(1)},${padTop + usableH}`;
   const targetPts = pts.filter(p => p.ty !== null);
   const targetLine = targetPts.map(p => `${p.x.toFixed(1)},${p.ty.toFixed(1)}`).join(' ');
@@ -262,11 +262,11 @@ function renderYearlyTrendChart(months, years, selYear) {
             const eok = (p.rev / 1e8).toFixed(1);
             return `
               <g class="sy-pt ${active ? 'is-active' : ''}" data-sales-year="${esc(p.y)}" style="cursor:pointer">
-                <line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${padTop + usableH}" stroke="rgba(148,163,184,0.18)" stroke-dasharray="2 2"/>
+                <line x1="${p.x.toFixed(1)}" y1="${p.py.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${padTop + usableH}" stroke="rgba(148,163,184,0.18)" stroke-dasharray="2 2"/>
                 ${p.ty !== null ? `<circle cx="${p.x.toFixed(1)}" cy="${p.ty.toFixed(1)}" r="3.4" fill="#fbbf24" stroke="#0b1220" stroke-width="1.4"/>` : ''}
-                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${active ? 5 : 3.8}" fill="${p.isPartial ? '#38bdf8' : '#46d3ae'}" stroke="#0b1220" stroke-width="1.6"/>
-                <text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" fill="${active ? '#fbbf24' : '#e2e8f0'}" font-size="9" font-weight="700">${esc(eok)}억</text>
-                <text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="${active ? '#fbbf24' : '#94a3b8'}" font-size="10" font-weight="${active ? '700' : '600'}">${esc(p.y.slice(2))}년${p.isPartial ? '(예)' : ''}</text>
+                <circle cx="${p.x.toFixed(1)}" cy="${p.py.toFixed(1)}" r="${active ? 5 : 3.8}" fill="${p.isPartial ? '#38bdf8' : '#46d3ae'}" stroke="#0b1220" stroke-width="1.6"/>
+                <text x="${p.x.toFixed(1)}" y="${(p.py - 9).toFixed(1)}" text-anchor="middle" fill="${active ? '#fbbf24' : '#e2e8f0'}" font-size="9" font-weight="700">${esc(eok)}억</text>
+                <text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="${active ? '#fbbf24' : '#94a3b8'}" font-size="10" font-weight="${active ? '700' : '600'}">${esc(String(p.y).slice(2))}년${p.isPartial ? '(예)' : ''}</text>
               </g>`;
           }).join('')}
         </svg>
