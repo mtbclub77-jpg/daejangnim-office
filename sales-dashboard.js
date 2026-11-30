@@ -6,6 +6,7 @@
 
 let selectedYm = null;
 let selectedDay = null;
+let chartMode = 'monthly'; // 'monthly' (연도 선택 시 월별) | 'yearly' (연도 선택 해제/전체 시 연도별)
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({
@@ -179,107 +180,172 @@ function renderDailyCalendar(selectedYm, dailyMap) {
     </div>`;
 }
 
-function renderYearlyTrendChart(months, years, selYear) {
-  if (!years || !years.length) return '';
-  const rows = years.map(y => {
-    const mKeys = Object.keys(months).filter(k => k.startsWith(y + '-')).sort();
-    let rev = 0;
-    let target = 0;
-    let hasTarget = false;
-    let actTeams = 0;
-    let resTeams = 0;
-    let capa = 0;
-    let hasForecast = false;
-    mKeys.forEach(ym => {
+function renderTrendChart({ months, years, selYear, selectedYm, chartMode }) {
+  const isMonthly = chartMode === 'monthly' && Boolean(selYear);
+  let rows = [];
+
+  if (isMonthly) {
+    rows = Array.from({ length: 12 }, (_, idx) => {
+      const mm = String(idx + 1).padStart(2, '0');
+      const ym = `${selYear}-${mm}`;
       const m = months[ym] || {};
       const k = m.kpi || {};
       const act = Number(k.monthActual) || 0;
       const fct = Number(k.monthForecast) || 0;
       const tgt = Number(k.monthTarget) || 0;
-      if (tgt > 0) { target += tgt; hasTarget = true; }
+      let rev = 0;
+      let isForecast = false;
       if (m.isClosed && act > 0) {
-        rev += act;
+        rev = act;
       } else if (fct > 0) {
-        rev += fct;
-        hasForecast = true;
+        rev = fct;
+        isForecast = true;
       } else if (act > 0) {
-        rev += act;
-      } else if (tgt > 0) {
-        rev += tgt;
-        hasForecast = true;
+        rev = act;
       }
-      if (Number(k.monthActualTeams)) actTeams += Number(k.monthActualTeams);
-      if (Number(k.monthReservedTeams)) resTeams += Number(k.monthReservedTeams);
-      if (Number(k.monthFullCapa)) capa += Number(k.monthFullCapa);
-    });
-    const m12 = months[`${y}-12`];
-    const isPartial = hasForecast || !m12 || !m12.isClosed;
-    const rate = (hasTarget && target > 0) ? Math.round((rev / target) * 1000) / 10 : null;
-    const occ = capa > 0 ? Math.round((actTeams / capa) * 1000) / 10 : 0;
-    return { y, rev, target: hasTarget ? target : null, rate, actTeams, resTeams, occ, isPartial };
-  }).filter(r => r.rev > 0);
+      const rate = (tgt > 0 && rev > 0) ? Math.round((rev / tgt) * 1000) / 10 : null;
+      return {
+        key: ym,
+        shortLabel: `${idx + 1}`,
+        fullLabel: `${idx + 1}월`,
+        rev,
+        target: tgt > 0 ? tgt : null,
+        rate,
+        isForecast
+      };
+    }).filter(r => r.rev > 0 || (r.target && r.target > 0));
+  } else {
+    rows = (years || []).map(y => {
+      const mKeys = Object.keys(months).filter(k => k.startsWith(y + '-')).sort();
+      let rev = 0;
+      let target = 0;
+      let hasTarget = false;
+      let hasForecast = false;
+      mKeys.forEach(ym => {
+        const m = months[ym] || {};
+        const k = m.kpi || {};
+        const act = Number(k.monthActual) || 0;
+        const fct = Number(k.monthForecast) || 0;
+        const tgt = Number(k.monthTarget) || 0;
+        if (tgt > 0) { target += tgt; hasTarget = true; }
+        if (m.isClosed && act > 0) {
+          rev += act;
+        } else if (fct > 0) {
+          rev += fct;
+          hasForecast = true;
+        } else if (act > 0) {
+          rev += act;
+        } else if (tgt > 0) {
+          rev += tgt;
+          hasForecast = true;
+        }
+      });
+      const m12 = months[`${y}-12`];
+      const isForecast = hasForecast || !m12 || !m12.isClosed;
+      const rate = (hasTarget && target > 0) ? Math.round((rev / target) * 1000) / 10 : null;
+      return {
+        key: y,
+        shortLabel: `${String(y).slice(2)}년`,
+        fullLabel: `${y}년`,
+        rev,
+        target: hasTarget ? target : null,
+        rate,
+        isForecast
+      };
+    }).filter(r => r.rev > 0);
+  }
 
   if (!rows.length) return '';
-  const allVals = rows.flatMap(r => r.target ? [r.rev, r.target] : [r.rev]);
+
+  const allVals = rows.flatMap(r => {
+    const arr = [];
+    if (r.rev > 0) arr.push(r.rev);
+    if (r.target && r.target > 0) arr.push(r.target);
+    return arr;
+  });
   const maxVal = Math.max(1, ...allVals);
   const minVal = Math.min(...allVals);
   const baseMin = minVal * 0.78;
   const span = Math.max(1, maxVal - baseMin);
-  const W = 320, H = 148, padX = 24, padTop = 26, padBot = 24;
+
+  const W = 440, H = 132, padX = 24, padTop = 20, padBot = 22;
   const usableW = W - padX * 2;
   const usableH = H - padTop - padBot;
   const toY = v => Math.max(padTop, Math.min(padTop + usableH, padTop + usableH - ((v - baseMin) / span) * usableH));
 
   const pts = rows.map((r, i) => {
     const x = rows.length === 1 ? W / 2 : padX + (usableW * i) / (rows.length - 1);
-    return { ...r, x, py: toY(r.rev), ty: r.target ? toY(r.target) : null };
+    return {
+      ...r,
+      x,
+      py: r.rev > 0 ? toY(r.rev) : null,
+      ty: (r.target && r.target > 0) ? toY(r.target) : null
+    };
   });
 
-  const linePoints = pts.map(p => `${p.x.toFixed(1)},${p.py.toFixed(1)}`).join(' ');
-  const areaPoints = `${pts[0].x.toFixed(1)},${padTop + usableH} ${linePoints} ${pts[pts.length - 1].x.toFixed(1)},${padTop + usableH}`;
+  const actPts = pts.filter(p => p.py !== null);
+  const linePoints = actPts.map(p => `${p.x.toFixed(1)},${p.py.toFixed(1)}`).join(' ');
+  const areaPoints = actPts.length >= 2
+    ? `${actPts[0].x.toFixed(1)},${padTop + usableH} ${linePoints} ${actPts[actPts.length - 1].x.toFixed(1)},${padTop + usableH}`
+    : '';
   const targetPts = pts.filter(p => p.ty !== null);
   const targetLine = targetPts.map(p => `${p.x.toFixed(1)},${p.ty.toFixed(1)}`).join(' ');
+
+  const title = isMonthly ? `${selYear}년 월별 매출 추이` : '연도별 매출 추이';
+  const subTitle = isMonthly ? '목표 · 실적/예상' : '전체 연도 · 부가세 제외';
 
   return `
     <div class="card sales-yearly-card">
       <div class="sg-head">
-        <b>연도별 매출 추이 (목표 / 실적)</b>
-        <span class="sy-legend"><i class="sy-dot-tgt"></i>목표 <i class="sy-dot-act"></i>실적·예상</span>
+        <div>
+          <b>${esc(title)}</b>
+          <span class="muted" style="margin-left:6px;font-size:11px">${esc(subTitle)}</span>
+        </div>
+        <div class="sy-legend">
+          <span class="sy-leg-item"><i class="sy-line-tgt"></i>목표</span>
+          <span class="sy-leg-item"><i class="sy-line-act"></i>실적·예상</span>
+        </div>
       </div>
       <div class="sy-chart-wrap">
-        <svg class="sy-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="연도별 목표 및 실적 매출 추이 그래프">
+        <svg class="sy-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">
           <defs>
             <linearGradient id="syAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#46d3ae" stop-opacity="0.28"/>
-              <stop offset="100%" stop-color="#2563eb" stop-opacity="0.02"/>
+              <stop offset="0%" stop-color="#46d3ae" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#2563eb" stop-opacity="0.01"/>
             </linearGradient>
           </defs>
-          <polygon points="${areaPoints}" fill="url(#syAreaGrad)"/>
-          ${targetPts.length >= 2 ? `<polyline points="${targetLine}" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4 3" stroke-linecap="round"/>` : ''}
-          <polyline points="${linePoints}" fill="none" stroke="#46d3ae" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+          ${areaPoints ? `<polygon points="${areaPoints}" fill="url(#syAreaGrad)"/>` : ''}
+          ${targetPts.length >= 2 ? `<polyline points="${targetLine}" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
+          ${actPts.length >= 2 ? `<polyline points="${linePoints}" fill="none" stroke="#46d3ae" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
           ${pts.map(p => {
-            const active = p.y === selYear;
-            const eok = (p.rev / 1e8).toFixed(1);
+            const active = isMonthly ? (p.key === selectedYm) : false;
+            const eok = p.rev > 0 ? (p.rev / 1e8).toFixed(1) : '';
+            const yTop = p.py !== null ? p.py : p.ty;
+            const attr = isMonthly ? `data-sales-ym="${esc(p.key)}"` : `data-sales-year="${esc(p.key)}"`;
             return `
-              <g class="sy-pt ${active ? 'is-active' : ''}" data-sales-year="${esc(p.y)}" style="cursor:pointer">
-                <line x1="${p.x.toFixed(1)}" y1="${p.py.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${padTop + usableH}" stroke="rgba(148,163,184,0.18)" stroke-dasharray="2 2"/>
-                ${p.ty !== null ? `<circle cx="${p.x.toFixed(1)}" cy="${p.ty.toFixed(1)}" r="3.4" fill="#fbbf24" stroke="#0b1220" stroke-width="1.4"/>` : ''}
-                <circle cx="${p.x.toFixed(1)}" cy="${p.py.toFixed(1)}" r="${active ? 5 : 3.8}" fill="${p.isPartial ? '#38bdf8' : '#46d3ae'}" stroke="#0b1220" stroke-width="1.6"/>
-                <text x="${p.x.toFixed(1)}" y="${(p.py - 9).toFixed(1)}" text-anchor="middle" fill="${active ? '#fbbf24' : '#e2e8f0'}" font-size="9" font-weight="700">${esc(eok)}억</text>
-                <text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="${active ? '#fbbf24' : '#94a3b8'}" font-size="10" font-weight="${active ? '700' : '600'}">${esc(String(p.y).slice(2))}년${p.isPartial ? '(예)' : ''}</text>
+              <g class="sy-pt ${active ? 'is-active' : ''}" ${attr} style="cursor:pointer">
+                ${yTop !== null ? `<line x1="${p.x.toFixed(1)}" y1="${yTop.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${padTop + usableH}" stroke="rgba(148,163,184,0.14)" stroke-dasharray="2 2"/>` : ''}
+                ${p.ty !== null ? `<circle cx="${p.x.toFixed(1)}" cy="${p.ty.toFixed(1)}" r="2.8" fill="#fbbf24" stroke="#0b1220" stroke-width="1.2"/>` : ''}
+                ${p.py !== null ? `<circle cx="${p.x.toFixed(1)}" cy="${p.py.toFixed(1)}" r="${active ? 4.4 : 3.3}" fill="${p.isForecast ? '#38bdf8' : '#46d3ae'}" stroke="#0b1220" stroke-width="1.4"/>` : ''}
+                ${p.py !== null ? `<text x="${p.x.toFixed(1)}" y="${(p.py - 7).toFixed(1)}" text-anchor="middle" fill="${active ? '#fbbf24' : '#e2e8f0'}" font-size="8.5" font-weight="700">${esc(eok)}억</text>` : ''}
+                <text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="${active ? '#fbbf24' : '#94a3b8'}" font-size="9.5" font-weight="${active ? '700' : '600'}">${esc(p.shortLabel)}${!isMonthly && p.isForecast ? '(예)' : ''}</text>
               </g>`;
           }).join('')}
         </svg>
       </div>
       <table class="sales-tbl sy-tbl">
-        <thead><tr><th>연도</th><th>목표</th><th>실적(예상)</th><th>달성률</th></tr></thead>
+        <thead><tr><th>${isMonthly ? '월' : '연도'}</th><th>목표</th><th>실적(예상)</th><th>달성률</th></tr></thead>
         <tbody>
-          ${rows.map(r => `<tr class="${r.y === selYear ? 'is-active-row' : ''}" data-sales-year="${esc(r.y)}" style="cursor:pointer">
-            <td><b>${esc(r.y)}년</b>${r.isPartial ? ' <span class="muted">(예상)</span>' : ''}</td>
-            <td>${r.target ? esc(fmtMoney(r.target)) : '-'}</td>
-            <td>${esc(fmtMoney(r.rev))}</td>
-            <td>${r.rate !== null ? esc(fmtRate(r.rate)) : '-'}</td>
-          </tr>`).join('')}
+          ${rows.map(r => {
+            const active = isMonthly ? (r.key === selectedYm) : false;
+            const attr = isMonthly ? `data-sales-ym="${esc(r.key)}"` : `data-sales-year="${esc(r.key)}"`;
+            return `<tr class="${active ? 'is-active-row' : ''}" ${attr} style="cursor:pointer">
+              <td><b>${esc(r.fullLabel)}</b>${r.isForecast ? ' <span class="muted">(예상)</span>' : ''}</td>
+              <td>${r.target ? esc(fmtMoney(r.target)) : '-'}</td>
+              <td>${r.rev > 0 ? esc(fmtMoney(r.rev)) : '-'}</td>
+              <td>${r.rate !== null ? esc(fmtRate(r.rate)) : '-'}</td>
+            </tr>`;
+          }).join('')}
         </tbody>
       </table>
     </div>`;
@@ -301,16 +367,24 @@ export function renderSalesDashboard({ host, data, error }) {
   }
 
   const months = (data.months && typeof data.months === 'object') ? data.months : {};
-  const defaultYm = data.defaultMonth || '2026-11';
+  const now = new Date();
+  const thisYear = String(now.getFullYear());
+  const thisMonth = String(now.getMonth() + 1).padStart(2, '0');
+  const defaultYm = (data.defaultMonth && data.defaultMonth.startsWith(thisYear + '-'))
+    ? data.defaultMonth
+    : `${thisYear}-${thisMonth}`;
   const hasMonth = ym => Boolean(months[ym] || (ym === defaultYm && data.kpi));
 
   if (!selectedYm) {
     selectedYm = defaultYm;
+    chartMode = 'monthly';
   }
 
   const selYear = selectedYm.slice(0, 4);
   const selMonthNum = Number(selectedYm.slice(5, 7)) || 1;
-  const baseYears = ['2020', '2021', '2022', '2023', '2024', '2025', '2026'];
+  const maxYear = Math.max(2026, now.getFullYear());
+  const baseYears = [];
+  for (let y = 2020; y <= maxYear; y++) baseYears.push(String(y));
   const years = [...new Set([...baseYears, ...Object.keys(months).map(k => k.slice(0, 4))])].filter(Boolean).sort();
 
   const monthExists = hasMonth(selectedYm);
@@ -342,8 +416,10 @@ export function renderSalesDashboard({ host, data, error }) {
 
     <div class="sales-period-card">
       <div class="sales-year-tabs" role="tablist" aria-label="연도 선택">
-        ${years.map(y => `<button type="button" class="sales-year-btn ${y === selYear ? 'is-active' : ''}" data-sales-year="${esc(y)}">${esc(y)}년</button>`).join('')}
+        <button type="button" class="sales-year-btn ${chartMode === 'yearly' ? 'is-active' : ''}" data-sales-all-years="1">전체(연도별)</button>
+        ${years.map(y => `<button type="button" class="sales-year-btn ${chartMode === 'monthly' && y === selYear ? 'is-active' : ''}" data-sales-year="${esc(y)}">${esc(y)}년</button>`).join('')}
       </div>
+      ${chartMode === 'monthly' ? `
       <div class="sales-month-chips" role="tablist" aria-label="월 선택">
         ${Array.from({ length: 12 }, (_, idx) => {
           const mm = String(idx + 1).padStart(2, '0');
@@ -352,7 +428,7 @@ export function renderSalesDashboard({ host, data, error }) {
           const active = ym === selectedYm;
           return `<button type="button" class="sales-month-btn ${active ? 'is-active' : ''} ${exists ? 'has-data' : ''}" data-sales-ym="${esc(ym)}">${idx + 1}월</button>`;
         }).join('')}
-      </div>
+      </div>` : ''}
     </div>
 
     ${!monthExists ? `
@@ -446,13 +522,26 @@ export function renderSalesDashboard({ host, data, error }) {
         </div>
       `}
 
-      ${renderYearlyTrendChart(months, years, selYear)}
+      ${renderTrendChart({ months, years, selYear, selectedYm, chartMode })}
     `}`;
+
+  host.querySelectorAll('[data-sales-all-years]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      chartMode = 'yearly';
+      renderSalesDashboard({ host, data });
+    });
+  });
 
   host.querySelectorAll('[data-sales-year]').forEach(btn => {
     btn.addEventListener('click', () => {
       const y = btn.dataset.salesYear;
-      if (!y || y === selYear) return;
+      if (!y) return;
+      if (chartMode === 'monthly' && y === selYear) {
+        chartMode = 'yearly';
+        renderSalesDashboard({ host, data });
+        return;
+      }
+      chartMode = 'monthly';
       const sameMonth = `${y}-${selectedYm.slice(5, 7)}`;
       const candidates = Array.from({ length: 12 }, (_, i) => `${y}-${String(12 - i).padStart(2, '0')}`).filter(hasMonth);
       selectedYm = hasMonth(sameMonth) ? sameMonth : (candidates[0] || sameMonth);
@@ -465,6 +554,7 @@ export function renderSalesDashboard({ host, data, error }) {
     btn.addEventListener('click', () => {
       const ym = btn.dataset.salesYm;
       if (!ym) return;
+      chartMode = 'monthly';
       selectedYm = ym;
       selectedDay = null;
       renderSalesDashboard({ host, data });
