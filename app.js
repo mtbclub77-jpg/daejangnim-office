@@ -5,7 +5,7 @@ import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STAT
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
 import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v133';
 import { renderSnsDashboard } from './sns-dashboard.js?v111';
-import { renderSalesDashboard } from './sales-dashboard.js?v135';
+import { renderSalesDashboard } from './sales-dashboard.js?v136';
 
 const OWNER_UID = 'Dn2QuQ2arhceC2vmUWqYPNgAJRt1';
 
@@ -1962,32 +1962,41 @@ function subscribe() {
   store.watch('schedules', v => { state.schedules = v || {}; refreshStatusSeen(); renderPcSched({ tasks: state.tasks, schedules: state.schedules }); });
   store.watch('heartbeat', v => { state.heartbeat = v || null; renderHeartbeat(); });
   store.watch('briefing', v => { state.briefing = v || null; renderBriefing(); });
-  if (state.isOwner && store.watchRoot) {
-    store.watchRoot(
-      'privateSales/golfzon',
-      v => { state.privateSales = v || null; state.privateSalesError = null; renderSales(); },
-      async err => {
-        state.privateSalesError = err ? (err.code || err.message || String(err)) : 'unknown';
-        renderSales();
-        try {
-          const u = authCtrl && authCtrl.getCurrentUser && authCtrl.getCurrentUser();
-          if (u && u.getIdToken && FIREBASE_CONFIG.databaseURL) {
-            const tok = await u.getIdToken();
-            const r = await fetch(`${FIREBASE_CONFIG.databaseURL.replace(/\/$/, '')}/privateSales/golfzon.json?auth=${encodeURIComponent(tok)}`);
-            if (r.ok) {
-              const d = await r.json();
-              if (d) { state.privateSales = d; state.privateSalesError = null; renderSales(); }
-            } else {
-              state.privateSalesError = `HTTP ${r.status}`;
-              renderSales();
-            }
+  if (state.isOwner) {
+    const loadSalesRest = async reason => {
+      try {
+        const u = authCtrl && authCtrl.getCurrentUser && authCtrl.getCurrentUser();
+        if (u && u.getIdToken && FIREBASE_CONFIG.databaseURL) {
+          const tok = await u.getIdToken();
+          const r = await fetch(`${FIREBASE_CONFIG.databaseURL.replace(/\/$/, '')}/privateSales/golfzon.json?auth=${encodeURIComponent(tok)}`);
+          if (r.ok) {
+            const d = await r.json();
+            if (d) { state.privateSales = d; state.privateSalesError = null; renderSales(); return; }
+            state.privateSalesError = `REST empty (${reason})`;
+          } else {
+            state.privateSalesError = `HTTP ${r.status} (${reason})`;
           }
-        } catch (fe) {
-          state.privateSalesError = fe?.message || String(fe);
-          renderSales();
+        } else {
+          state.privateSalesError = `no auth (${reason})`;
         }
+      } catch (fe) {
+        state.privateSalesError = `${fe?.message || String(fe)} (${reason})`;
       }
-    );
+      renderSales();
+    };
+    loadSalesRest('init');
+    if (store.watchRoot) {
+      store.watchRoot(
+        'privateSales/golfzon',
+        v => {
+          if (v) { state.privateSales = v; state.privateSalesError = null; renderSales(); }
+          else if (!state.privateSales) { loadSalesRest('watch-null'); }
+        },
+        err => {
+          loadSalesRest(err ? (err.code || err.message || 'watch-err') : 'watch-err');
+        }
+      );
+    }
   }
   setInterval(renderHeartbeat, 30000);
   // 좌측 조직도의 '3분 전 응답' 같은 경과 시간을 1분마다 새로 고칩니다
