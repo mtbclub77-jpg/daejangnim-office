@@ -19,11 +19,17 @@ const AVA_PALETTE = {
   gu:         { bg: '#192c3e', ring: '#38bdf8', hair: '#1e293b', shirt: '#0369a1', badge: '' },
 };
 
-/* 2안 일러스트 스타일 1차 flat SVG 아바타 (네이비·차콜 톤) */
-export function avatarSvg(member, size = 34) {
+const AVATAR_IDS = new Set(['daejangnim', 'maeng', 'daeng', 'staff4', 'gu', 'jigo', 'keugo']);
+
+/* 7인 전용 프로필 아바타 이미지(없으면 SVG 폴백) */
+export function avatarSvg(member, size = 40) {
   const id = (member && member.id) || 'staff4';
   const p = AVA_PALETTE[id] || { bg: '#1e293b', ring: '#64748b', hair: '#0f172a', shirt: '#334155', badge: '' };
-  const s = Number(size) || 34;
+  const s = Number(size) || 40;
+  if (AVATAR_IDS.has(id)) {
+    const label = esc((member && member.label) || id);
+    return `<img class="pc-ava-img" src="./assets/avatars/${id}.png?v127" alt="${label}" width="${s}" height="${s}" style="width:${s}px;height:${s}px;border-radius:50%;object-fit:cover;border:2px solid ${p.ring};background:${p.bg};display:block;">`;
+  }
   return `<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true">
     <circle cx="20" cy="20" r="18.5" fill="${p.bg}" stroke="${p.ring}" stroke-width="1.6"/>
     <path d="M9 34c1.5-6.2 6-9.5 11-9.5s9.5 3.3 11 9.5" fill="${p.shirt}"/>
@@ -97,7 +103,7 @@ export function renderPcRoster({ MEMBERS, memState, ROOMS, onSelectMember }) {
     const resp = isStaff ? respInfo(st, Date.now()) : null;
     const respCls = resp ? ['pc-member-resp', resp.kind === 'poll' ? 'is-poll' : '', resp.stale ? 'is-stale' : ''].filter(Boolean).join(' ') : '';
     return `<button class="pc-member-card" type="button" data-pc-member="${esc(m.id)}" title="${esc(m.label)} 멘션">
-      <span class="pc-member-ava">${avatarSvg(m, 34)}</span>
+      <span class="pc-member-ava">${avatarSvg(m, 40)}</span>
       <span class="pc-member-info">
         <span class="pc-member-top">
           <span class="pc-member-name">${m.chief ? '👑 ' : ''}${esc(m.label)}</span>

@@ -3,7 +3,7 @@
    ========================================================= */
 import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v97';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v126';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v127';
 import { renderSnsDashboard } from './sns-dashboard.js?v111';
 import { renderSalesDashboard } from './sales-dashboard.js?v125';
 
