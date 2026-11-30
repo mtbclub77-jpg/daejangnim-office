@@ -221,10 +221,29 @@ class OfficeNotifyService : Service() {
 
         pending.sortBy { it.third.optLong("ts", 0L) }
         for ((ch, chTitle, m) in pending.takeLast(3)) {
-            val senderName = m.optString("senderName", "").ifBlank { m.optString("senderId", "비서실") }
+            val senderName = resolveSenderName(
+                m.optString("senderId", ""),
+                m.optString("senderName", "")
+            )
             val text = m.optString("text", "").ifBlank { "새 사진/파일이 도착했습니다." }
             showMsgNotification(ch, "[$chTitle] $senderName", text)
         }
+    }
+
+    private fun resolveSenderName(senderId: String, senderName: String): String {
+        val mapped = when (senderId) {
+            "daejangnim" -> "대장님"
+            "maeng" -> "맹대리"
+            "daeng" -> "댕주임"
+            "staff4" -> "밍인턴"
+            "gu" -> "잼이사"
+            "jigo" -> "지고문"
+            "keugo" -> "클고문"
+            "system" -> "시스템"
+            else -> ""
+        }
+        if (mapped.isNotBlank()) return mapped
+        return senderName.ifBlank { senderId.ifBlank { "비서실" } }
     }
 
     private fun showMsgNotification(channel: String, title: String, text: String) {
