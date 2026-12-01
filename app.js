@@ -1381,19 +1381,107 @@ function wire() {
     location.replace(location.pathname + '?r=' + Date.now() + (location.hash || ''));
   });
 
-  // 상단 알림 토글
-  renderNotifyBtn();
-  $('#notifyBtn').addEventListener('click', async () => {
-    if (!state.notify && 'Notification' in window && Notification.permission === 'default') {
-      try { await Notification.requestPermission(); } catch {}
+  // 상단 알림 토글 (Web Push / iOS PWA 포함)
+  const VAPID_PUBLIC_KEY = 'BMtNQU3hh_2EJkE9NYcdz74u8CrwjwPkShdfS4mp7KvDGU3mv7fdJLu-or18wkSyL9jAe4IGMkKYWiZ1Uaz5mVA';
+  const urlB64ToUint8 = (b64) => {
+    const pad = '='.repeat((4 - (b64.length % 4)) % 4);
+    const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    const out = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  };
+  const subIdFromEndpoint = (ep) => {
+    let h = 2166136261;
+    for (let i = 0; i < ep.length; i++) {
+      h ^= ep.charCodeAt(i);
+      h = Math.imul(h, 16777619);
     }
-    state.notify = !state.notify;
-    localStorage.setItem('office.notify', state.notify ? 'on' : 'off');
-    renderNotifyBtn();
-    if (state.notify) {
+    return 'sub_' + (h >>> 0).toString(36);
+  };
+  const isIosBrowser = () => /iP(hone|ad|od)/.test(navigator.userAgent);
+  const isStandalone = () => Boolean(window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches);
+
+  async function ensureWebPushSubscribed(silent) {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      if (!silent && isIosBrowser() && !isStandalone()) {
+        toast('아이폰은 사파리 공유(□↑) → "홈 화면에 추가"로 연 뒤 알림을 켜주세요');
+      }
+      return false;
+    }
+    if ('Notification' in window) {
+      let perm = Notification.permission;
+      if (perm === 'default' && !silent) {
+        try { perm = await Notification.requestPermission(); } catch {}
+      }
+      if (perm !== 'granted') {
+        if (!silent) toast('알림 권한이 허용되지 않았습니다. 기기 설정에서 허용해 주세요');
+        return false;
+      }
+    }
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js?v143');
+      await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlB64ToUint8(VAPID_PUBLIC_KEY),
+        });
+      }
+      const json = sub.toJSON();
+      if (json && json.endpoint && json.keys && store) {
+        const key = subIdFromEndpoint(json.endpoint);
+        await store.set(`pushSubs/${key}`, {
+          endpoint: json.endpoint,
+          keys: json.keys,
+          sender: state.sender || 'daejangnim',
+          uid: state.uid || '',
+          ua: navigator.userAgent.slice(0, 120),
+          updatedAt: Date.now(),
+        });
+      }
+      return true;
+    } catch (err) {
+      if (!silent) toast('푸시 등록 실패: ' + (err && err.message ? err.message : '오류'));
+      return false;
+    }
+  }
+
+  async function unsubscribeWebPush() {
+    try {
+      if (!('serviceWorker' in navigator)) return;
+      const reg = await navigator.serviceWorker.getRegistration();
+      const sub = reg && (await reg.pushManager.getSubscription());
+      if (sub) {
+        const key = subIdFromEndpoint(sub.endpoint);
+        await sub.unsubscribe();
+        if (store) await store.remove(`pushSubs/${key}`);
+      }
+    } catch {}
+  }
+
+  renderNotifyBtn();
+  if (state.notify && 'Notification' in window && Notification.permission === 'granted') {
+    ensureWebPushSubscribed(true);
+  }
+  $('#notifyBtn').addEventListener('click', async () => {
+    const next = !state.notify;
+    if (next) {
+      const ok = await ensureWebPushSubscribed(false);
+      state.notify = true;
+      localStorage.setItem('office.notify', 'on');
+      renderNotifyBtn();
       playChime();
-      toast('🔔 새 메시지 알림을 켰습니다');
+      if (ok) {
+        toast('🔔 아이폰/웹 푸시 알림을 켰습니다');
+      } else if (!(isIosBrowser() && !isStandalone())) {
+        toast('🔔 앱 내 알림을 켰습니다');
+      }
     } else {
+      await unsubscribeWebPush();
+      state.notify = false;
+      localStorage.setItem('office.notify', 'off');
+      renderNotifyBtn();
       toast('🔕 알림을 껐습니다');
     }
   });
