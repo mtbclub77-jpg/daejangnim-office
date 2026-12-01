@@ -1784,12 +1784,17 @@ function wire() {
       const msgEl = chatListEl.querySelector(`[data-msg-id="${CSS.escape(msgId)}"]`);
       const bubble = msgEl && msgEl.querySelector('.m-bubble');
       if (msgObj && bubble && !bubble.querySelector('.m-edit-box')) {
+        bubble.classList.add('is-editing');
         const box = document.createElement('div');
         box.className = 'm-edit-box';
         const ta = document.createElement('textarea');
         ta.className = 'm-edit-input';
-        ta.rows = Math.min(6, Math.max(2, String(msgObj.text || '').split('\n').length));
+        ta.rows = Math.min(10, Math.max(3, String(msgObj.text || '').split('\n').length));
         ta.value = msgObj.text || '';
+        const autoResize = () => {
+          ta.style.height = 'auto';
+          ta.style.height = Math.min(280, Math.max(72, ta.scrollHeight)) + 'px';
+        };
         const acts = document.createElement('div');
         acts.className = 'm-edit-actions';
         const cancelBtn = document.createElement('button');
@@ -1800,23 +1805,34 @@ function wire() {
         saveBtn.type = 'button';
         saveBtn.className = 'btn sm primary';
         saveBtn.textContent = '저장';
-        cancelBtn.addEventListener('click', () => box.remove());
-        saveBtn.addEventListener('click', async () => {
+        const closeEdit = () => {
+          box.remove();
+          bubble.classList.remove('is-editing');
+        };
+        cancelBtn.addEventListener('click', closeEdit);
+        const doSave = async () => {
           const next = ta.value.trim();
           if (!next) { toast('내용을 입력해 주세요'); return; }
           saveBtn.disabled = true;
           try {
             await store.update(`channels/${state.channel}/messages/${msgId}`, { text: next, editedAt: Date.now() });
-            box.remove();
+            closeEdit();
             toast('글을 수정했어요');
           } catch (err) {
             toast('수정 실패: ' + (err && err.message ? err.message : '오류'));
             saveBtn.disabled = false;
           }
+        };
+        saveBtn.addEventListener('click', doSave);
+        ta.addEventListener('input', autoResize);
+        ta.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Escape') { ev.preventDefault(); closeEdit(); }
+          if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); doSave(); }
         });
         acts.append(cancelBtn, saveBtn);
         box.append(ta, acts);
         bubble.appendChild(box);
+        autoResize();
         ta.focus();
         ta.setSelectionRange(ta.value.length, ta.value.length);
       }
