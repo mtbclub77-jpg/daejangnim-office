@@ -374,9 +374,12 @@ export function renderSalesDashboard({ host, data, error }) {
     ? data.defaultMonth
     : `${thisYear}-${thisMonth}`;
   const hasMonth = ym => Boolean(months[ym] || (ym === defaultYm && data.kpi));
+  const fallbackYm = Object.keys(months).filter(k => k.startsWith(thisYear + '-')).sort().pop()
+    || Object.keys(months).sort().pop()
+    || defaultYm;
 
   if (!selectedYm) {
-    selectedYm = defaultYm;
+    selectedYm = hasMonth(defaultYm) ? defaultYm : fallbackYm;
     chartMode = 'monthly';
   }
 

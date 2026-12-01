@@ -5,7 +5,7 @@ import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STAT
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
 import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v133';
 import { renderSnsDashboard } from './sns-dashboard.js?v111';
-import { renderSalesDashboard } from './sales-dashboard.js?v139';
+import { renderSalesDashboard } from './sales-dashboard.js?v141';
 
 const OWNER_UID = 'Dn2QuQ2arhceC2vmUWqYPNgAJRt1';
 
