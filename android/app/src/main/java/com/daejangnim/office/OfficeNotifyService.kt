@@ -110,7 +110,7 @@ class OfficeNotifyService : Service() {
         nm.createNotificationChannel(
             NotificationChannel(CH_MESSAGES, "비서실 새 메시지", NotificationManager.IMPORTANCE_HIGH).apply {
                 enableVibration(true)
-                description = "맹대리·댕주임·밍인턴 새 보고 알림"
+                description = "맹대리·댕주임·밍사원 새 보고 알림"
             }
         )
     }
@@ -235,7 +235,8 @@ class OfficeNotifyService : Service() {
             "daejangnim" -> "대장님"
             "maeng" -> "맹대리"
             "daeng" -> "댕주임"
-            "staff4" -> "밍인턴"
+            "staff4" -> "밍사원"
+            "staff5" -> "알인턴"
             "gu" -> "잼이사"
             "jigo" -> "지고문"
             "keugo" -> "클고문"

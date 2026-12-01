@@ -20,19 +20,22 @@ export const MEMBERS = [
   { id:'daeng', name:'댕주임', label:'댕주임', emoji:'🐕', role:'제작 · 모니터링 (서브 비서)', active:true, accent:'warm',
     area:'매일 11:00 블로그·쇼츠·릴스·스레드 원고/카드 제작 및 토요일 주간 초안 7편 · 시트·뉴스 모니터링(09/14/19시)·리뷰', defaultRoom:'work', defaultStatus:'대기 중' },
   { id:'gu', name:'잼이사', label:'잼이사', emoji:'💎', role:'임원실 · 자료조사·요약', active:true, advisor:true, accent:'indigo',
-    badge:'임원', area:'Gemini — 구글 검색 기반 1차 자료조사·요약 · Google Tasks 보조 · 밍인턴 대리 발신', defaultRoom:'meeting', defaultStatus:'자문 대기' },
+    badge:'임원', area:'Gemini — 구글 검색 기반 1차 자료조사·요약 · Google Tasks 보조 · 밍사원 대리 발신', defaultRoom:'meeting', defaultStatus:'자문 대기' },
   { id:'jigo', name:'지고문', label:'지고문', emoji:'🧠', role:'임원실 · 기획·구조 설계', active:true, advisor:true, accent:'mint',
-    badge:'자문 고문', area:'ChatGPT — 기획·구조 설계 자문 및 1차 교차검증 · 밍인턴 대리 발신', defaultRoom:'meeting', defaultStatus:'자문 대기' },
+    badge:'자문 고문', area:'ChatGPT — 기획·구조 설계 자문 및 1차 교차검증 · 밍사원 대리 발신', defaultRoom:'meeting', defaultStatus:'자문 대기' },
   { id:'keugo', name:'클고문', label:'클고문', emoji:'🦉', role:'임원실 · 보안·리스크 검증', active:true, advisor:true, accent:'amber',
-    badge:'자문 고문', area:'Claude — 보안·리스크·논리·프롬프트 검증 · 밍인턴 대리 발신', defaultRoom:'meeting', defaultStatus:'자문 대기' },
-  { id:'staff4', name:'밍인턴', label:'밍인턴', emoji:'🌱', role:'웹앱 · 채널 운영 · 기록 (막내 인턴)', active:true, accent:'mint',
+    badge:'자문 고문', area:'Claude — 보안·리스크·논리·프롬프트 검증 · 밍사원 대리 발신', defaultRoom:'meeting', defaultStatus:'자문 대기' },
+  { id:'staff4', name:'밍사원', label:'밍사원', emoji:'🌿', role:'웹앱 · 채널 운영 · 기록 (사원)', active:true, accent:'mint',
     area:'비서실 웹앱(daejangnim-office) 개발·배포 및 패치방 공지 · @golfjun2026 스레드·SNS 성장 루틴 · 매일 22:00 노션 일지 마감', defaultRoom:'work', defaultStatus:'대기 중' },
+  /* 예비 자리 — active:false면 빈자리(충원 예정)로 그려지고, 알인턴 합류 시 active:true로 바꾸면 된다 */
+  { id:'staff5', name:'알인턴', label:'알인턴', emoji:'🌱', role:'합류 예정 · 막내 인턴', active:false,
+    area:'유심 도착 후 합류 예정 · 막내 인턴 업무 인계 예정', defaultRoom:'work', defaultStatus:'충원 예정' },
 ];
 
 export const CHANNELS = {
   command: { label:'💬 통합 회의실', short:'통합 회의실', icon:'💬', desc:'대장님 지시 · 전체 보고 통합 채널' },
   sns:     { label:'💰 부수입·SNS방', short:'부수입·SNS방', icon:'💰', desc:'블로그 · 스레드 · 유튜브 · 인스타 및 부수입 자동화 전용 보고·지시방' },
-  updates: { label:'🛠️ 패치방', short:'패치방', icon:'🛠️', desc:'맹대리 · 밍인턴 · 임원단 비서실 패치 및 배포 안내' },
+  updates: { label:'🛠️ 패치방', short:'패치방', icon:'🛠️', desc:'맹대리 · 밍사원 · 임원단 비서실 패치 및 배포 안내' },
 };
 
 export const ROOMS = {
@@ -62,7 +65,8 @@ export function seedData() {
       gu:        { status:'대기 중',    room:'work' },
       jigo:      { status:'자문 대기',  room:'meeting' },
       keugo:     { status:'자문 대기',  room:'meeting' },
-      staff4:    { status:'충원 예정',  room:'work' },
+      staff4:    { status:'대기 중',    room:'work' },
+      staff5:    { status:'충원 예정',  room:'work' },
     },
     channels: {
       command: { messages: {

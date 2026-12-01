@@ -5,7 +5,7 @@
 export const PC_COORDS = {
   meeting: { label: [12.5, 12], anchor: [12.5, 56], slots: [[6.5, 42], [18.5, 42], [12.5, 72]], owners: ['jigo', 'keugo', 'gu'] },
   command: { label: [37.5, 12], anchor: [37.5, 58], slots: [[37.5, 54]], owners: ['daejangnim'] },
-  work:    { label: [63.5, 12], anchor: [63.5, 58], slots: [[56, 46], [71, 46], [63.5, 74]], owners: ['maeng', 'daeng', 'staff4'] },
+  work:    { label: [63.5, 12], anchor: [63.5, 58], slots: [[56, 46], [71, 46], [56, 74], [71, 74]], owners: ['maeng', 'daeng', 'staff4', 'staff5'] },
   lounge:  { label: [89, 12],   anchor: [89, 58],   slots: [[89, 44], [89, 72]] },
 };
 
@@ -14,6 +14,7 @@ const AVA_PALETTE = {
   maeng:      { bg: '#172e4d', ring: '#60a5fa', hair: '#1e293b', shirt: '#2563eb', badge: '' },
   daeng:      { bg: '#2b2a3d', ring: '#f59e0b', hair: '#334155', shirt: '#d97706', badge: '' },
   staff4:     { bg: '#13313b', ring: '#34d399', hair: '#0f172a', shirt: '#0d9488', badge: '' },
+  staff5:     { bg: '#1b2434', ring: '#94a3b8', hair: '#0f172a', shirt: '#475569', badge: '' },
   jigo:       { bg: '#1a2842', ring: '#7dd3fc', hair: '#334155', shirt: '#0284c7', badge: '' },
   keugo:      { bg: '#21293d', ring: '#94a3b8', hair: '#475569', shirt: '#475569', badge: '' },
   gu:         { bg: '#192c3e', ring: '#38bdf8', hair: '#1e293b', shirt: '#0369a1', badge: '' },
@@ -91,6 +92,7 @@ export function renderPcRoster({ MEMBERS, memState, ROOMS, onSelectMember }) {
   const chief = activeMembers.filter(m => m.chief);
   const staff = activeMembers.filter(m => !m.chief && !m.advisor);
   const advisors = activeMembers.filter(m => m.advisor);
+  const seats = MEMBERS.filter(m => !m.active);
   const workingCount = staff.filter(m => memState(m.id).status === '작업 중').length;
 
   const card = m => {
@@ -123,10 +125,11 @@ export function renderPcRoster({ MEMBERS, memState, ROOMS, onSelectMember }) {
     </div>
     <div class="pc-sec-label">대표</div>
     ${chief.map(card).join('')}
-    <div class="pc-sec-label">비서진 (3인)</div>
+    <div class="pc-sec-label">비서진 (${staff.length}인)</div>
     ${staff.map(card).join('')}
     <div class="pc-sec-label">고문 · 이사</div>
     ${advisors.map(card).join('')}
+    ${seats.length ? `<div class="pc-sec-label">빈자리 (${seats.length})</div>` + seats.map(card).join('') : ''}
   `;
 
   if (typeof onSelectMember === 'function') {
@@ -140,7 +143,8 @@ const OWNER_LABELS = {
   daejangnim: '대장님',
   maeng: '맹대리',
   daeng: '댕주임',
-  staff4: '밍인턴',
+  staff4: '밍사원',
+  staff5: '알인턴',
   jigo: '지고문',
   keugo: '클고문',
   gu: '잼이사',

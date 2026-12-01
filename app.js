@@ -1,9 +1,9 @@
 /* =========================================================
    app.js — 대장님 비서실 화면 로직
    ========================================================= */
-import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v134';
+import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v144';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v133';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v144';
 import { renderSnsDashboard } from './sns-dashboard.js?v111';
 import { renderSalesDashboard } from './sales-dashboard.js?v141';
 
@@ -46,7 +46,7 @@ const state = {
 const COORDS = {
   command: { label: [54, 9.6], anchor: [73, 33], slots: [[73, 25]], owners: ['daejangnim'] },
   meeting: { label: [16, 9.6], anchor: [24, 26], slots: [[16, 18.5], [31, 18.5], [24, 35]], owners: ['jigo', 'keugo', 'gu'] },
-  work:    { label: [14, 51], anchor: [34, 70], slots: [[19, 61], [48.5, 61], [33.75, 82]], owners: ['maeng', 'daeng', 'staff4'] },
+  work:    { label: [14, 51], anchor: [34, 70], slots: [[19, 61], [48.5, 61], [19, 82], [48.5, 82]], owners: ['maeng', 'daeng', 'staff4', 'staff5'] },
   lounge:  { label: [83, 51], anchor: [83, 71], slots: [[83, 62], [83, 81]] },
 };
 
@@ -418,6 +418,7 @@ const AVA_RING = {
   maeng:      '#60a5fa',
   daeng:      '#f59e0b',
   staff4:     '#34d399',
+  staff5:     '#94a3b8',
   jigo:       '#7dd3fc',
   keugo:      '#94a3b8',
   gu:         '#38bdf8',
@@ -784,7 +785,7 @@ async function sendMessage() {
   renderAttachPreview();
   renderReplyPreview();
   const payload = { senderId: sender.id, senderName: sender.label, text, ts: now };
-  const toMap = { '맹대리': 'maeng', '댕주임': 'daeng', '밍인턴': 'staff4' };
+  const toMap = { '맹대리': 'maeng', '댕주임': 'daeng', '밍사원': 'staff4', '밍인턴': 'staff4', '알인턴': 'staff5' };
   const to = [];
   for (const [k, v] of Object.entries(toMap)) {
     if (text.includes('@' + k) && !to.includes(v)) to.push(v);
@@ -1152,9 +1153,9 @@ function renderStatus() {
         <span class="mcard-name"><b>핵심 협업 파이프라인</b><span>2026-11-28 현행화</span></span>
       </div>
       <div class="mcard-work">
-        <div class="mcard-witem"><span class="wbadge">콘텐츠 발행</span><span>댕주임(매일 11:00 원고·카드 제작) → 맹대리(검수·전달) → 밍인턴(스레드 업로드·SNS 성장)</span></div>
-        <div class="mcard-witem"><span class="wbadge">비서실 패치</span><span>맹대리+임원단(매일 21:00 회의·노션 정리) → 밍인턴(웹앱 구현·배포·패치방 공지)</span></div>
-        <div class="mcard-witem"><span class="wbadge">일일 마감</span><span>비서 3인 활동 취합 → 밍인턴(매일 22:00 노션 비서실 일지 마감)</span></div>
+        <div class="mcard-witem"><span class="wbadge">콘텐츠 발행</span><span>댕주임(매일 11:00 원고·카드 제작) → 맹대리(검수·전달) → 밍사원(스레드 업로드·SNS 성장)</span></div>
+        <div class="mcard-witem"><span class="wbadge">비서실 패치</span><span>맹대리+임원단(매일 21:00 회의·노션 정리) → 밍사원(웹앱 구현·배포·패치방 공지)</span></div>
+        <div class="mcard-witem"><span class="wbadge">일일 마감</span><span>비서 3인 활동 취합 → 밍사원(매일 22:00 노션 비서실 일지 마감)</span></div>
       </div>
     </article>`;
   host.innerHTML = cardsHtml + pipelineHtml;
@@ -1419,7 +1420,7 @@ function wire() {
       }
     }
     try {
-      const reg = await navigator.serviceWorker.register('./sw.js?v143');
+      const reg = await navigator.serviceWorker.register('./sw.js?v144');
       await navigator.serviceWorker.ready;
       let sub = await reg.pushManager.getSubscription();
       if (!sub) {
@@ -1578,7 +1579,7 @@ function wire() {
     const m = before.match(/(?:^|[\s\n])@([^\s@]*)$/);
     if (!m) { closeMentionPop(); return; }
     const q = (m[1] || '').trim().toLowerCase();
-    const MENTION_PRIORITY = { maeng: 0, daeng: 1, staff4: 2, jigo: 3, keugo: 4, gu: 5 };
+    const MENTION_PRIORITY = { maeng: 0, daeng: 1, staff4: 2, staff5: 3, jigo: 4, keugo: 5, gu: 6 };
     const list = MEMBERS
       .filter(mem => mem.active !== false && mem.id !== 'daejangnim')
       .filter(mem => {
