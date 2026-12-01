@@ -811,7 +811,18 @@ button{cursor:pointer;border:0;background:none}
 .m-edit-btn{font-size:10.5px}
 .m-reply-btn:hover,.m-reply-btn:active{color:var(--gold);border-color:rgba(217,187,124,.35);background:rgba(217,187,124,.08)}
 .msg.is-highlight .m-bubble{box-shadow:0 0 0 2px var(--gold);transition:box-shadow .25s ease}
-.m-bubble{-webkit-touch-callout:none}
+/* 꾹 누르기(롱프레스) 답글 메뉴와 Android 기본 텍스트 선택 툴바가 겹치지 않도록 말풍선 기본 선택 차단 */
+.m-bubble,.m-bubble *{-webkit-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* '✍️ 문장 선택하기'를 고른 말풍선만 선택 허용 */
+.m-bubble.is-select-mode,.m-bubble.is-select-mode *{
+  -webkit-user-select:text;user-select:text;-webkit-touch-callout:default;
+}
+.m-bubble.is-select-mode{box-shadow:0 0 0 2px rgba(217,187,124,.5);transition:box-shadow .2s ease}
+/* 입력란(작성창·메시지 수정창 등)은 선택·복사·붙여넣기 항상 허용 */
+#msgInput,.input-row .msg-editor,.m-edit-input,.m-bubble.is-editing .m-edit-input,
+input,textarea,select,[contenteditable="true"]{
+  -webkit-user-select:text;user-select:text;-webkit-touch-callout:default;
+}
 .m-link{color:#60a5fa;text-decoration:underline;word-break:break-all}
 .msg-menu{
   position:fixed;inset:0;z-index:110;background:rgba(6,10,18,.55);

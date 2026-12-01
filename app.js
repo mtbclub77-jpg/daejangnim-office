@@ -634,9 +634,17 @@ function renderReplyPreview() {
   if (clr) clr.addEventListener('click', () => { state.replyTarget = null; renderReplyPreview(); });
 }
 
+function clearTextSelection() {
+  try {
+    const sel = window.getSelection && window.getSelection();
+    if (sel && sel.removeAllRanges) sel.removeAllRanges();
+  } catch {}
+}
+
 function openMsgActionMenu(msgId, msgEl) {
   const m = (state.messages[state.channel] || []).find(x => x && x.id === msgId);
   if (!m) return;
+  clearTextSelection();
   const old = $('#msgActionMenu');
   if (old) old.remove();
   const menu = document.createElement('div');
@@ -1824,7 +1832,8 @@ function wire() {
   chatListEl.addEventListener('touchstart', e => {
     const bubble = e.target.closest('.m-bubble');
     const msgEl = bubble && bubble.closest('[data-msg-id]');
-    if (!msgEl || !msgEl.dataset.msgId || e.target.closest('a,button,.m-quote')) return;
+    if (!msgEl || !msgEl.dataset.msgId || e.target.closest('a,button,.m-quote,textarea,input')) return;
+    if (bubble && bubble.classList.contains('is-select-mode')) return; // 문장 선택 모드에서는 기본 선택을 방해하지 않는다
     const t = e.touches && e.touches[0];
     lpStart = t ? { x: t.clientX, y: t.clientY } : null;
     clearTimeout(lpTimer);
@@ -1847,7 +1856,9 @@ function wire() {
     const bubble = e.target.closest('.m-bubble');
     const msgEl = bubble && bubble.closest('[data-msg-id]');
     if (!msgEl || !msgEl.dataset.msgId || e.target.closest('a')) return;
+    if (bubble && bubble.classList.contains('is-select-mode')) return; // 문장 선택 모드: 브라우저 기본 선택·복사 허용
     e.preventDefault();
+    clearTextSelection();
     openMsgActionMenu(msgEl.dataset.msgId);
   });
   chatListEl.addEventListener('click', e => {
