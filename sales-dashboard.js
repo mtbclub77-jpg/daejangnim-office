@@ -370,16 +370,20 @@ export function renderSalesDashboard({ host, data, error }) {
   const now = new Date();
   const thisYear = String(now.getFullYear());
   const thisMonth = String(now.getMonth() + 1).padStart(2, '0');
+  const currentYm = `${thisYear}-${thisMonth}`;
+  // defaultYm = RTDB 루트 요약 객체가 가리키는 월(마지막 입력 월). 기본 선택은 currentYm을 쓴다.
   const defaultYm = (data.defaultMonth && data.defaultMonth.startsWith(thisYear + '-'))
     ? data.defaultMonth
-    : `${thisYear}-${thisMonth}`;
+    : currentYm;
   const hasMonth = ym => Boolean(months[ym] || (ym === defaultYm && data.kpi));
   const fallbackYm = Object.keys(months).filter(k => k.startsWith(thisYear + '-')).sort().pop()
     || Object.keys(months).sort().pop()
     || defaultYm;
 
+  // [v145] 대장님 지시(2026-12-01 "이제 12월인데 12월이 기본으로 가야지"):
+  // 시트 데이터 입력 여부와 관계없이 항상 현재 연-월이 기본 선택된다.
   if (!selectedYm) {
-    selectedYm = hasMonth(defaultYm) ? defaultYm : fallbackYm;
+    selectedYm = currentYm;
     chartMode = 'monthly';
   }
 
@@ -391,6 +395,8 @@ export function renderSalesDashboard({ host, data, error }) {
   const years = [...new Set([...baseYears, ...Object.keys(months).map(k => k.slice(0, 4))])].filter(Boolean).sort();
 
   const monthExists = hasMonth(selectedYm);
+  const latestYm = (fallbackYm !== selectedYm && hasMonth(fallbackYm)) ? fallbackYm : null;
+  const latestLabel = latestYm ? `${latestYm.slice(0, 4)}년 ${Number(latestYm.slice(5, 7))}월` : '';
   const mObj = months[selectedYm] || (selectedYm === defaultYm ? data : {});
   const kpi = mObj.kpi || (selectedYm === defaultYm ? data.kpi : {}) || {};
   const monthLabel = mObj.monthLabel || (selectedYm === defaultYm ? data.monthLabel : `${selYear}년 ${selMonthNum}월`) || `${selMonthNum}월`;
@@ -414,7 +420,9 @@ export function renderSalesDashboard({ host, data, error }) {
   host.innerHTML = `
     <div class="sec-head">
       <h2>⛳ 회사 매출 <span class="sales-lock-badge">🔒 대장님 전용</span></h2>
-      <span class="muted">기준 ${esc(baseDate)} · ${esc(agoText(mObj.updatedAt || data.updatedAt))}</span>
+      <span class="muted">${monthExists
+        ? `기준 ${esc(baseDate)} · ${esc(agoText(mObj.updatedAt || data.updatedAt))}`
+        : '데이터 입력 대기 중'}</span>
     </div>
 
     <div class="sales-period-card">
@@ -438,7 +446,10 @@ export function renderSalesDashboard({ host, data, error }) {
       <div class="card notice">
         <b>${esc(selYear)}년 ${selMonthNum}월</b><br>
         아직 시트 데이터가 입력되지 않았습니다 (업데이트 대기)
+        ${latestYm ? `<div style="margin-top:10px"><button type="button" class="sales-month-btn" data-sales-ym="${esc(latestYm)}">${esc(latestLabel)} 데이터 보기</button></div>` : ''}
       </div>
+      ${renderDailyCalendar(selectedYm, null)}
+      ${renderTrendChart({ months, years, selYear, selectedYm, chartMode })}
     ` : `
       <div class="sales-kpi-grid">
         <div class="sales-kpi-card">

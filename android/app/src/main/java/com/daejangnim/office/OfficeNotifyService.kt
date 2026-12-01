@@ -4,6 +4,7 @@ import android.app.*
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.media.AudioManager
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
@@ -20,6 +21,8 @@ class OfficeNotifyService : Service() {
 
         private const val CH_KEEPALIVE = "office_keepalive"
         private const val CH_MESSAGES = "office_messages"
+        private const val CH_MESSAGES_VIBRATE = "office_messages_vibrate"
+        private const val CH_MESSAGES_SILENT = "office_messages_silent"
         private const val KEEPALIVE_ID = 1001
 
         fun start(context: Context) {
@@ -110,9 +113,37 @@ class OfficeNotifyService : Service() {
         nm.createNotificationChannel(
             NotificationChannel(CH_MESSAGES, "비서실 새 메시지", NotificationManager.IMPORTANCE_HIGH).apply {
                 enableVibration(true)
-                description = "맹대리·댕주임·밍사원 새 보고 알림"
+                description = "맹대리·댕주임·밍사원 새 보고 알림 (소리+진동)"
             }
         )
+        // 진동 모드: 소리 없이 진동만
+        nm.createNotificationChannel(
+            NotificationChannel(CH_MESSAGES_VIBRATE, "비서실 새 메시지 (진동)", NotificationManager.IMPORTANCE_HIGH).apply {
+                setSound(null, null)
+                enableVibration(true)
+                description = "휴대폰이 진동 모드일 때 소리 없이 진동만 울립니다"
+            }
+        )
+        // 무음 모드: 소리·진동 없음
+        nm.createNotificationChannel(
+            NotificationChannel(CH_MESSAGES_SILENT, "비서실 새 메시지 (무음)", NotificationManager.IMPORTANCE_LOW).apply {
+                setSound(null, null)
+                enableVibration(false)
+                description = "휴대폰이 무음 모드일 때 소리·진동 없이 표시만 합니다"
+            }
+        )
+    }
+
+    private fun ringerMode(): Int {
+        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+        return am?.ringerMode ?: AudioManager.RINGER_MODE_NORMAL
+    }
+
+    /** 휴대폰 벨소리 모드에 맞는 알림 채널을 고른다. (일반=소리+진동, 진동=진동만, 무음=표시만) */
+    private fun messageChannelForCurrentMode(ringer: Int): String = when (ringer) {
+        AudioManager.RINGER_MODE_VIBRATE -> CH_MESSAGES_VIBRATE
+        AudioManager.RINGER_MODE_SILENT -> CH_MESSAGES_SILENT
+        else -> CH_MESSAGES
     }
 
     private fun pollLoop() {
@@ -258,17 +289,25 @@ class OfficeNotifyService : Service() {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val notif = NotificationCompat.Builder(this, CH_MESSAGES)
+        val ringer = ringerMode()
+        val channelId = messageChannelForCurrentMode(ringer)
+        val builder = NotificationCompat.Builder(this, channelId)
             .setSmallIcon(R.drawable.ic_stat_office)
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setAutoCancel(true)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setPriority(
+                if (channelId == CH_MESSAGES_SILENT) NotificationCompat.PRIORITY_LOW
+                else NotificationCompat.PRIORITY_HIGH
+            )
             .setContentIntent(pi)
-            .build()
+
+        if (ringer == AudioManager.RINGER_MODE_SILENT) {
+            builder.setSilent(true)
+        }
 
         val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        nm.notify(notifSeq++, notif)
+        nm.notify(notifSeq++, builder.build())
     }
 }
