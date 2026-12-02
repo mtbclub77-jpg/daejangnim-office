@@ -1297,3 +1297,78 @@ input,textarea,select,[contenteditable="true"]{
   .rtl-title{font-size:13.4px}
   .skpi b{font-size:20px}
 }
+
+/* =========================================================
+   v156 — 각진 네모칸(샤프) 디자인 · 오피스 맵 밤티 제거
+   대표실·사무실·임원실·당직실 방 카드와 멤버 명패·배지를
+   6px 안팎의 각진 모서리로 통일하고, 무대 바탕을 한 단계 밝힙니다.
+   ========================================================= */
+.stage{
+  border-radius:10px;
+  border:1px solid rgba(122,158,208,.40);
+  background:radial-gradient(120% 92% at 50% -10%,#1c2d4a 0%,#122034 52%,#0b1626 100%);
+  box-shadow:0 24px 52px -30px #000,inset 0 1px 0 rgba(255,255,255,.06);
+}
+.plan-code{
+  font-family:var(--font);font-size:6.6px;font-weight:800;letter-spacing:.9px;
+  fill:rgba(198,216,240,.46);
+}
+
+/* 방 이름표 — 각진 라벨 */
+.tag-room{border-radius:5px;letter-spacing:.02em}
+.tag-room .room-txt{letter-spacing:.02em}
+.room-n{border-radius:3px}
+
+/* 멤버 명패·빈자리 — 각진 카드 */
+.tag{border-radius:6px}
+.tag-member,
+.tag-member[data-room="meeting"],
+.tag-member.st-chief,
+.tag-seat,
+.tag-seat[data-room="meeting"]{border-radius:6px}
+.tag-member.st-chief{border-radius:6px;border-color:rgba(217,187,124,.6);box-shadow:0 0 20px -12px rgba(168,85,247,.75),0 10px 22px -14px #000,inset 0 1px 0 rgba(255,255,255,.09)}
+.tag-av{border-radius:5px}
+.tag-av-img{border-radius:4px}
+.tag-crown{left:-5px;top:-7px}
+.tag-room[data-room="work"]{border-color:rgba(96,165,250,.55);background:linear-gradient(180deg,rgba(24,44,74,.95),rgba(9,17,30,.96))}
+.tag-room[data-room="meeting"]{border-color:rgba(157,184,220,.5)}
+.tag-room[data-room="command"]{border-color:rgba(217,187,124,.6)}
+
+/* 지도 주변 크롬도 각지게 */
+.chip,.chip-ghost,.chip-btn{border-radius:5px}
+.bl-pill{border-radius:5px}
+.pill{border-radius:4px}
+.legend span{border-radius:4px}
+.banner{border-radius:8px}
+.brief-card{border-radius:8px}
+.room-sheet{border-radius:8px}
+.sheet-person{border-radius:5px}
+.mini-list{border-radius:8px}
+.mini-row{border-radius:5px}
+.mini-av{border-radius:5px}
+.mcard{border-radius:8px}
+.mcard-av{border-radius:6px}
+.mcard-area,.mcard-work{border-radius:5px}
+.sbtn,.rbtn{border-radius:5px}
+.badge-delegate{border-radius:3px}
+.tabs{border-radius:8px}
+.tab{border-radius:5px}
+.tab-more-menu{border-radius:8px}
+.tab-more-item{border-radius:5px}
+.col{border-radius:8px}
+.task{border-radius:6px}
+.hud-pill{border-radius:5px}
+.preset-btn{border-radius:5px}
+.sender-chip{border-radius:5px}
+.card{border-radius:8px}
+.task-title-txt{letter-spacing:-.01em}
+
+/* 조직도 그룹 헤더 — 대표 → 비서진 4인 → 고문·이사 3인 */
+.org-group{
+  flex:0 0 100%;display:flex;align-items:baseline;gap:8px;
+  margin:2px 0 -2px;padding:3px 0 3px 9px;border-left:3px solid var(--gold);
+}
+.org-group b{font-size:12.5px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+.org-group span{font-size:10.5px;color:var(--muted-2)}
+.org-group.is-staff{border-left-color:var(--blue)}
+.org-group.is-adv{border-left-color:#8fb0d4}

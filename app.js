@@ -1,9 +1,9 @@
 /* =========================================================
    app.js — 대장님 비서실 화면 로직
    ========================================================= */
-import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById, sortByRank } from './store.js?v155';
+import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById, sortByRank } from './store.js?v156';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v155';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v156';
 import { renderSnsDashboard } from './sns-dashboard.js?v111';
 import { renderSalesDashboard } from './sales-dashboard.js?v145';
 
@@ -44,11 +44,12 @@ const state = {
 };
 
 /* ---------------- 좌표 (평면도, %) ---------------- */
+/* v156 배치 순서 — 대표실(위) → 사무실(비서진 4인, 주인공) → 임원실(고문·이사 3인, 뒤) → 당직실 */
 const COORDS = {
-  command: { label: [70, 9.6], anchor: [73, 34], slots: [[73, 26]], owners: ['daejangnim'] },
-  meeting: { label: [23.5, 9.6], anchor: [24, 28], slots: [[13.5, 21], [31.5, 21], [22.5, 37]], owners: ['jigo', 'keugo', 'gu'] },
-  work:    { label: [33, 51], anchor: [34, 70], slots: [[19, 64], [48.5, 64], [19, 84], [48.5, 84]], owners: ['maeng', 'daeng', 'staff4', 'staff5'] },
-  lounge:  { label: [83, 51], anchor: [83, 71], slots: [[83, 64], [83, 83]] },
+  command: { label: [50, 7.5], anchor: [38, 20.5], slots: [[38, 20.5]], owners: ['daejangnim'] },
+  work:    { label: [50, 39], anchor: [38, 52], slots: [[16, 52], [38, 52], [60, 52], [82, 52]], owners: ['maeng', 'daeng', 'staff4', 'staff5'] },
+  meeting: { label: [33.5, 74], anchor: [38, 88], slots: [[15, 88], [38, 88], [61, 88]], owners: ['jigo', 'keugo', 'gu'] },
+  lounge:  { label: [85, 74], anchor: [85, 88], slots: [[85, 88]] },
 };
 
 /* 상태 → 애니메이션 키 */
@@ -296,7 +297,7 @@ function renderOverlay() {
         ? '<span class="type-dots" aria-hidden="true"><i></i><i></i><i></i></span>'
         : '';
       const av = AVATAR_IDS.has(m.id)
-        ? `<img class="tag-av-img" src="./assets/avatars/${m.id}.png?v155" alt="" loading="lazy">`
+        ? `<img class="tag-av-img" src="./assets/avatars/${m.id}.png?v156" alt="" loading="lazy">`
         : `<span class="tag-av-emo">${m.emoji}</span>`;
       const crown = m.chief ? '<span class="tag-crown" aria-hidden="true">👑</span>' : '';
       const led = m.chief ? '' : `<i class="tag-led ${dot}" aria-hidden="true"></i>`;
@@ -456,7 +457,7 @@ const AVA_RING = {
 };
 function avHtml(mb, cls = '') {
   if (mb && AVATAR_IDS.has(mb.id)) {
-    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v155" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
+    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v156" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
   }
   return mb ? mb.emoji : '❓';
 }
@@ -1121,7 +1122,8 @@ function renderBriefing() {
    ========================================================= */
 function renderStatus() {
   const host = $('#statusGrid');
-  const cardsHtml = MEMBERS.map(m => {
+  /* v156 — 조직도는 대표 → 비서진 4인 → 고문·이사 3인 순서를 그룹 헤더로 못 박습니다 */
+  const cardOf = m => {
     const st = memState(m.id);
     const opts = m.chief ? ['재실', ...STATUSES] : m.advisor ? ADVISOR_STATUSES : STATUSES;
     const statusBtns = opts.map(s =>
@@ -1185,7 +1187,7 @@ function renderStatus() {
       </div>
       ${controlsBlock}
     </article>`;
-  }).join('');
+  };
   const pipelineHtml = `
     <article class="mcard" style="grid-column:1/-1">
       <div class="mcard-top">
@@ -1198,7 +1200,20 @@ function renderStatus() {
         <div class="mcard-witem"><span class="wbadge">일일 마감</span><span>비서 3인 활동 취합 → 밍사원(매일 22:00 노션 비서실 일지 마감)</span></div>
       </div>
     </article>`;
-  host.innerHTML = cardsHtml + pipelineHtml;
+  const orgGroup = (cls, label, note) =>
+    `<div class="org-group ${cls}"><b>${label}</b><span>${note}</span></div>`;
+  const chiefMembers = MEMBERS.filter(m => m.chief);
+  const staffMembers = MEMBERS.filter(m => !m.chief && !m.advisor);
+  const advisorMembers = MEMBERS.filter(m => m.advisor);
+  host.innerHTML = [
+    orgGroup('is-chief', '👑 대표', '최종 의사결정 · 지휘'),
+    chiefMembers.map(cardOf).join(''),
+    orgGroup('is-staff', `💼 비서진 ${staffMembers.length}인`, '맹대리 · 댕주임 · 밍사원 · 알인턴 — 먼저 응대하고 실행'),
+    staffMembers.map(cardOf).join(''),
+    orgGroup('is-adv', `🏛️ 고문 · 이사 ${advisorMembers.length}인`, '잼이사 · 지고문 · 클고문 — 자문·검증은 비서진 뒤에서'),
+    advisorMembers.map(cardOf).join(''),
+    pipelineHtml,
+  ].join('');
   $('#statusUpdated').textContent = state.loaded ? '실시간 반영 중' : '불러오는 중…';
 }
 
@@ -1450,14 +1465,17 @@ function renderSales() {
 }
 
 function applyRoute() {
-  const raw = location.hash.replace(/^#/, '') || 'map';
+  const hashRaw = location.hash.replace(/^#/, '');
+  const raw = hashRaw || 'map';
   const [v, ch] = raw.split('/');
   const allowed = state.isOwner
     ? ['map', 'chat', 'tasks', 'status', 'schedule', 'library', 'sns', 'sales']
     : ['map', 'chat', 'tasks', 'status', 'schedule', 'library', 'sns'];
   let view = allowed.includes(v) ? v : 'map';
-  // PC(1280px+)에서는 사무실·작업보드 탭을 감추고 회의실을 기본 화면으로 쓴다 (중앙=회의실, 우측=작업보드 고정)
-  if (isPcWide() && (view === 'map' || view === 'tasks')) view = 'chat';
+  // PC(1280px+)에서는 작업보드 탭을 감추고, 주소에 화면 지정이 없으면 회의실을 기본 화면으로 쓴다.
+  // v156: '사무실(오피스 맵)'은 PC에서도 상단 탭·#map으로 열면 가운데 영역에 가로 평면도로 보여 줍니다.
+  if (isPcWide() && view === 'tasks') view = 'chat';
+  if (isPcWide() && !hashRaw) view = 'chat';
   if (view === 'chat') {
     state.channel = (ch && CHANNELS[ch]) ? ch : (CHANNELS[state.channel] ? state.channel : 'command');
   }
@@ -1475,6 +1493,7 @@ function applyRoute() {
   $$('.tab-more-item').forEach(b => b.classList.toggle('is-on', b.dataset.view === view));
   $$('.view').forEach(s => s.classList.toggle('is-on', s.id === 'view-' + view));
   document.body.classList.toggle('pc-subview', Boolean(MORE_LABELS[view]));
+  document.body.classList.toggle('pc-mapview', Boolean(isPcWide() && view === 'map'));
 
   if (view === 'chat') { markChannelSeen(state.channel); renderChat(true); }
   if (view === 'map') renderMap();

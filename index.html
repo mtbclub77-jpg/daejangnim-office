@@ -15,8 +15,8 @@
 <link rel="icon" href="assets/favicon-32.png?v112" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/icon-192.png?v112" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v112" sizes="180x180">
-<link rel="stylesheet" href="styles.css?v155">
-<link rel="stylesheet" href="pc.css?v155">
+<link rel="stylesheet" href="styles.css?v156">
+<link rel="stylesheet" href="pc.css?v156">
 </head>
 <body>
 
@@ -78,6 +78,7 @@
       </div>
     </div>
     <!-- PC(1280px+) 전용: 사무실·작업보드·더보기 대신 6개 탭을 위쪽에 그대로 나열 (1279px 이하에서는 숨김) -->
+    <button class="tab tab-pc-only" data-view="map"     role="tab" aria-selected="false"><span class="ti">🗺️</span><span class="tt">사무실</span></button>
     <button class="tab tab-pc-only" data-view="status"  role="tab" aria-selected="false"><span class="ti">🏢</span><span class="tt">조직도</span></button>
     <button class="tab tab-pc-only" data-view="schedule"  role="tab" aria-selected="false"><span class="ti">🗓️</span><span class="tt">자동화 일정</span></button>
     <button class="tab tab-pc-only" data-view="library" role="tab" aria-selected="false"><span class="ti">📚</span><span class="tt">자료함</span></button>
@@ -109,233 +110,200 @@
       <div class="map-grid">
       <div class="map-main">
       <div class="stage" id="stage" data-motion="on">
-        <svg class="plan plan-mobile" viewBox="0 0 400 400" role="img" aria-label="오피스 평면도 — 임원실, 대표실, 사무실, 당직실">
+        <svg class="plan plan-mobile" viewBox="0 0 400 400" role="img" aria-label="오피스 평면도 — 대표실, 사무실, 임원실, 당직실">
           <defs>
-            <linearGradient id="gFloor" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#121d33"/><stop offset="1" stop-color="#070d18"/>
+            <linearGradient id="gFloor" x1="0" y1="0" x2="0.7" y2="1">
+              <stop offset="0" stop-color="#1b2b45"/><stop offset=".55" stop-color="#121e33"/><stop offset="1" stop-color="#0b1524"/>
             </linearGradient>
             <pattern id="pGrid" width="20" height="20" patternUnits="userSpaceOnUse">
-              <path d="M20 0H0V20" fill="none" stroke="#1b2842" stroke-width="0.7"/>
+              <path d="M20 0H0V20" fill="none" stroke="#2a4368" stroke-width=".6" stroke-opacity=".5"/>
             </pattern>
-            <radialGradient id="gGlow" cx="0.5" cy="0.3" r="0.75">
-              <stop offset="0" stop-color="#2b4a7d" stop-opacity="0.4"/>
-              <stop offset="1" stop-color="#2b4a7d" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="gRoom" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#1c2740"/><stop offset="1" stop-color="#172034"/>
-            </linearGradient>
-            <linearGradient id="gMeeting" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#243b58"/><stop offset="1" stop-color="#162335"/>
-            </linearGradient>
             <linearGradient id="gCommand" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#2d2549"/><stop offset="1" stop-color="#141a2e"/>
+              <stop offset="0" stop-color="#3a3068"/><stop offset="1" stop-color="#1c1b36"/>
             </linearGradient>
             <linearGradient id="gWork" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#1c3050"/><stop offset="1" stop-color="#121e31"/>
+              <stop offset="0" stop-color="#26446e"/><stop offset="1" stop-color="#16273f"/>
+            </linearGradient>
+            <linearGradient id="gMeeting" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2b4560"/><stop offset="1" stop-color="#192839"/>
             </linearGradient>
             <linearGradient id="gLounge" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#18212f"/><stop offset="1" stop-color="#0e1522"/>
+              <stop offset="0" stop-color="#222f42"/><stop offset="1" stop-color="#131c2a"/>
             </linearGradient>
-            <radialGradient id="gPurpleGlow" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0" stop-color="#7c3aed" stop-opacity="0.34"/>
-              <stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
+            <radialGradient id="gPurpleGlow" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#8b5cf6" stop-opacity=".28"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
             </radialGradient>
-            <radialGradient id="gSteelGlow" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0" stop-color="#8fb6e0" stop-opacity="0.24"/>
-              <stop offset="1" stop-color="#8fb6e0" stop-opacity="0"/>
+            <radialGradient id="gBlueGlow" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#3b82f6" stop-opacity=".2"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
             </radialGradient>
-            <radialGradient id="gWorkGlow" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0" stop-color="#3b82f6" stop-opacity="0.2"/>
-              <stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+            <radialGradient id="gSteelGlow" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#9cc2e6" stop-opacity=".17"/><stop offset="1" stop-color="#9cc2e6" stop-opacity="0"/>
             </radialGradient>
           </defs>
 
-          <rect x="6" y="6" width="388" height="388" rx="28" fill="url(#gFloor)" stroke="#243350" stroke-width="1"/>
-          <rect x="6" y="6" width="388" height="388" rx="28" fill="url(#pGrid)" opacity="0.5"/>
-          <ellipse cx="120" cy="70" rx="130" ry="95" fill="url(#gGlow)"/>
+          <rect x="4" y="4" width="392" height="392" rx="12" fill="url(#gFloor)" stroke="#33507a" stroke-width="1"/>
+          <rect x="4" y="4" width="392" height="392" rx="12" fill="url(#pGrid)"/>
 
-          <!-- 임원실 · 자문실 (스틸 블루 / 실버) -->
-          <g class="plan-room room-meeting" data-room="meeting">
-            <rect class="room-fill" x="20" y="26" width="150" height="150" rx="14" fill="url(#gMeeting)" stroke="#7d97b8" stroke-width="1.3"/>
-            <ellipse cx="95" cy="102" rx="72" ry="54" fill="url(#gSteelGlow)"/>
-            <rect class="room-cove" x="34" y="169" width="122" height="2.6" rx="1.3" fill="#9db8dc" opacity="0.5"/>
-            <rect x="108" y="34" width="44" height="8" rx="3" fill="#111d30" stroke="#6f8db2" stroke-width="0.9"/>
-            <rect x="46" y="80" width="98" height="44" rx="12" fill="#20374f" stroke="#628ab5" stroke-width="1"/>
-            <rect x="60" y="96" width="70" height="12" rx="5" fill="#122135" stroke="#3d5c80"/>
-            <g fill="#2b4763" stroke="#5d83b0" stroke-width="0.8">
-              <rect x="56" y="68" width="18" height="8" rx="3"/><rect x="82" y="68" width="18" height="8" rx="3"/><rect x="108" y="68" width="18" height="8" rx="3"/>
-              <rect x="56" y="128" width="18" height="8" rx="3"/><rect x="82" y="128" width="18" height="8" rx="3"/><rect x="108" y="128" width="18" height="8" rx="3"/>
-              <rect x="31" y="90" width="8" height="24" rx="3"/><rect x="151" y="90" width="8" height="24" rx="3"/>
-            </g>
-          </g>
-
-          <!-- 대표실 · 지휘실 (보라 + 골드) -->
+          <!-- 01 대표실 · 지휘실 (골드 + 보라) -->
           <g class="plan-room room-command" data-room="command">
-            <rect class="room-fill" x="182" y="26" width="198" height="150" rx="14" fill="url(#gCommand)" stroke="#c9a24f" stroke-width="1.6"/>
-            <ellipse cx="288" cy="98" rx="98" ry="68" fill="url(#gPurpleGlow)"/>
-            <rect class="room-cove" x="196" y="169" width="170" height="2.6" rx="1.3" fill="#e6c983" opacity="0.65"/>
-            <rect x="262" y="56" width="60" height="26" rx="5" fill="#141226" stroke="#c9a24f" stroke-width="0.9"/>
-            <rect x="270" y="63" width="44" height="3" rx="1.5" fill="#7fd8c0"/>
-            <rect x="270" y="71" width="28" height="3" rx="1.5" fill="#4d8f7f"/>
-            <rect x="236" y="94" width="112" height="44" rx="10" fill="#2a2648" stroke="#a855f7"/>
-            <rect x="252" y="112" width="80" height="5" rx="2.5" fill="#d9bb7c" opacity="0.7"/>
-            <circle cx="292" cy="152" r="11" fill="#1f1b38" stroke="#a855f7"/>
-            <rect x="346" y="96" width="16" height="56" rx="4" fill="#221d38" stroke="#6d5a9c"/>
+            <rect class="room-fill" x="18" y="18" width="364" height="106" rx="6" fill="url(#gCommand)" stroke="#c9a24f" stroke-width="1.3"/>
+            <rect x="18" y="18" width="364" height="4" rx="2" fill="#e6c983"/>
+            <ellipse cx="296" cy="78" rx="112" ry="56" fill="url(#gPurpleGlow)"/>
+            <rect x="214" y="60" width="128" height="34" rx="2" fill="#332b57" stroke="#a855f7" stroke-width=".8"/>
+            <rect x="248" y="47" width="60" height="9" rx="1" fill="#141226" stroke="#c9a24f" stroke-width=".7"/>
+            <rect x="254" y="50" width="32" height="3" rx="1" fill="#7fd8c0"/>
+            <rect x="292" y="50" width="10" height="3" rx="1" fill="#4d8f7f"/>
+            <rect x="262" y="98" width="32" height="9" rx="2" fill="#241f3f" stroke="#6d5a9c" stroke-width=".7"/>
+            <rect x="352" y="34" width="15" height="62" rx="2" fill="#241f3f" stroke="#6d5a9c" stroke-width=".7"/>
+            <text class="plan-code" x="372" y="34" text-anchor="end">CEO SUITE · 01</text>
           </g>
 
-          <!-- 사무실 · 작업실 (네이비 / 블루, 4인 책상) -->
+          <!-- 02 사무실 · 작업실 (네이비 · 블루, 비서진 4인) -->
           <g class="plan-room room-work" data-room="work">
-            <rect class="room-fill" x="20" y="188" width="254" height="196" rx="14" fill="url(#gWork)" stroke="#4a7ab0" stroke-width="1.3"/>
-            <ellipse cx="150" cy="300" rx="120" ry="80" fill="url(#gWorkGlow)"/>
-            <rect class="room-cove" x="34" y="377" width="226" height="2.6" rx="1.3" fill="#5b9bdc" opacity="0.45"/>
-            <g>
-              <rect x="38" y="216" width="76" height="38" rx="8" fill="#21395c" stroke="#3f6ba6"/>
-              <rect x="62" y="225" width="28" height="12" rx="3" fill="#0d1a2c" stroke="#46d3ae"/>
-              <rect x="156" y="216" width="76" height="38" rx="8" fill="#21395c" stroke="#3f6ba6"/>
-              <rect x="180" y="225" width="28" height="12" rx="3" fill="#0d1a2c" stroke="#46d3ae"/>
-              <rect x="38" y="298" width="76" height="38" rx="8" fill="#21395c" stroke="#3f6ba6"/>
-              <rect x="62" y="307" width="28" height="12" rx="3" fill="#0d1a2c" stroke="#46d3ae"/>
-              <rect x="156" y="298" width="76" height="38" rx="8" fill="#21395c" stroke="#3f6ba6"/>
-              <rect x="180" y="307" width="28" height="12" rx="3" fill="#0d1a2c" stroke="#46d3ae"/>
+            <rect class="room-fill" x="18" y="134" width="364" height="132" rx="6" fill="url(#gWork)" stroke="#4f8fdd" stroke-width="1.3"/>
+            <rect x="18" y="134" width="364" height="4" rx="2" fill="#5fa8ff"/>
+            <ellipse cx="200" cy="206" rx="168" ry="70" fill="url(#gBlueGlow)"/>
+            <g fill="#24406a" stroke="#3f6ba6" stroke-width=".8">
+              <rect x="32" y="186" width="74" height="42" rx="2"/>
+              <rect x="120" y="186" width="74" height="42" rx="2"/>
+              <rect x="208" y="186" width="74" height="42" rx="2"/>
+              <rect x="296" y="186" width="74" height="42" rx="2"/>
             </g>
-            <rect x="244" y="212" width="18" height="150" rx="4" fill="#1a2740" stroke="#33507e"/>
+            <g fill="#0d1a2c" stroke="#46d3ae" stroke-width=".7">
+              <rect x="50" y="196" width="38" height="8" rx="1"/>
+              <rect x="138" y="196" width="38" height="8" rx="1"/>
+              <rect x="226" y="196" width="38" height="8" rx="1"/>
+              <rect x="314" y="196" width="38" height="8" rx="1"/>
+            </g>
+            <g fill="#1a2c48" stroke="#33507e" stroke-width=".7">
+              <rect x="54" y="238" width="30" height="8" rx="2"/>
+              <rect x="142" y="238" width="30" height="8" rx="2"/>
+              <rect x="230" y="238" width="30" height="8" rx="2"/>
+              <rect x="318" y="238" width="30" height="8" rx="2"/>
+            </g>
+            <text class="plan-code" x="372" y="150" text-anchor="end">STAFF OFFICE · 02</text>
           </g>
 
-          <!-- 당직실 (차콜) -->
+          <!-- 03 임원실 · 자문실 (스틸 블루, 고문·이사 3인 — 비서진 뒤) -->
+          <g class="plan-room room-meeting" data-room="meeting">
+            <rect class="room-fill" x="18" y="276" width="268" height="106" rx="6" fill="url(#gMeeting)" stroke="#8fb0d4" stroke-width="1.2"/>
+            <rect x="18" y="276" width="268" height="4" rx="2" fill="#a9c8e6"/>
+            <ellipse cx="152" cy="334" rx="120" ry="46" fill="url(#gSteelGlow)"/>
+            <rect x="34" y="316" width="236" height="52" rx="2" fill="#25405c" stroke="#628ab5" stroke-width=".8"/>
+            <rect x="46" y="324" width="0" height="0" fill="none"/>
+            <text class="plan-code" x="278" y="291" text-anchor="end">ADVISORY · 03</text>
+          </g>
+
+          <!-- 04 당직실 (차콜) -->
           <g class="plan-room room-lounge" data-room="lounge">
-            <rect class="room-fill" x="286" y="188" width="94" height="196" rx="14" fill="url(#gLounge)" stroke="#3a4a66" stroke-width="1.2"/>
-            <rect class="room-cove" x="298" y="377" width="70" height="2.6" rx="1.3" fill="#6d86a8" opacity="0.28"/>
-            <rect x="294" y="220" width="22" height="86" rx="10" fill="#1d2739" stroke="#3f5273"/>
-            <ellipse cx="342" cy="286" rx="22" ry="14" fill="#1a2331" stroke="#33445f"/>
-            <circle cx="342" cy="286" r="8" fill="#141d2b" stroke="#2f4364"/>
-            <ellipse cx="344" cy="342" rx="20" ry="12" fill="#1a2331" stroke="#33445f"/>
+            <rect class="room-fill" x="298" y="276" width="84" height="106" rx="6" fill="url(#gLounge)" stroke="#5a7092" stroke-width="1.1"/>
+            <rect x="298" y="276" width="84" height="4" rx="2" fill="#7f97b8"/>
+            <rect x="310" y="330" width="60" height="16" rx="2" fill="#1d2a3d" stroke="#3f5273" stroke-width=".8"/>
+            <rect x="316" y="352" width="48" height="10" rx="2" fill="#18222f" stroke="#33445f" stroke-width=".7"/>
+            <circle cx="364" cy="304" r="6" fill="#141d2b" stroke="#2f4364" stroke-width=".8"/>
+            <text class="plan-code" x="374" y="374" text-anchor="end">DUTY · 04</text>
           </g>
 
-          <!-- 화분·조명 소품 -->
-          <g class="deco">
-            <!-- 임원실 화분 -->
-            <g transform="translate(159,46)">
-              <ellipse cx="0" cy="12" rx="9" ry="3" fill="#0a1422" opacity="0.6"/>
-              <path d="M0 11c-6-3-8-8-7-13 5 1 7 6 7 13z" fill="#2c5f4c" stroke="#3f7d64" stroke-width="0.6"/>
-              <path d="M0 11c6-3 8-8 7-13-5 1-7 6-7 13z" fill="#245243" stroke="#3f7d64" stroke-width="0.6"/>
-              <path d="M0 12c-2-5-1-10 1-14 2 5 2 9-1 14z" fill="#357a5f" stroke="#4a9478" stroke-width="0.6"/>
-              <path d="M-6 12h12l-2 7h-8z" fill="#1d3350" stroke="#3d5c86" stroke-width="0.7"/>
-            </g>
-            <!-- 대표실 화분 -->
-            <g transform="translate(198,158)">
-              <ellipse cx="0" cy="12" rx="9" ry="3" fill="#0a1422" opacity="0.6"/>
-              <path d="M0 11c-6-3-8-8-7-13 5 1 7 6 7 13z" fill="#3a5440" stroke="#6f9b6a" stroke-width="0.6"/>
-              <path d="M0 11c6-3 8-8 7-13-5 1-7 6-7 13z" fill="#2f4738" stroke="#6f9b6a" stroke-width="0.6"/>
-              <path d="M-6 12h12l-2 7h-8z" fill="#2a2440" stroke="#6d5a9c" stroke-width="0.7"/>
-            </g>
-            <!-- 사무실 화분 -->
-            <g transform="translate(40,362)">
-              <ellipse cx="0" cy="12" rx="9" ry="3" fill="#0a1422" opacity="0.55"/>
-              <path d="M0 11c-6-3-8-8-7-13 5 1 7 6 7 13z" fill="#2c5f4c" stroke="#3f7d64" stroke-width="0.6"/>
-              <path d="M0 11c6-3 8-8 7-13-5 1-7 6-7 13z" fill="#245243" stroke="#3f7d64" stroke-width="0.6"/>
-              <path d="M-6 12h12l-2 7h-8z" fill="#1d3350" stroke="#3d5c86" stroke-width="0.7"/>
-            </g>
-            <!-- 당직실 스탠드 조명 -->
-            <g transform="translate(366,214)">
-              <circle cx="0" cy="-8" r="12" fill="#d8a85e" opacity="0.10"/>
-              <path d="M0 -12l6 10h-12z" fill="#2b3a52" stroke="#6b7f9c" stroke-width="0.6"/>
-              <line x1="0" y1="-1" x2="0" y2="10" stroke="#6b7f9c" stroke-width="1"/>
-              <ellipse cx="0" cy="11" rx="6" ry="2" fill="#22304c" stroke="#4a6183" stroke-width="0.6"/>
-            </g>
-          </g>
-
-          <!-- 문/복도 -->
-          <g stroke="#33507e" stroke-width="1" opacity="0.45">
-            <line x1="176" y1="176" x2="176" y2="188"/>
-            <line x1="272" y1="176" x2="272" y2="188"/>
-            <line x1="274" y1="286" x2="286" y2="286"/>
+          <!-- 문 · 복도 -->
+          <g stroke="#5f83b4" stroke-width="1" opacity=".55">
+            <line x1="150" y1="124" x2="150" y2="134"/>
+            <line x1="250" y1="124" x2="250" y2="134"/>
+            <line x1="120" y1="266" x2="120" y2="276"/>
+            <line x1="286" y1="320" x2="298" y2="320"/>
           </g>
         </svg>
 
-        <!-- PC 1280px+ 가로 4방 일렬 평면도 (1200×340) -->
-        <svg class="plan plan-pc" viewBox="0 0 1200 340" role="img" aria-label="PC 가로 4방 오피스 평면도 — 임원실, 대표실, 사무실, 당직실">
+        <!-- PC 1280px+ 가로 4방 일렬 평면도 (1200×340) — 대표실 → 사무실 → 임원실 → 당직실 -->
+        <svg class="plan plan-pc" viewBox="0 0 1200 340" role="img" aria-label="PC 가로 4방 오피스 평면도 — 대표실, 사무실, 임원실, 당직실">
           <defs>
-            <linearGradient id="gFloorPc" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#121d33"/><stop offset="1" stop-color="#070d18"/>
+            <linearGradient id="gFloorPc" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1b2b45"/><stop offset="1" stop-color="#0b1524"/>
             </linearGradient>
             <pattern id="pGridPc" width="24" height="24" patternUnits="userSpaceOnUse">
-              <path d="M24 0H0V24" fill="none" stroke="#1b2842" stroke-width="0.8"/>
+              <path d="M24 0H0V24" fill="none" stroke="#2a4368" stroke-width=".6" stroke-opacity=".45"/>
             </pattern>
-            <linearGradient id="gRoomPc" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#1c2740"/><stop offset="1" stop-color="#151e31"/>
-            </linearGradient>
-            <linearGradient id="gMeetingPc" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#243b58"/><stop offset="1" stop-color="#162335"/>
-            </linearGradient>
             <linearGradient id="gCommandPc" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#2d2549"/><stop offset="1" stop-color="#141a2e"/>
+              <stop offset="0" stop-color="#3a3068"/><stop offset="1" stop-color="#1c1b36"/>
             </linearGradient>
             <linearGradient id="gWorkPc" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#1c3050"/><stop offset="1" stop-color="#121e31"/>
+              <stop offset="0" stop-color="#26446e"/><stop offset="1" stop-color="#16273f"/>
+            </linearGradient>
+            <linearGradient id="gMeetingPc" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2b4560"/><stop offset="1" stop-color="#192839"/>
             </linearGradient>
             <linearGradient id="gLoungePc" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#18212f"/><stop offset="1" stop-color="#0e1522"/>
+              <stop offset="0" stop-color="#222f42"/><stop offset="1" stop-color="#131c2a"/>
             </linearGradient>
-            <radialGradient id="gSteelGlowPc" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0" stop-color="#8fb6e0" stop-opacity="0.22"/>
-              <stop offset="1" stop-color="#8fb6e0" stop-opacity="0"/>
+            <radialGradient id="gPurpleGlowPc" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#8b5cf6" stop-opacity=".26"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
             </radialGradient>
-            <radialGradient id="gPurpleGlowPc" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0" stop-color="#7c3aed" stop-opacity="0.3"/>
-              <stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
+            <radialGradient id="gBlueGlowPc" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#3b82f6" stop-opacity=".18"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
             </radialGradient>
-            <radialGradient id="gWorkGlowPc" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0" stop-color="#3b82f6" stop-opacity="0.18"/>
-              <stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+            <radialGradient id="gSteelGlowPc" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#9cc2e6" stop-opacity=".16"/><stop offset="1" stop-color="#9cc2e6" stop-opacity="0"/>
             </radialGradient>
           </defs>
-          <rect x="6" y="6" width="1188" height="328" rx="22" fill="url(#gFloorPc)" stroke="#243350" stroke-width="1.2"/>
-          <rect x="6" y="6" width="1188" height="328" rx="22" fill="url(#pGridPc)" opacity="0.45"/>
-          <!-- 임원실 (0~25%, 스틸) -->
-          <g class="plan-room room-meeting" data-room="meeting">
-            <rect class="room-fill" x="20" y="22" width="276" height="296" rx="16" fill="url(#gMeetingPc)" stroke="#7d97b8" stroke-width="1.4"/>
-            <ellipse cx="158" cy="170" rx="124" ry="96" fill="url(#gSteelGlowPc)"/>
-            <rect class="room-cove" x="42" y="303" width="232" height="2.8" rx="1.4" fill="#9db8dc" opacity="0.5"/>
-            <rect x="78" y="128" width="160" height="68" rx="14" fill="#20374f" stroke="#628ab5"/>
-            <rect x="100" y="150" width="116" height="18" rx="6" fill="#122135" stroke="#3d5c80"/>
-            <g fill="#2b4763" stroke="#5d83b0" stroke-width="0.8">
-              <rect x="92" y="112" width="28" height="10" rx="3"/><rect x="196" y="112" width="28" height="10" rx="3"/>
-              <rect x="92" y="202" width="28" height="10" rx="3"/><rect x="196" y="202" width="28" height="10" rx="3"/>
-            </g>
-          </g>
-          <!-- 대표실 (25~50%, 보라 + 골드) -->
+          <rect x="4" y="4" width="1192" height="332" rx="12" fill="url(#gFloorPc)" stroke="#33507a" stroke-width="1.2"/>
+          <rect x="4" y="4" width="1192" height="332" rx="12" fill="url(#pGridPc)"/>
+
+          <!-- 01 대표실 (골드 + 보라) -->
           <g class="plan-room room-command" data-room="command">
-            <rect class="room-fill" x="312" y="22" width="276" height="296" rx="16" fill="url(#gCommandPc)" stroke="#c9a24f" stroke-width="1.6"/>
-            <ellipse cx="450" cy="160" rx="130" ry="100" fill="url(#gPurpleGlowPc)"/>
-            <rect class="room-cove" x="334" y="303" width="232" height="2.8" rx="1.4" fill="#e6c983" opacity="0.6"/>
-            <rect x="410" y="88" width="80" height="34" rx="6" fill="#141226" stroke="#c9a24f"/>
-            <rect x="420" y="98" width="60" height="4" rx="2" fill="#7fd8c0"/>
-            <rect x="420" y="108" width="38" height="4" rx="2" fill="#4d8f7f"/>
-            <rect x="378" y="150" width="144" height="54" rx="12" fill="#2a2648" stroke="#a855f7"/>
-            <rect x="398" y="172" width="104" height="6" rx="3" fill="#d9bb7c" opacity="0.7"/>
-            <circle cx="450" cy="232" r="14" fill="#1f1b38" stroke="#a855f7"/>
+            <rect class="room-fill" x="18" y="18" width="244" height="304" rx="6" fill="url(#gCommandPc)" stroke="#c9a24f" stroke-width="1.4"/>
+            <rect x="18" y="18" width="244" height="4" rx="2" fill="#e6c983"/>
+            <ellipse cx="150" cy="190" rx="110" ry="130" fill="url(#gPurpleGlowPc)"/>
+            <rect x="64" y="176" width="152" height="46" rx="2" fill="#332b57" stroke="#a855f7" stroke-width=".9"/>
+            <rect x="104" y="158" width="72" height="11" rx="1" fill="#141226" stroke="#c9a24f" stroke-width=".8"/>
+            <rect x="112" y="162" width="36" height="3" rx="1" fill="#7fd8c0"/>
+            <rect x="204" y="232" width="34" height="10" rx="2" fill="#241f3f" stroke="#6d5a9c" stroke-width=".7"/>
+            <rect x="62" y="272" width="156" height="22" rx="2" fill="#241f3f" stroke="#6d5a9c" stroke-width=".7" opacity=".8"/>
+            <text class="plan-code" x="252" y="34" text-anchor="end">CEO SUITE · 01</text>
           </g>
-          <!-- 사무실 (50~78%, 네이비·블루 4인 책상) -->
+
+          <!-- 02 사무실 (네이비 · 블루, 비서진 4인) -->
           <g class="plan-room room-work" data-room="work">
-            <rect class="room-fill" x="604" y="22" width="320" height="296" rx="16" fill="url(#gWorkPc)" stroke="#4a7ab0" stroke-width="1.4"/>
-            <ellipse cx="764" cy="190" rx="150" ry="120" fill="url(#gWorkGlowPc)"/>
-            <rect class="room-cove" x="628" y="303" width="272" height="2.8" rx="1.4" fill="#5b9bdc" opacity="0.45"/>
-            <rect x="636" y="114" width="96" height="44" rx="8" fill="#21395c" stroke="#3f6ba6"/>
-            <rect x="670" y="126" width="28" height="14" rx="3" fill="#0d1a2c" stroke="#46d3ae"/>
-            <rect x="796" y="114" width="96" height="44" rx="8" fill="#21395c" stroke="#3f6ba6"/>
-            <rect x="830" y="126" width="28" height="14" rx="3" fill="#0d1a2c" stroke="#46d3ae"/>
-            <rect x="636" y="210" width="96" height="44" rx="8" fill="#21395c" stroke="#3f6ba6"/>
-            <rect x="670" y="222" width="28" height="14" rx="3" fill="#0d1a2c" stroke="#46d3ae"/>
-            <rect x="796" y="210" width="96" height="44" rx="8" fill="#21395c" stroke="#3f6ba6"/>
-            <rect x="830" y="222" width="28" height="14" rx="3" fill="#0d1a2c" stroke="#46d3ae"/>
+            <rect class="room-fill" x="274" y="18" width="452" height="304" rx="6" fill="url(#gWorkPc)" stroke="#4f8fdd" stroke-width="1.4"/>
+            <rect x="274" y="18" width="452" height="4" rx="2" fill="#5fa8ff"/>
+            <ellipse cx="500" cy="180" rx="210" ry="140" fill="url(#gBlueGlowPc)"/>
+            <g fill="#24406a" stroke="#3f6ba6" stroke-width=".8">
+              <rect x="300" y="130" width="170" height="48" rx="2"/>
+              <rect x="530" y="130" width="170" height="48" rx="2"/>
+              <rect x="300" y="228" width="170" height="48" rx="2"/>
+              <rect x="530" y="228" width="170" height="48" rx="2"/>
+            </g>
+            <g fill="#0d1a2c" stroke="#46d3ae" stroke-width=".7">
+              <rect x="352" y="142" width="66" height="10" rx="1"/>
+              <rect x="582" y="142" width="66" height="10" rx="1"/>
+              <rect x="352" y="240" width="66" height="10" rx="1"/>
+              <rect x="582" y="240" width="66" height="10" rx="1"/>
+            </g>
+            <text class="plan-code" x="718" y="34" text-anchor="end">STAFF OFFICE · 02</text>
           </g>
-          <!-- 당직실 (78~100%, 차콜) -->
+
+          <!-- 03 임원실 (스틸 블루, 고문·이사 3인) -->
+          <g class="plan-room room-meeting" data-room="meeting">
+            <rect class="room-fill" x="738" y="18" width="280" height="304" rx="6" fill="url(#gMeetingPc)" stroke="#8fb0d4" stroke-width="1.3"/>
+            <rect x="738" y="18" width="280" height="4" rx="2" fill="#a9c8e6"/>
+            <ellipse cx="878" cy="200" rx="140" ry="110" fill="url(#gSteelGlowPc)"/>
+            <rect x="758" y="196" width="240" height="86" rx="2" fill="#25405c" stroke="#628ab5" stroke-width=".9"/>
+            <text class="plan-code" x="1010" y="34" text-anchor="end">ADVISORY · 03</text>
+          </g>
+
+          <!-- 04 당직실 (차콜) -->
           <g class="plan-room room-lounge" data-room="lounge">
-            <rect class="room-fill" x="940" y="22" width="240" height="296" rx="16" fill="url(#gLoungePc)" stroke="#3a4a66" stroke-width="1.2"/>
-            <rect class="room-cove" x="966" y="303" width="188" height="2.8" rx="1.4" fill="#6d86a8" opacity="0.28"/>
-            <rect x="962" y="96" width="30" height="128" rx="12" fill="#1d2739" stroke="#3f5273"/>
-            <ellipse cx="1076" cy="148" rx="34" ry="22" fill="#1a2331" stroke="#33445f"/>
-            <ellipse cx="1076" cy="230" rx="28" ry="18" fill="#1a2331" stroke="#33445f"/>
+            <rect class="room-fill" x="1030" y="18" width="152" height="304" rx="6" fill="url(#gLoungePc)" stroke="#5a7092" stroke-width="1.2"/>
+            <rect x="1030" y="18" width="152" height="4" rx="2" fill="#7f97b8"/>
+            <rect x="1052" y="150" width="108" height="30" rx="2" fill="#1d2a3d" stroke="#3f5273" stroke-width=".8"/>
+            <rect x="1068" y="196" width="76" height="22" rx="2" fill="#18222f" stroke="#33445f" stroke-width=".7"/>
+            <rect x="1052" y="246" width="108" height="26" rx="2" fill="#1d2a3d" stroke="#3f5273" stroke-width=".8"/>
+            <text class="plan-code" x="1174" y="310" text-anchor="end">DUTY · 04</text>
+          </g>
+
+          <!-- 문 · 복도 -->
+          <g stroke="#5f83b4" stroke-width="1" opacity=".5">
+            <line x1="262" y1="170" x2="274" y2="170"/>
+            <line x1="726" y1="170" x2="738" y2="170"/>
+            <line x1="1018" y1="170" x2="1030" y2="170"/>
           </g>
         </svg>
 
@@ -544,6 +512,6 @@
   <button class="img-modal-close" id="imgModalClose" type="button" aria-label="이미지 닫기">✕</button>
   <img id="imgModalSrc" alt="첨부 이미지 확대">
 </div>
-<script type="module" src="app.js?v155"></script>
+<script type="module" src="app.js?v156"></script>
 </body>
 </html>

@@ -2,11 +2,12 @@
    pc-layout.js — PC 3단 레이아웃(1280px+) 전용 좌표·아바타·패널 렌더러
    ========================================================= */
 
+/* v156 배치 순서 — 대표실 → 사무실(비서진 4인) → 임원실(고문·이사 3인) → 당직실 */
 export const PC_COORDS = {
-  meeting: { label: [12.5, 12], anchor: [12.5, 56], slots: [[6.5, 42], [18.5, 42], [12.5, 72]], owners: ['jigo', 'keugo', 'gu'] },
-  command: { label: [37.5, 12], anchor: [37.5, 58], slots: [[37.5, 54]], owners: ['daejangnim'] },
-  work:    { label: [63.5, 12], anchor: [63.5, 58], slots: [[56, 46], [71, 46], [56, 74], [71, 74]], owners: ['maeng', 'daeng', 'staff4', 'staff5'] },
-  lounge:  { label: [89, 12],   anchor: [89, 58],   slots: [[89, 44], [89, 72]] },
+  command: { label: [11.7, 11], anchor: [11.7, 52], slots: [[11.7, 52]], owners: ['daejangnim'] },
+  work:    { label: [41.7, 11], anchor: [32, 46], slots: [[32, 46], [51, 46], [32, 76], [51, 76]], owners: ['maeng', 'daeng', 'staff4', 'staff5'] },
+  meeting: { label: [73.2, 11], anchor: [71.75, 70], slots: [[65.8, 70], [71.75, 70], [77.7, 70]], owners: ['jigo', 'keugo', 'gu'] },
+  lounge:  { label: [92, 11], anchor: [92, 60], slots: [[92, 60]] },
 };
 
 const AVA_PALETTE = {
@@ -29,7 +30,7 @@ export function avatarSvg(member, size = 40) {
   const s = Number(size) || 40;
   if (AVATAR_IDS.has(id)) {
     const label = esc((member && member.label) || id);
-    return `<img class="pc-ava-img" src="./assets/avatars/${id}.png?v155" alt="${label}" width="${s}" height="${s}" style="width:${s}px;height:${s}px;border-radius:50%;object-fit:cover;border:2px solid ${p.ring};background:${p.bg};display:block;">`;
+    return `<img class="pc-ava-img" src="./assets/avatars/${id}.png?v156" alt="${label}" width="${s}" height="${s}" style="width:${s}px;height:${s}px;border-radius:6px;object-fit:cover;border:2px solid ${p.ring};background:${p.bg};display:block;">`;
   }
   return `<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true">
     <circle cx="20" cy="20" r="18.5" fill="${p.bg}" stroke="${p.ring}" stroke-width="1.6"/>
