@@ -44,8 +44,8 @@
   }
   .tabs::-webkit-scrollbar { width: 0; height: 0; }
   .tabs .tab { flex: 0 0 auto; padding: 6px 12px; font-size: 12.5px; gap: 6px; }
-  #tabs [data-view="map"],
-  #tabs [data-view="tasks"],
+  #tabs .tab[data-view="map"]:not(.tab-pc-only),
+  #tabs .tab[data-view="tasks"],
   #tabs .tab-more-wrap { display: none !important; }
   #tabs .tab-pc-only { display: flex; }
 
@@ -95,12 +95,16 @@
   body.pc-mapview #view-chat,
   body.pc-mapview #view-tasks,
   body.pc-mapview .pc-sched { display: none !important; }
-  body.pc-mapview .stage { aspect-ratio: 1200 / 340; border-radius: 10px; }
+  body.pc-mapview .stage {
+    width: 100% !important; max-width: none; max-height: none;
+    margin-inline: 0; aspect-ratio: 1200 / 340; border-radius: 10px;
+  }
   body.pc-mapview .plan-mobile { display: none; }
   body.pc-mapview .plan-pc { display: block; }
   body.pc-mapview .map-grid { flex-direction: row; align-items: flex-start; gap: 12px; }
   body.pc-mapview .map-main { flex: 1 1 auto; min-width: 0; }
-  body.pc-mapview .map-side { flex: 0 0 250px; max-height: 470px; overflow-y: auto; scrollbar-width: thin; }
+  body.pc-mapview .map-grid { grid-template-columns: minmax(0, 1fr) 260px; align-items: start; }
+  body.pc-mapview .map-side { position: static; flex: 0 0 260px; max-height: 470px; overflow-y: auto; scrollbar-width: thin; }
   body.pc-mapview .tag-member { padding: 3px 7px; min-width: 44px; gap: 2px; border-radius: 6px; }
   body.pc-mapview .tag-member.st-chief { padding: 4px 9px; min-width: 52px; }
   body.pc-mapview .tag-av { width: 24px; height: 24px; }
