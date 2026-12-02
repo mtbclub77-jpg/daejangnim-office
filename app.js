@@ -1,9 +1,9 @@
 /* =========================================================
    app.js — 대장님 비서실 화면 로직
    ========================================================= */
-import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById, sortByRank } from './store.js?v156.7';
+import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById, sortByRank } from './store.js?v156.8';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v156.7';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v156.8';
 import { renderSnsDashboard } from './sns-dashboard.js?v111';
 import { renderSalesDashboard } from './sales-dashboard.js?v145';
 
@@ -297,7 +297,7 @@ function renderOverlay() {
         ? '<span class="type-dots" aria-hidden="true"><i></i><i></i><i></i></span>'
         : '';
       const av = AVATAR_IDS.has(m.id)
-        ? `<img class="tag-av-img" src="./assets/avatars/${m.id}.png?v156.7" alt="" loading="lazy">`
+        ? `<img class="tag-av-img" src="./assets/avatars/${m.id}.png?v156.8" alt="" loading="lazy">`
         : `<span class="tag-av-emo">${m.emoji}</span>`;
       const crown = m.chief ? '<span class="tag-crown" aria-hidden="true">👑</span>' : '';
       const led = m.chief ? '' : `<i class="tag-led ${dot}" aria-hidden="true"></i>`;
@@ -457,7 +457,7 @@ const AVA_RING = {
 };
 function avHtml(mb, cls = '') {
   if (mb && AVATAR_IDS.has(mb.id)) {
-    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v156.7" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
+    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v156.8" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
   }
   return mb ? mb.emoji : '❓';
 }
@@ -1229,15 +1229,14 @@ const AUTO_ROUTINE = [
   { time: '09:00', min: 540,  dur: 30, title: '더시에나·골프존 인수 뉴스 ①', owners: ['staff5'], note: '1차 수집·요약 보고' },
   { time: '10:00', min: 600,  dur: 60, title: '네이버 블로그 정보글 발행', owners: ['daeng'], note: '원고·카드 제작 후 발행' },
   { time: '10:30', min: 630,  dur: 30, title: '유튜브 블로그 요약 쇼츠 ① · 블로그 소통 ①', owners: ['daeng', 'staff5'], note: '쇼츠 댕주임 / 이웃·댓글 소통 알인턴' },
-  { time: '11:00', min: 660,  dur: 30, title: '인스타 클레이·동물풍자 릴스 ①', owners: ['staff5', 'staff4'], note: '제작 알인턴 · 업로드 밍사원' },
+  { time: '11:00', min: 660,  dur: 30, title: '인스타·틱톡 클레이·동물풍자 ①', owners: ['staff5', 'staff4'], note: '제작 알인턴 · 인스타 밍사원 · 틱톡 알인턴' },
   { time: '11:30', min: 690,  dur: 30, title: '스레드 6컷 만화', owners: ['staff5', 'staff4'], note: '제작 알인턴 · 업로드 밍사원' },
   { time: '13:59', min: 839,  dur: 15, title: '네이버페이 출석체크', owners: ['staff5'], note: '일일 포인트 적립' },
   { time: '14:00', min: 840,  dur: 30, title: '더시에나·골프존 인수 뉴스 ②', owners: ['staff5'], note: '주요 기사 확인·공유' },
   { time: '15:00', min: 900,  dur: 60, title: '유튜브 롱폼 발행', owners: ['daeng'], note: '롱폼 영상·썸네일 업로드' },
   { time: '16:30', min: 990,  dur: 60, title: '블로그 이웃·댓글 소통 ②', owners: ['staff5'], note: '이웃·댓글 답방' },
-  { time: '18:00', min: 1080, dur: 60, title: '신입 캐디 쇼츠·릴스 동시 업로드', owners: ['daeng', 'staff4'], note: '유튜브 댕주임 · 인스타 밍사원' },
+  { time: '18:00', min: 1080, dur: 60, title: '신입 캐디 쇼츠·릴스·틱톡 동시 업로드', owners: ['daeng', 'staff4', 'staff5'], note: '유튜브 댕주임 · 인스타 밍사원 · 틱톡 알인턴' },
   { time: '19:00', min: 1140, dur: 30, title: '더시에나·골프존 인수 뉴스 ③', owners: ['staff5'], note: '저녁 뉴스 마감 확인' },
-  { time: '저녁',  min: 1200, dur: 60, title: '틱톡 업로드', owners: ['staff5'], note: '저녁 업로드 (20:00경)' },
   { time: '21:00', min: 1260, dur: 60, title: '임원 비서실 회의 · SNS 대시보드 검수', owners: ['maeng', 'staff4'], note: '고문단 의견 정리 → 노션 반영' },
   { time: '22:00', min: 1320, dur: 60, title: '비서실 일지 마감', owners: ['staff4'], note: '비서실 일일 일지·작업 정리' },
 ];
