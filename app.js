@@ -1,9 +1,9 @@
 /* =========================================================
    app.js — 대장님 비서실 화면 로직
    ========================================================= */
-import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById, sortByRank } from './store.js?v158';
+import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById, sortByRank } from './store.js?v158.1';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v158';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v158.1';
 import { renderSnsDashboard } from './sns-dashboard.js?v111';
 import { renderSalesDashboard } from './sales-dashboard.js?v145';
 
@@ -297,7 +297,7 @@ function renderOverlay() {
         ? '<span class="type-dots" aria-hidden="true"><i></i><i></i><i></i></span>'
         : '';
       const av = AVATAR_IDS.has(m.id)
-        ? `<img class="tag-av-img" src="./assets/avatars/${m.id}.png?v158" alt="" loading="lazy">`
+        ? `<img class="tag-av-img" src="./assets/avatars/${m.id}.png?v158.1" alt="" loading="lazy">`
         : `<span class="tag-av-emo">${m.emoji}</span>`;
       const crown = m.chief ? '<span class="tag-crown" aria-hidden="true">👑</span>' : '';
       const led = m.chief ? '' : `<i class="tag-led ${dot}" aria-hidden="true"></i>`;
@@ -457,7 +457,7 @@ const AVA_RING = {
 };
 function avHtml(mb, cls = '') {
   if (mb && AVATAR_IDS.has(mb.id)) {
-    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v158" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
+    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v158.1" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
   }
   return mb ? mb.emoji : '❓';
 }
@@ -2200,18 +2200,58 @@ function wire() {
     if (b) taskAction(b.dataset.task, b.dataset.act);
   });
 
-  // 비서현황
+  // 비서현황 (조직도 상태/방 연동 변경 — v158.1: 한도 소진 시 당직실 자동 이동 및 복귀 연동)
   $('#statusGrid').addEventListener('click', async e => {
     const s = e.target.closest('.sbtn');
     if (s && !s.disabled) {
-      await store.update(`members/${s.dataset.member}`, { status: s.dataset.status, lastSeen: Date.now() });
-      toast(`${memberById(s.dataset.member).label} → ${s.dataset.status}`);
+      const mbId = s.dataset.member;
+      const nextSt = s.dataset.status;
+      const mb = memberById(mbId) || {};
+      const curRoom = (state.members[mbId] || {}).room;
+      const patch = { status: nextSt, lastSeen: Date.now() };
+      const limPatch = {};
+
+      if (nextSt === '한도 소진') {
+        patch.room = 'lounge';
+        limPatch.state = '퇴근';
+        limPatch.updatedAt = Date.now();
+      } else if (curRoom === 'lounge' && (nextSt === '대기 중' || nextSt === '작업 중' || nextSt === '자문 대기' || nextSt === '재실')) {
+        patch.room = mb.defaultRoom || (mb.advisor ? 'meeting' : mb.chief ? 'command' : 'work');
+        limPatch.state = '출근';
+        limPatch.updatedAt = Date.now();
+      }
+
+      await store.update(`members/${mbId}`, patch);
+      if (Object.keys(limPatch).length) {
+        store.update(`limits/${mbId}`, limPatch).catch(() => {});
+      }
+      toast(`${mb.label || mbId} → ${nextSt}`);
       return;
     }
     const r = e.target.closest('.rbtn');
     if (r) {
-      await store.update(`members/${r.dataset.member}`, { room: r.dataset.roomSet, lastSeen: Date.now() });
-      toast(`${memberById(r.dataset.member).label} → ${ROOMS[r.dataset.roomSet].name}`);
+      const mbId = r.dataset.member;
+      const targetRoom = r.dataset.roomSet;
+      const mb = memberById(mbId) || {};
+      const curSt = (state.members[mbId] || {}).status;
+      const patch = { room: targetRoom, lastSeen: Date.now() };
+      const limPatch = {};
+
+      if (targetRoom === 'lounge' && curSt !== '한도 소진') {
+        patch.status = '한도 소진';
+        limPatch.state = '퇴근';
+        limPatch.updatedAt = Date.now();
+      } else if (targetRoom !== 'lounge' && curSt === '한도 소진') {
+        patch.status = mb.defaultStatus || (mb.advisor ? '자문 대기' : mb.chief ? '재실' : '대기 중');
+        limPatch.state = '출근';
+        limPatch.updatedAt = Date.now();
+      }
+
+      await store.update(`members/${mbId}`, patch);
+      if (Object.keys(limPatch).length) {
+        store.update(`limits/${mbId}`, limPatch).catch(() => {});
+      }
+      toast(`${mb.label || mbId} → ${ROOMS[targetRoom].name}`);
     }
   });
 
