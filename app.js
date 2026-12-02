@@ -1,9 +1,9 @@
 /* =========================================================
    app.js — 대장님 비서실 화면 로직
    ========================================================= */
-import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById, sortByRank } from './store.js?v156';
+import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById, sortByRank } from './store.js?v156.5';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v156';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v156.5';
 import { renderSnsDashboard } from './sns-dashboard.js?v111';
 import { renderSalesDashboard } from './sales-dashboard.js?v145';
 
@@ -297,7 +297,7 @@ function renderOverlay() {
         ? '<span class="type-dots" aria-hidden="true"><i></i><i></i><i></i></span>'
         : '';
       const av = AVATAR_IDS.has(m.id)
-        ? `<img class="tag-av-img" src="./assets/avatars/${m.id}.png?v156" alt="" loading="lazy">`
+        ? `<img class="tag-av-img" src="./assets/avatars/${m.id}.png?v156.5" alt="" loading="lazy">`
         : `<span class="tag-av-emo">${m.emoji}</span>`;
       const crown = m.chief ? '<span class="tag-crown" aria-hidden="true">👑</span>' : '';
       const led = m.chief ? '' : `<i class="tag-led ${dot}" aria-hidden="true"></i>`;
@@ -457,7 +457,7 @@ const AVA_RING = {
 };
 function avHtml(mb, cls = '') {
   if (mb && AVATAR_IDS.has(mb.id)) {
-    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v156" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
+    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v156.5" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
   }
   return mb ? mb.emoji : '❓';
 }
