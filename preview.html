@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비서실 화면 미리보기</title>
+<style>
+  html,body{margin:0;padding:0;background:#0a101c}
+  #f{border:0;display:block;background:#0a101c}
+</style>
+</head>
+<body>
+<!-- 뷰포트 확인용 임시 페이지: ?w=390&h=844 처럼 크기를 지정하면 그 크기로 index.html#schedule 을 렌더합니다. -->
+<iframe id="f" title="비서실 화면 미리보기"></iframe>
+<script>
+  const q = new URLSearchParams(location.search);
+  const w = Math.min(2000, Math.max(320, parseInt(q.get('w') || '390', 10) || 390));
+  const h = Math.min(1600, Math.max(400, parseInt(q.get('h') || '844', 10) || 844));
+  const f = document.getElementById('f');
+  f.style.width = w + 'px';
+  f.style.height = h + 'px';
+  f.src = './index.html?pv=' + w + 'x' + h + '#schedule';
+</script>
+</body>
+</html>

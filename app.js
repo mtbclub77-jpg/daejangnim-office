@@ -1359,21 +1359,21 @@ function renderSchedule() {
           <span class="pill ${pillCls}">${esc(stateTxt)}</span>
         </span>
         <span class="smem-task">${taskTxt ? esc(taskTxt) : (m.active ? '배정된 작업 없음' : '유심 도착 후 합류 (오늘 저녁 예정)')}</span>
-        <span class="smem-meta">${m.active ? esc(room) + ' · ' : ''}${resp ? timeAgo(resp) + ' 응답' : '응답 기록 없음'}</span>
+        <span class="smem-meta">${!m.active ? '합류 예정 · 오늘 저녁' : (esc(room) + ' · ' + (resp ? timeAgo(resp) + ' 응답' : '응답 기록 없음'))}</span>
       </button>`;
     }).join('');
   }
 
   const listHost = $('#schedLists');
   if (listHost) {
-    const block = (key, label, arr, kind) => `<div class="slist is-${key}">
-      <div class="slist-head"><b>${label}</b><span>${arr.length}건</span></div>
-      <div class="slist-body">${arr.length ? arr.map(t => schedTaskRow(t, kind)).join('') : `<div class="srow-empty">${kind === 'done' ? '오늘 완료된 작업이 없습니다.' : '해당 작업이 없습니다.'}</div>`}</div>
+    const block = (key, label, arr, total, kind) => `<div class="slist is-${key}">
+      <div class="slist-head"><b>${label}</b><span>${total}건</span></div>
+      <div class="slist-body">${arr.length ? arr.map(t => schedTaskRow(t, kind)).join('') : `<div class="srow-empty">${kind === 'done' ? '오늘 완료된 작업이 없습니다.' : '해당 작업이 없습니다.'}</div>`}${total > arr.length ? `<div class="srow-empty">외 ${total - arr.length}건</div>` : ''}</div>
     </div>`;
     listHost.innerHTML =
-      block('doing', '진행 중', doing.slice(0, 6), 'doing') +
-      block('wait', '대기', waiting.slice(0, 6), 'waiting') +
-      block('done', doneToday.length ? '오늘 완료' : '최근 완료', doneShow, 'done');
+      block('doing', '진행 중', doing.slice(0, 6), doing.length, 'doing') +
+      block('wait', '대기', waiting.slice(0, 6), waiting.length, 'waiting') +
+      block('done', doneToday.length ? '오늘 완료' : '최근 완료', doneShow, (doneToday.length || doneAll.length), 'done');
   }
 
   host.scrollTop = scroll;
