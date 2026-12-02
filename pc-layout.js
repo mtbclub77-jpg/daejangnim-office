@@ -15,7 +15,7 @@ const AVA_PALETTE = {
   maeng:      { bg: '#172e4d', ring: '#60a5fa', hair: '#1e293b', shirt: '#2563eb', badge: '' },
   daeng:      { bg: '#2b2a3d', ring: '#f59e0b', hair: '#334155', shirt: '#d97706', badge: '' },
   staff4:     { bg: '#13313b', ring: '#34d399', hair: '#0f172a', shirt: '#0d9488', badge: '' },
-  staff5:     { bg: '#1b2434', ring: '#ef4444', hair: '#0f172a', shirt: '#475569', badge: '' },
+  staff5:     { bg: '#132131', ring: '#38bdf8', hair: '#0f172a', shirt: '#0e7490', badge: '' },
   jigo:       { bg: '#1a2842', ring: '#7dd3fc', hair: '#334155', shirt: '#0284c7', badge: '' },
   keugo:      { bg: '#21293d', ring: '#94a3b8', hair: '#475569', shirt: '#475569', badge: '' },
   gu:         { bg: '#192c3e', ring: '#38bdf8', hair: '#1e293b', shirt: '#0369a1', badge: '' },
@@ -30,7 +30,7 @@ export function avatarSvg(member, size = 40) {
   const s = Number(size) || 40;
   if (AVATAR_IDS.has(id)) {
     const label = esc((member && member.label) || id);
-    return `<img class="pc-ava-img" src="./assets/avatars/${id}.png?v156.8" alt="${label}" width="${s}" height="${s}" style="width:${s}px;height:${s}px;border-radius:6px;object-fit:cover;border:2px solid ${p.ring};background:${p.bg};display:block;">`;
+    return `<img class="pc-ava-img" src="./assets/avatars/${id}.png?v156.9" alt="${label}" width="${s}" height="${s}" style="width:${s}px;height:${s}px;border-radius:6px;object-fit:cover;border:2px solid ${p.ring};background:${p.bg};display:block;">`;
   }
   return `<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true">
     <circle cx="20" cy="20" r="18.5" fill="${p.bg}" stroke="${p.ring}" stroke-width="1.6"/>

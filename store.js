@@ -23,9 +23,9 @@ export const MEMBERS = [
     area:'매일 11:00 블로그·쇼츠·릴스·스레드 원고/카드 제작 및 토요일 주간 초안 7편 · 시트·뉴스 모니터링(09/14/19시)·리뷰', defaultRoom:'work', defaultStatus:'대기 중' },
   { id:'staff4', name:'밍사원', label:'밍사원', emoji:'🌿', role:'웹앱 · 채널 운영 · 기록 (사원)', active:true, accent:'mint',
     area:'비서실 웹앱(daejangnim-office) 개발·배포 및 패치방 공지 · @golfjun2026 스레드·SNS 성장 루틴 · 매일 22:00 노션 일지 마감', defaultRoom:'work', defaultStatus:'대기 중' },
-  /* 예비 자리 — active:false면 빈자리(충원 예정)로 그려지고, 알인턴 합류 시 active:true로 바꾸면 된다 */
-  { id:'staff5', name:'알인턴', label:'알인턴', emoji:'🌱', role:'합류 예정 · 막내 인턴', active:false,
-    area:'유심 도착 후 합류 예정 · 막내 인턴 업무 인계 예정', defaultRoom:'work', defaultStatus:'충원 예정' },
+  /* 비서진 4번째 자리 — v156.9 알인턴 정식 합류(활성화). active:false로 되돌리면 빈자리(충원 예정)로 그려진다 */
+  { id:'staff5', name:'알인턴', label:'알인턴', emoji:'🌱', role:'틱톡 · 리서치 · 제작 지원 (인턴)', active:true, accent:'sky',
+    area:'틱톡 채널 전담(11:00/18:00 동시) · 인수 뉴스·골프 규정 리서치 · 스레드/클레이 제작 지원', defaultRoom:'work', defaultStatus:'대기 중' },
   { id:'gu', name:'잼이사', label:'잼이사', emoji:'💎', role:'임원실 · 자료조사·요약', active:true, advisor:true, accent:'indigo',
     badge:'임원', area:'Gemini — 구글 검색 기반 1차 자료조사·요약 · Google Tasks 보조 · 밍사원 대리 발신', defaultRoom:'meeting', defaultStatus:'자문 대기' },
   { id:'jigo', name:'지고문', label:'지고문', emoji:'🧠', role:'임원실 · 기획·구조 설계', active:true, advisor:true, accent:'mint',
@@ -76,7 +76,7 @@ export function seedData() {
       jigo:      { status:'자문 대기',  room:'meeting' },
       keugo:     { status:'자문 대기',  room:'meeting' },
       staff4:    { status:'대기 중',    room:'work' },
-      staff5:    { status:'충원 예정',  room:'work' },
+      staff5:    { status:'대기 중',    room:'work' },
     },
     channels: {
       command: { messages: {

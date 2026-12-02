@@ -1,9 +1,9 @@
 /* =========================================================
    app.js — 대장님 비서실 화면 로직
    ========================================================= */
-import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById, sortByRank } from './store.js?v156.8';
+import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById, sortByRank } from './store.js?v156.9';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v156.8';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v156.9';
 import { renderSnsDashboard } from './sns-dashboard.js?v111';
 import { renderSalesDashboard } from './sales-dashboard.js?v145';
 
@@ -297,7 +297,7 @@ function renderOverlay() {
         ? '<span class="type-dots" aria-hidden="true"><i></i><i></i><i></i></span>'
         : '';
       const av = AVATAR_IDS.has(m.id)
-        ? `<img class="tag-av-img" src="./assets/avatars/${m.id}.png?v156.8" alt="" loading="lazy">`
+        ? `<img class="tag-av-img" src="./assets/avatars/${m.id}.png?v156.9" alt="" loading="lazy">`
         : `<span class="tag-av-emo">${m.emoji}</span>`;
       const crown = m.chief ? '<span class="tag-crown" aria-hidden="true">👑</span>' : '';
       const led = m.chief ? '' : `<i class="tag-led ${dot}" aria-hidden="true"></i>`;
@@ -450,14 +450,14 @@ const AVA_RING = {
   maeng:      '#60a5fa',
   daeng:      '#f59e0b',
   staff4:     '#34d399',
-  staff5:     '#ef4444',
+  staff5:     '#38bdf8',
   jigo:       '#7dd3fc',
   keugo:      '#94a3b8',
   gu:         '#38bdf8',
 };
 function avHtml(mb, cls = '') {
   if (mb && AVATAR_IDS.has(mb.id)) {
-    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v156.8" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
+    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v156.9" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
   }
   return mb ? mb.emoji : '❓';
 }
@@ -534,7 +534,7 @@ function msgHtml(m) {
 function renderHeartbeat() {
   const el = $('#hbWarn');
   if (!el) return;
-  const staffPolls = ['maeng', 'daeng', 'staff4']
+  const staffPolls = ['maeng', 'daeng', 'staff4', 'staff5']
     .filter(id => memState(id).status !== '한도 소진')
     .map(id => Number((state.members[id] || {}).lastPollAt) || 0)
     .filter(Boolean);
@@ -833,7 +833,7 @@ async function sendMessage() {
   if (rt && rt.id) {
     payload.replyTo = rt.id;
     payload.replyQuote = { senderId: rt.senderId, senderName: rt.senderName, text: rt.text };
-    if (['maeng', 'daeng', 'staff4'].includes(rt.senderId) && !to.includes(rt.senderId)) {
+    if (['maeng', 'daeng', 'staff4', 'staff5'].includes(rt.senderId) && !to.includes(rt.senderId)) {
       to.push(rt.senderId);
     }
   }
