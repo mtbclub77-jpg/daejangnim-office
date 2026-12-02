@@ -1,9 +1,9 @@
 /* =========================================================
    app.js — 대장님 비서실 화면 로직
    ========================================================= */
-import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v152';
+import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById, sortByRank } from './store.js?v153';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v152';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v153';
 import { renderSnsDashboard } from './sns-dashboard.js?v111';
 import { renderSalesDashboard } from './sales-dashboard.js?v145';
 
@@ -13,7 +13,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
-const ASSISTANTS = MEMBERS.filter(m => !m.chief && m.active);
+const ASSISTANTS = sortByRank(MEMBERS.filter(m => !m.chief && m.active));
 const ADVISORS = ASSISTANTS.filter(m => m.advisor);
 const SEATS = MEMBERS.filter(m => !m.active);
 const MSG_LIMIT = 50;   // 채널당 한 번에 받는 최근 메시지 수
@@ -295,7 +295,7 @@ function renderOverlay() {
         ? '<span class="type-dots" aria-hidden="true"><i></i><i></i><i></i></span>'
         : '';
       const av = AVATAR_IDS.has(m.id)
-        ? `<img class="tag-av-img" src="./assets/avatars/${m.id}.png?v152" alt="" loading="lazy">`
+        ? `<img class="tag-av-img" src="./assets/avatars/${m.id}.png?v153" alt="" loading="lazy">`
         : `<span class="tag-av-emo">${m.emoji}</span>`;
       const crown = m.chief ? '<span class="tag-crown" aria-hidden="true">👑</span>' : '';
       const led = m.chief ? '' : `<i class="tag-led ${dot}" aria-hidden="true"></i>`;
@@ -455,7 +455,7 @@ const AVA_RING = {
 };
 function avHtml(mb, cls = '') {
   if (mb && AVATAR_IDS.has(mb.id)) {
-    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v152" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
+    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v153" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
   }
   return mb ? mb.emoji : '❓';
 }

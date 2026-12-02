@@ -15,8 +15,8 @@
 <link rel="icon" href="assets/favicon-32.png?v112" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/icon-192.png?v112" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v112" sizes="180x180">
-<link rel="stylesheet" href="styles.css?v152">
-<link rel="stylesheet" href="pc.css?v152">
+<link rel="stylesheet" href="styles.css?v153">
+<link rel="stylesheet" href="pc.css?v153">
 </head>
 <body>
 
@@ -93,11 +93,12 @@
 
     <!-- ================= 사무실 ================= -->
     <section class="view is-on" id="view-map" role="tabpanel">
-      <div class="banner banner-compact">
+      <!-- 메인(사무실) 화면 순서 고정(v153): ① 일일 브리핑 → ② 멤버 상태(몇 분 전) → ③ 사무실 배치도 -->
+      <section class="brief-card" id="briefCard"></section>
+
+      <div class="banner banner-compact" role="group" aria-label="비서별 최근 활동 · 상태">
         <div class="banner-last" id="mapLastSeen"></div>
       </div>
-
-      <section class="brief-card" id="briefCard"></section>
 
       <div class="chip-row">
         <span class="chip"><em class="led"></em> <b id="roomsOn">3</b>개 방 · <b id="peopleOn">5</b>명</span>
@@ -523,6 +524,6 @@
   <button class="img-modal-close" id="imgModalClose" type="button" aria-label="이미지 닫기">✕</button>
   <img id="imgModalSrc" alt="첨부 이미지 확대">
 </div>
-<script type="module" src="app.js?v152"></script>
+<script type="module" src="app.js?v153"></script>
 </body>
 </html>

@@ -11,7 +11,9 @@ const FB_AUTH = 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 const ROOT = 'office';
 const LS_KEY = 'daejangnim-office-v1';
 
-/* ---------------- 멤버 설정 (여기에 한 줄 추가하면 사원이 늘어나고, active:false면 빈자리) ---------------- */
+/* ---------------- 멤버 설정 (여기에 한 줄 추가하면 사원이 늘어나고, active:false면 빈자리) ----------------
+   정렬 순서 고정(v153): 대표 → 비서진 4명(맹대리·댕주임·밍사원·알인턴) → 임원 3명(잼이사·지고문·클고문).
+   상단 멤버 상태 바·미니 리스트·조직도가 모두 이 순서를 그대로 따릅니다. */
 export const MEMBERS = [
   { id:'daejangnim', name:'김현준', label:'대장님', emoji:'👑', role:'지휘실 · 총괄 의사결정', chief:true, active:true, accent:'gold',
     area:'최종 의사결정 · 방향 지시 · 결재', defaultRoom:'command', defaultStatus:'재실' },
@@ -19,17 +21,17 @@ export const MEMBERS = [
     area:'일상·실무 지원 및 최종 보고 · 보안·GitHub·게이트 관리 · 매일 21:00 업데이트 회의 주관 및 산출물 검수·중계', defaultRoom:'work', defaultStatus:'대기 중' },
   { id:'daeng', name:'댕주임', label:'댕주임', emoji:'🐕', role:'제작 · 모니터링 (서브 비서)', active:true, accent:'warm',
     area:'매일 11:00 블로그·쇼츠·릴스·스레드 원고/카드 제작 및 토요일 주간 초안 7편 · 시트·뉴스 모니터링(09/14/19시)·리뷰', defaultRoom:'work', defaultStatus:'대기 중' },
+  { id:'staff4', name:'밍사원', label:'밍사원', emoji:'🌿', role:'웹앱 · 채널 운영 · 기록 (사원)', active:true, accent:'mint',
+    area:'비서실 웹앱(daejangnim-office) 개발·배포 및 패치방 공지 · @golfjun2026 스레드·SNS 성장 루틴 · 매일 22:00 노션 일지 마감', defaultRoom:'work', defaultStatus:'대기 중' },
+  /* 예비 자리 — active:false면 빈자리(충원 예정)로 그려지고, 알인턴 합류 시 active:true로 바꾸면 된다 */
+  { id:'staff5', name:'알인턴', label:'알인턴', emoji:'🌱', role:'합류 예정 · 막내 인턴', active:false,
+    area:'유심 도착 후 합류 예정 · 막내 인턴 업무 인계 예정', defaultRoom:'work', defaultStatus:'충원 예정' },
   { id:'gu', name:'잼이사', label:'잼이사', emoji:'💎', role:'임원실 · 자료조사·요약', active:true, advisor:true, accent:'indigo',
     badge:'임원', area:'Gemini — 구글 검색 기반 1차 자료조사·요약 · Google Tasks 보조 · 밍사원 대리 발신', defaultRoom:'meeting', defaultStatus:'자문 대기' },
   { id:'jigo', name:'지고문', label:'지고문', emoji:'🧠', role:'임원실 · 기획·구조 설계', active:true, advisor:true, accent:'mint',
     badge:'자문 고문', area:'ChatGPT — 기획·구조 설계 자문 및 1차 교차검증 · 밍사원 대리 발신', defaultRoom:'meeting', defaultStatus:'자문 대기' },
   { id:'keugo', name:'클고문', label:'클고문', emoji:'🦉', role:'임원실 · 보안·리스크 검증', active:true, advisor:true, accent:'amber',
     badge:'자문 고문', area:'Claude — 보안·리스크·논리·프롬프트 검증 · 밍사원 대리 발신', defaultRoom:'meeting', defaultStatus:'자문 대기' },
-  { id:'staff4', name:'밍사원', label:'밍사원', emoji:'🌿', role:'웹앱 · 채널 운영 · 기록 (사원)', active:true, accent:'mint',
-    area:'비서실 웹앱(daejangnim-office) 개발·배포 및 패치방 공지 · @golfjun2026 스레드·SNS 성장 루틴 · 매일 22:00 노션 일지 마감', defaultRoom:'work', defaultStatus:'대기 중' },
-  /* 예비 자리 — active:false면 빈자리(충원 예정)로 그려지고, 알인턴 합류 시 active:true로 바꾸면 된다 */
-  { id:'staff5', name:'알인턴', label:'알인턴', emoji:'🌱', role:'합류 예정 · 막내 인턴', active:false,
-    area:'유심 도착 후 합류 예정 · 막내 인턴 업무 인계 예정', defaultRoom:'work', defaultStatus:'충원 예정' },
 ];
 
 export const CHANNELS = {
@@ -50,6 +52,14 @@ export const ADVISOR_STATUSES = ['자문 대기', '작업 중', '한도 소진']
 export const TASK_STATUS = { doing:'진행 중', waiting:'대기', done:'완료' };
 
 export const memberById = id => MEMBERS.find(m => m.id === id) || { id, name:id, emoji:'🙂', label:id, active:true };
+
+/* 상태 바 정렬 보증 — 혹시 MEMBERS 순서가 흔들려도 비서진이 임원보다 앞에 오도록 한 번 더 고정 */
+export const MEMBER_RANK = ['maeng', 'daeng', 'staff4', 'staff5', 'gu', 'jigo', 'keugo'];
+export const sortByRank = list => [...list].sort((a, b) => {
+  const ia = MEMBER_RANK.indexOf(a.id);
+  const ib = MEMBER_RANK.indexOf(b.id);
+  return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+});
 
 /* ---------------- 초기 시드 ---------------- */
 export function seedData() {
