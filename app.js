@@ -1,9 +1,9 @@
 /* =========================================================
    app.js — 대장님 비서실 화면 로직
    ========================================================= */
-import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v149';
+import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v150';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v149';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v150';
 import { renderSnsDashboard } from './sns-dashboard.js?v111';
 import { renderSalesDashboard } from './sales-dashboard.js?v145';
 
@@ -45,9 +45,9 @@ const state = {
 /* ---------------- 좌표 (평면도, %) ---------------- */
 const COORDS = {
   command: { label: [70, 9.6], anchor: [73, 34], slots: [[73, 26]], owners: ['daejangnim'] },
-  meeting: { label: [23.5, 9.6], anchor: [24, 28], slots: [[13.5, 20], [31.5, 20], [22.5, 36.5]], owners: ['jigo', 'keugo', 'gu'] },
-  work:    { label: [33, 51], anchor: [34, 70], slots: [[19, 62], [48.5, 62], [19, 82.5], [48.5, 82.5]], owners: ['maeng', 'daeng', 'staff4', 'staff5'] },
-  lounge:  { label: [83, 51], anchor: [83, 71], slots: [[83, 62], [83, 81]] },
+  meeting: { label: [23.5, 9.6], anchor: [24, 28], slots: [[13.5, 21], [31.5, 21], [22.5, 37]], owners: ['jigo', 'keugo', 'gu'] },
+  work:    { label: [33, 51], anchor: [34, 70], slots: [[19, 64], [48.5, 64], [19, 84], [48.5, 84]], owners: ['maeng', 'daeng', 'staff4', 'staff5'] },
+  lounge:  { label: [83, 51], anchor: [83, 71], slots: [[83, 64], [83, 83]] },
 };
 
 /* 상태 → 애니메이션 키 */
@@ -294,7 +294,7 @@ function renderOverlay() {
         ? '<span class="type-dots" aria-hidden="true"><i></i><i></i><i></i></span>'
         : '';
       const av = AVATAR_IDS.has(m.id)
-        ? `<img class="tag-av-img" src="./assets/avatars/${m.id}.png?v149" alt="" loading="lazy">`
+        ? `<img class="tag-av-img" src="./assets/avatars/${m.id}.png?v150" alt="" loading="lazy">`
         : `<span class="tag-av-emo">${m.emoji}</span>`;
       const crown = m.chief ? '<span class="tag-crown" aria-hidden="true">👑</span>' : '';
       const led = m.chief ? '' : `<i class="tag-led ${dot}" aria-hidden="true"></i>`;
@@ -454,7 +454,7 @@ const AVA_RING = {
 };
 function avHtml(mb, cls = '') {
   if (mb && AVATAR_IDS.has(mb.id)) {
-    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v149" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
+    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v150" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
   }
   return mb ? mb.emoji : '❓';
 }

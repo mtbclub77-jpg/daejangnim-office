@@ -386,6 +386,13 @@ button{cursor:pointer;border:0;background:none}
 .tag-room[data-room="lounge"]{border-color:rgba(120,140,170,.28);color:#9fb0c8}
 .tag-room.is-on{border-color:rgba(230,201,131,.7);box-shadow:0 0 0 1px rgba(230,201,131,.22),0 10px 24px -12px #000}
 
+/* 임원실·자문석은 테이블을 사이에 두고 앉으므로 한 단계 작게(자문실다운 차분한 밀도) */
+.tag-member[data-room="meeting"]{padding:2px 6px;border-radius:12px;min-width:38px;gap:2px}
+.tag-member[data-room="meeting"] .tag-nm{font-size:9px}
+.tag-member[data-room="meeting"] .tag-av{width:22px;height:22px}
+.tag-member[data-room="meeting"] .tag-led{width:7px;height:7px;border-width:1.5px}
+.tag-seat[data-room="meeting"]{padding:2px 6px;border-radius:12px;min-width:38px}
+
 /* 움직임 ON — 대기 중은 둥실둥실, 작업 중은 살짝 들썩이며 상태등이 맥박칩니다 */
 .stage[data-motion="on"] .tag-member{animation:tagIn .42s ease both,bobTag 4.6s ease-in-out var(--bob,0s) infinite}
 .stage[data-motion="on"] .tag-member.st-busy{animation:tagIn .42s ease both,busyTag 1.8s ease-in-out infinite}
@@ -414,10 +421,11 @@ button{cursor:pointer;border:0;background:none}
   .tag{transition:background .18s,border-color .18s}
 }
 
-/* 범례 */
-.legend{display:flex;gap:7px;flex-wrap:wrap;padding:9px 2px 11px;font-size:10.5px;color:var(--muted);flex:none}
-.legend span{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.03);border:1px solid rgba(150,175,215,.1)}
-.lg{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--mint);box-shadow:0 0 6px rgba(70,211,174,.55)}
+/* 범례 — 한 줄로 가로 스크롤 */
+.legend{display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:7px 2px 9px;font-size:9.5px;color:var(--muted);flex:none}
+.legend::-webkit-scrollbar{display:none;width:0;height:0}
+.legend span{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.03);border:1px solid rgba(150,175,215,.1)}
+.lg{width:7px;height:7px;border-radius:50%;display:inline-block;background:var(--mint);box-shadow:0 0 6px rgba(70,211,174,.55)}
 .lg.busy{background:var(--amber);box-shadow:0 0 6px rgba(232,164,92,.5)}
 .lg.off{background:var(--red);box-shadow:0 0 6px rgba(224,112,95,.4)}
 .lg.adv{background:#7fb4d8;box-shadow:none}
@@ -523,6 +531,9 @@ button{cursor:pointer;border:0;background:none}
   .tag-crown{font-size:12px;left:-7px;top:-9px}
   .tag-seat{padding:4px 9px;min-width:50px}
   .tag-seat .tag-nm{font-size:10.5px}
+  .tag-member[data-room="meeting"]{padding:4px 8px;min-width:46px;border-radius:14px;gap:3px}
+  .tag-member[data-room="meeting"] .tag-nm{font-size:10.5px}
+  .tag-member[data-room="meeting"] .tag-av{width:28px;height:28px}
   .tag-room{font-size:12px;padding:7px 13px 7px 11px;gap:7px}
   .room-n{min-width:17px;height:17px;font-size:10px}
 }
