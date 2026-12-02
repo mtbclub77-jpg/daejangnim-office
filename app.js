@@ -1,9 +1,9 @@
 /* =========================================================
    app.js — 대장님 비서실 화면 로직
    ========================================================= */
-import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v144';
+import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v148';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v147';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v148';
 import { renderSnsDashboard } from './sns-dashboard.js?v111';
 import { renderSalesDashboard } from './sales-dashboard.js?v145';
 
@@ -45,7 +45,7 @@ const state = {
 /* ---------------- 좌표 (평면도, %) ---------------- */
 const COORDS = {
   command: { label: [54, 9.6], anchor: [73, 33], slots: [[73, 25]], owners: ['daejangnim'] },
-  meeting: { label: [16, 9.6], anchor: [24, 26], slots: [[16, 18.5], [31, 18.5], [24, 35]], owners: ['jigo', 'keugo', 'gu'] },
+  meeting: { label: [16, 9.6], anchor: [24, 27], slots: [[13.5, 17.5], [31.5, 17.5], [22.5, 34]], owners: ['jigo', 'keugo', 'gu'] },
   work:    { label: [14, 51], anchor: [34, 70], slots: [[19, 61], [48.5, 61], [19, 82], [48.5, 82]], owners: ['maeng', 'daeng', 'staff4', 'staff5'] },
   lounge:  { label: [83, 51], anchor: [83, 71], slots: [[83, 62], [83, 81]] },
 };
@@ -154,6 +154,30 @@ function renderMap() {
   renderMiniList();
   renderPcRosterNow();
   if (state.activeRoom) renderRoomSheet(state.activeRoom);
+  scheduleFit();
+}
+
+/* 모바일에서 평면도가 화면 아래로 잘리지 않도록 남은 높이에 맞춰 정사각형 크기를 다시 맞춥니다 */
+let fitRaf = 0;
+function scheduleFit() {
+  if (fitRaf) return;
+  fitRaf = requestAnimationFrame(() => { fitRaf = 0; fitStage(); });
+}
+function fitStage() {
+  const stage = $('#stage');
+  const view = $('#view-map');
+  if (!stage || !view) return;
+  if (isPcWide()) { stage.style.width = ''; return; }
+  const vr = view.getBoundingClientRect();
+  if (!vr.height) return;
+  const above = Math.max(0, stage.getBoundingClientRect().top - vr.top);
+  const legend = view.querySelector('.legend');
+  const legendH = legend ? legend.getBoundingClientRect().height : 0;
+  const availH = vr.height - above - legendH - 4;
+  const availW = view.clientWidth - 4;
+  const size = Math.max(248, Math.min(availW, availH));
+  if (!Number.isFinite(size) || size <= 0) return;
+  stage.style.width = Math.round(size) + 'px';
 }
 
 /* PC 좌측 조직도 — 비서별 상태·최근 응답 시간 카드 */
@@ -244,7 +268,7 @@ function renderOverlay() {
   const host = $('#overlay');
   const want = new Map();
 
-  // 방 라벨
+  // 방 라벨 — 방마다 다른 색(대표실 골드·임원실 실버·사무실 블루·당직실 그레이)으로 구분
   Object.entries(ROOMS).forEach(([key, r]) => {
     const pos = c[key].label;
     const n = MEMBERS.filter(m => m.active && memState(m.id).room === key).length;
@@ -253,7 +277,7 @@ function renderOverlay() {
       title: `${r.name} · ${n ? n + '명' : '비어 있음'}`,
       left: pos[0], top: pos[1], bob: null,
       attrs: { 'data-room': key },
-      inner: `<span class="room-ico">${r.icon}</span>${esc(r.name)}`,
+      inner: `<span class="room-ico">${r.icon}</span><span class="room-txt">${esc(r.name)}</span>${n ? `<b class="room-n">${n}</b>` : ''}`,
     });
   });
 
@@ -263,18 +287,23 @@ function renderOverlay() {
     MEMBERS.filter(m => memState(m.id).room === room).forEach((m, i) => {
       const p = posMap[m.id] || c[room].anchor;
       const st = memState(m.id);
-      const dot = m.chief ? 'is-wait' : statusPillCls(st.status, m.active);
-      const key = m.chief ? 'chief' : (m.active ? statusKey(st.status) : 'empty');
-      const label = m.active ? esc(m.label) : `${esc(m.name)} <em>(예정)</em>`;
+      const dot = statusPillCls(st.status, m.active);
+      const key = m.active ? (m.chief ? 'chief' : statusKey(st.status)) : 'empty';
+      const label = m.active ? esc(m.label) : `${esc(m.name)} <em>예정</em>`;
       const typing = m.active && !m.chief && st.status === '작업 중'
         ? '<span class="type-dots" aria-hidden="true"><i></i><i></i><i></i></span>'
         : '';
+      const av = AVATAR_IDS.has(m.id)
+        ? `<img class="tag-av-img" src="./assets/avatars/${m.id}.png?v148" alt="" loading="lazy">`
+        : `<span class="tag-av-emo">${m.emoji}</span>`;
+      const crown = m.chief ? '<span class="tag-crown" aria-hidden="true">👑</span>' : '';
+      const led = m.chief ? '' : `<i class="tag-led ${dot}" aria-hidden="true"></i>`;
       want.set('member:' + m.id, {
-        cls: `tag ${m.active ? 'tag-member' : 'tag-seat'} st-${key}`,
+        cls: `tag ${m.active ? 'tag-member' : 'tag-seat'} st-${key}${m.chief ? ' is-chief' : ''}`,
         title: `${m.label} · ${m.chief ? '총괄' : (m.active ? st.status : '충원 예정')}`,
         left: p[0], top: p[1], bob: (-((i % 3) * 1.25)).toFixed(2) + 's',
         attrs: { 'data-member': m.id, 'data-room': room },
-        inner: `${m.chief ? '<span>👑</span>' : `<i class="tag-dot ${dot}"></i>`}<span class="tag-nm">${label}</span>${typing}`,
+        inner: `<span class="tag-av">${av}${crown}${led}</span><span class="tag-nm">${label}${typing}</span>`,
       });
     });
   });
@@ -343,7 +372,7 @@ function renderRoomSheet(roomKey) {
   sheet.innerHTML = `
     <h3><span>${r.icon} ${esc(r.name)}</span><button type="button" data-sheet="close" aria-label="닫기">✕</button></h3>
     <div class="sheet-people">
-      ${people.length ? people.map(m => `<span class="sheet-person">${m.emoji} ${esc(m.label)} · <b style="color:var(--muted);font-weight:600">${esc(m.chief ? '총괄' : (m.active ? memState(m.id).status : '충원 예정'))}</b></span>`).join('')
+      ${people.length ? people.map(m => `<span class="sheet-person"><span class="sheet-av"${avRingStyle(m)}>${avHtml(m)}</span> ${esc(m.label)} · <b style="color:var(--muted);font-weight:600">${esc(m.chief ? '총괄' : (m.active ? memState(m.id).status : '충원 예정'))}</b></span>`).join('')
         : '<span class="sheet-person">아직 아무도 없어요</span>'}
     </div>
     <div class="sheet-actions">
@@ -425,7 +454,7 @@ const AVA_RING = {
 };
 function avHtml(mb, cls = '') {
   if (mb && AVATAR_IDS.has(mb.id)) {
-    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v133" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
+    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v148" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
   }
   return mb ? mb.emoji : '❓';
 }
@@ -1082,6 +1111,7 @@ function renderBriefing() {
     </div>` : ''}`;
   const btn = $('#briefToggle');
   if (btn) btn.addEventListener('click', () => { state.briefOpen = !open; renderBriefing(); });
+  scheduleFit();
 }
 
 /* =========================================================
@@ -2266,7 +2296,7 @@ async function boot() {
   renderChat();
   wire();
   const connPill = $('#connPill');
-  window.addEventListener('resize', () => { renderOverlay(); });
+  window.addEventListener('resize', () => { renderOverlay(); scheduleFit(); });
   if (connPill && authCtrl) {
     connPill.addEventListener('click', async () => {
       if (!confirm('비서실에서 로그아웃하시겠어요?')) return;

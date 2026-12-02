@@ -29,7 +29,7 @@ export function avatarSvg(member, size = 40) {
   const s = Number(size) || 40;
   if (AVATAR_IDS.has(id)) {
     const label = esc((member && member.label) || id);
-    return `<img class="pc-ava-img" src="./assets/avatars/${id}.png?v133" alt="${label}" width="${s}" height="${s}" style="width:${s}px;height:${s}px;border-radius:50%;object-fit:cover;border:2px solid ${p.ring};background:${p.bg};display:block;">`;
+    return `<img class="pc-ava-img" src="./assets/avatars/${id}.png?v148" alt="${label}" width="${s}" height="${s}" style="width:${s}px;height:${s}px;border-radius:50%;object-fit:cover;border:2px solid ${p.ring};background:${p.bg};display:block;">`;
   }
   return `<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true">
     <circle cx="20" cy="20" r="18.5" fill="${p.bg}" stroke="${p.ring}" stroke-width="1.6"/>
