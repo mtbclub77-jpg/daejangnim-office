@@ -355,7 +355,7 @@ button{cursor:pointer;border:0;background:none}
 }
 .tag-seat .tag-nm{font-size:9.5px;font-weight:700;color:rgba(228,234,244,.72)}
 .tag-seat em{font-style:normal;font-size:8.5px;font-weight:800;color:rgba(228,234,244,.45);margin-left:2px}
-.tag-seat .tag-av{opacity:.55;filter:grayscale(.85)}
+.tag-seat .tag-av{opacity:.78;filter:grayscale(.45) saturate(.7)}
 
 .tag-av{position:relative;width:28px;height:28px;flex:none;border-radius:50%;background:#0d1626;
   box-shadow:0 0 0 2px var(--st),0 0 14px -3px var(--st-glow)}
