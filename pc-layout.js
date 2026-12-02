@@ -4,10 +4,10 @@
 
 /* v156 배치 순서 — 대표실 → 사무실(비서진 4인) → 임원실(고문·이사 3인) → 당직실 */
 export const PC_COORDS = {
-  command: { label: [11.7, 11], anchor: [11.7, 52], slots: [[11.7, 52]], owners: ['daejangnim'] },
-  work:    { label: [41.7, 11], anchor: [32, 46], slots: [[32, 46], [51, 46], [32, 76], [51, 76]], owners: ['maeng', 'daeng', 'staff4', 'staff5'] },
-  meeting: { label: [73.2, 11], anchor: [71.75, 70], slots: [[65.8, 70], [71.75, 70], [77.7, 70]], owners: ['jigo', 'keugo', 'gu'] },
-  lounge:  { label: [92, 11], anchor: [92, 60], slots: [[92, 60]] },
+  command: { label: [11.7, 12.6], anchor: [11.7, 52], slots: [[11.7, 52]], owners: ['daejangnim'] },
+  work:    { label: [41.7, 12.6], anchor: [32, 46], slots: [[32, 46], [51, 46], [32, 76], [51, 76]], owners: ['maeng', 'daeng', 'staff4', 'staff5'] },
+  meeting: { label: [73.2, 12.6], anchor: [71.75, 70], slots: [[65.8, 70], [71.75, 70], [77.7, 70]], owners: ['jigo', 'keugo', 'gu'] },
+  lounge:  { label: [92, 12.6], anchor: [92, 60], slots: [[92, 60]] },
 };
 
 const AVA_PALETTE = {

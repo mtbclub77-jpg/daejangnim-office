@@ -46,10 +46,10 @@ const state = {
 /* ---------------- 좌표 (평면도, %) ---------------- */
 /* v156 배치 순서 — 대표실(위) → 사무실(비서진 4인, 주인공) → 임원실(고문·이사 3인, 뒤) → 당직실 */
 const COORDS = {
-  command: { label: [50, 7.5], anchor: [45, 20.5], slots: [[45, 20.5]], owners: ['daejangnim'] },
-  work:    { label: [50, 39], anchor: [38, 52], slots: [[16, 52], [38, 52], [60, 52], [82, 52]], owners: ['maeng', 'daeng', 'staff4', 'staff5'] },
-  meeting: { label: [33.5, 74], anchor: [38, 88], slots: [[15, 88], [38, 88], [61, 88]], owners: ['jigo', 'keugo', 'gu'] },
-  lounge:  { label: [85, 74], anchor: [85, 88], slots: [[85, 88]] },
+  command: { label: [50, 9.6], anchor: [45, 20.5], slots: [[45, 20.5]], owners: ['daejangnim'] },
+  work:    { label: [50, 40.6], anchor: [38, 52], slots: [[16, 52], [38, 52], [60, 52], [82, 52]], owners: ['maeng', 'daeng', 'staff4', 'staff5'] },
+  meeting: { label: [33.5, 75.6], anchor: [38, 88], slots: [[15, 88], [38, 88], [61, 88]], owners: ['jigo', 'keugo', 'gu'] },
+  lounge:  { label: [85, 75.6], anchor: [85, 88], slots: [[85, 88]] },
 };
 
 /* 상태 → 애니메이션 키 */
