@@ -15,8 +15,8 @@
 <link rel="icon" href="assets/favicon-32.png?v112" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/icon-192.png?v112" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v112" sizes="180x180">
-<link rel="stylesheet" href="styles.css?v153">
-<link rel="stylesheet" href="pc.css?v153">
+<link rel="stylesheet" href="styles.css?v154">
+<link rel="stylesheet" href="pc.css?v154">
 </head>
 <body>
 
@@ -71,7 +71,7 @@
       <button class="tab tab-more-btn" id="tabMoreBtn" type="button" aria-haspopup="true" aria-expanded="false"><span class="ti">⋯</span><span class="tt" id="tabMoreLabel">더보기</span></button>
       <div class="tab-more-menu" id="tabMoreMenu" role="menu" hidden>
         <button class="tab-more-item" data-view="status" role="menuitem" type="button"><span>🏢</span><span>조직도</span></button>
-        <button class="tab-more-item" data-view="limits" role="menuitem" type="button"><span>⚡</span><span>출퇴근</span></button>
+        <button class="tab-more-item" data-view="schedule" role="menuitem" type="button"><span>🗓️</span><span>자동화 일정</span></button>
         <button class="tab-more-item" data-view="library" role="menuitem" type="button"><span>📚</span><span>자료함</span></button>
         <button class="tab-more-item" data-view="sns" role="menuitem" type="button"><span>📊</span><span>SNS 수익화</span></button>
         <button class="tab-more-item" data-view="sales" role="menuitem" type="button" hidden><span>⛳</span><span>회사 매출</span></button>
@@ -79,7 +79,7 @@
     </div>
     <!-- PC(1280px+) 전용: 사무실·작업보드·더보기 대신 5개 탭을 위쪽에 그대로 나열 (1279px 이하에서는 숨김) -->
     <button class="tab tab-pc-only" data-view="status"  role="tab" aria-selected="false"><span class="ti">🏢</span><span class="tt">조직도</span></button>
-    <button class="tab tab-pc-only" data-view="limits"  role="tab" aria-selected="false"><span class="ti">⚡</span><span class="tt">출퇴근</span></button>
+    <button class="tab tab-pc-only" data-view="schedule"  role="tab" aria-selected="false"><span class="ti">🗓️</span><span class="tt">자동화 일정</span></button>
     <button class="tab tab-pc-only" data-view="library" role="tab" aria-selected="false"><span class="ti">📚</span><span class="tt">자료함</span></button>
     <button class="tab tab-pc-only" data-view="sns"     role="tab" aria-selected="false"><span class="ti">📊</span><span class="tt">SNS 수익화</span></button>
     <button class="tab tab-pc-only" data-view="sales"   role="tab" aria-selected="false" hidden><span class="ti">⛳</span><span class="tt">회사 매출</span></button>
@@ -476,13 +476,33 @@
       <p class="hint">임원·비서의 상태와 위치는 누르면 바로 저장돼요. 모든 기기에서 실시간으로 같이 바뀝니다.</p>
     </section>
 
-    <!-- ================= 출퇴근 ================= -->
-    <section class="view" id="view-limits" role="tabpanel">
-      <div class="sec-head"><h2>⚡ 출퇴근 현황</h2><span class="muted">사용량 기준</span></div>
-      <div class="card notice">
-        퍼센트(%) 대신 <b>사용량이 남아있으면 출근, 다 썼으면 퇴근</b>으로 관리합니다. 퇴근 시에는 당직실에서 휴식합니다.
+    <!-- ================= 자동화 일정 ================= -->
+    <section class="view" id="view-schedule" role="tabpanel">
+      <div class="sec-head">
+        <h2>🗓️ 자동화 일정</h2>
+        <span class="muted" id="schedClock"></span>
       </div>
-      <div id="limitsList" class="limits"></div>
+      <div class="sfbar">
+        <div class="sfchips" id="schedFilter" role="tablist" aria-label="담당자 필터">
+          <button class="sfchip is-on" type="button" data-sf="all" role="tab" aria-selected="true">전체</button>
+          <button class="sfchip" type="button" data-sf="maeng" role="tab" aria-selected="false">맹대리</button>
+          <button class="sfchip" type="button" data-sf="daeng" role="tab" aria-selected="false">댕주임</button>
+          <button class="sfchip" type="button" data-sf="staff4" role="tab" aria-selected="false">밍사원</button>
+          <button class="sfchip" type="button" data-sf="staff5" role="tab" aria-selected="false">알인턴</button>
+        </div>
+        <span class="sf-live" id="schedLive"><i></i>실시간</span>
+      </div>
+      <section class="sblk">
+        <div class="sblk-head"><b>① 오늘 하루 루틴</b><span class="muted" id="schedRoutineMeta"></span></div>
+        <div class="rtl" id="schedTimeline"></div>
+      </section>
+      <section class="sblk">
+        <div class="sblk-head"><b>② 작업 진행상황</b><span class="muted" id="schedProgMeta"></span></div>
+        <div class="skpis" id="schedKpis"></div>
+        <div class="smembers" id="schedMembers"></div>
+        <div class="slists" id="schedLists"></div>
+      </section>
+      <p class="hint">일정 상태(완료·진행·예정)는 한국시간(KST) 기준으로 자동으로 바뀝니다. 작업 진행상황은 비서실 실시간 DB와 연결돼 있어요.</p>
     </section>
 
     <!-- ================= 자료함 ================= -->
@@ -524,6 +544,6 @@
   <button class="img-modal-close" id="imgModalClose" type="button" aria-label="이미지 닫기">✕</button>
   <img id="imgModalSrc" alt="첨부 이미지 확대">
 </div>
-<script type="module" src="app.js?v153"></script>
+<script type="module" src="app.js?v154"></script>
 </body>
 </html>

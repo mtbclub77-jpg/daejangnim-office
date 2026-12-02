@@ -1,9 +1,9 @@
 /* =========================================================
    app.js — 대장님 비서실 화면 로직
    ========================================================= */
-import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById, sortByRank } from './store.js?v153';
+import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById, sortByRank } from './store.js?v154';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v153';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v154';
 import { renderSnsDashboard } from './sns-dashboard.js?v111';
 import { renderSalesDashboard } from './sales-dashboard.js?v145';
 
@@ -25,6 +25,7 @@ const state = {
   notify: localStorage.getItem('office.notify') === 'on',
   channel: 'command',
   taskCat: 'all',
+  schedFilter: 'all',
   sender: 'daejangnim',
   members: {},
   tasks: {},
@@ -295,7 +296,7 @@ function renderOverlay() {
         ? '<span class="type-dots" aria-hidden="true"><i></i><i></i><i></i></span>'
         : '';
       const av = AVATAR_IDS.has(m.id)
-        ? `<img class="tag-av-img" src="./assets/avatars/${m.id}.png?v153" alt="" loading="lazy">`
+        ? `<img class="tag-av-img" src="./assets/avatars/${m.id}.png?v154" alt="" loading="lazy">`
         : `<span class="tag-av-emo">${m.emoji}</span>`;
       const crown = m.chief ? '<span class="tag-crown" aria-hidden="true">👑</span>' : '';
       const led = m.chief ? '' : `<i class="tag-led ${dot}" aria-hidden="true"></i>`;
@@ -455,7 +456,7 @@ const AVA_RING = {
 };
 function avHtml(mb, cls = '') {
   if (mb && AVATAR_IDS.has(mb.id)) {
-    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v153" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
+    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v154" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
   }
   return mb ? mb.emoji : '❓';
 }
@@ -1201,30 +1202,185 @@ function renderStatus() {
   $('#statusUpdated').textContent = state.loaded ? '실시간 반영 중' : '불러오는 중…';
 }
 
-function renderLimits() {
-  const list = MEMBERS.filter(m => m.active && !m.chief);
-  $('#limitsList').innerHTML = list.map(m => {
-    const l = state.limits[m.id] || { memo: '', updatedAt: 0 };
-    const st = memState(m.id);
-    const isOff = st.status === '한도 소진' || l.state === '퇴근';
-    return `<article class="lcard">
-      <div class="lcard-top">
-        <span class="mcard-av"${avRingStyle(m)}>${avHtml(m)}</span>
-        <b>${esc(m.label)}</b>
-        <span class="pill ${isOff ? 'off' : 'on'}">${isOff ? '퇴근' : '출근'}</span>
-      </div>
-      <div class="sbtns" style="margin:8px 0">
-        <button class="sbtn ${!isOff ? 'is-on' : ''}" type="button" data-att-btn="출근" data-member="${m.id}">출근 (사용량 있음)</button>
-        <button class="sbtn ${isOff ? 'is-on' : ''}" data-status="한도 소진" type="button" data-att-btn="퇴근" data-member="${m.id}">퇴근 (한도 소진)</button>
-      </div>
-      <div class="linputs">
-        <label class="field grow"><span>메모</span><input type="text" maxlength="80" value="${esc(l.memo || '')}" data-limit-field="memo" data-member="${m.id}"></label>
-        <button class="lsave" type="button" data-limit-save="${m.id}">저장</button>
-      </div>
-      <div class="lupdated">${l.updatedAt ? '마지막 갱신 ' + timeAgo(l.updatedAt) : '아직 기록 없음'}</div>
-    </article>`;
-  }).join('');
+/* =========================================================
+   자동화 일정 — 하루 루틴 타임라인 · 작업 진행상황
+   ========================================================= */
+const STAFF_IDS = ['maeng', 'daeng', 'staff4', 'staff5'];
+const AUTO_DOW = ['일', '월', '화', '수', '목', '금', '토'];
+
+/* 2026-12-02 확정 — 알인턴 합류 기준 비서진 4인 분장 */
+const AUTO_ROUTINE = [
+  { time: '07:30', min: 450,  dur: 30, title: '아침 브리핑', owners: ['maeng'], note: '오늘 일정·뉴스·할 일 요약 보고' },
+  { time: '09:00', min: 540,  dur: 30, title: '더시에나·골프존 인수 뉴스 ①', owners: ['staff5'], note: '1차 수집·요약 보고' },
+  { time: '10:00', min: 600,  dur: 60, title: '네이버 블로그 정보글 발행', owners: ['daeng'], note: '원고·카드 제작 후 발행' },
+  { time: '10:30', min: 630,  dur: 30, title: '유튜브 블로그 요약 쇼츠 ① · 블로그 소통 ①', owners: ['daeng', 'staff5'], note: '쇼츠 댕주임 / 이웃·댓글 소통 알인턴' },
+  { time: '11:00', min: 660,  dur: 30, title: '인스타 클레이·동물풍자 릴스 ①', owners: ['staff5', 'staff4'], note: '제작 알인턴 · 업로드 밍사원' },
+  { time: '11:30', min: 690,  dur: 30, title: '스레드 6컷 만화', owners: ['staff5', 'staff4'], note: '제작 알인턴 · 업로드 밍사원' },
+  { time: '13:59', min: 839,  dur: 15, title: '네이버페이 출석체크', owners: ['staff5'], note: '일일 포인트 적립' },
+  { time: '14:00', min: 840,  dur: 30, title: '더시에나·골프존 인수 뉴스 ②', owners: ['staff5'], note: '주요 기사 확인·공유' },
+  { time: '15:00', min: 900,  dur: 60, title: '유튜브 롱폼 발행', owners: ['daeng'], note: '롱폼 영상·썸네일 업로드' },
+  { time: '16:30', min: 990,  dur: 60, title: '블로그 이웃·댓글 소통 ②', owners: ['staff5'], note: '이웃·댓글 답방' },
+  { time: '18:00', min: 1080, dur: 60, title: '신입 캐디 쇼츠·릴스 동시 업로드', owners: ['daeng', 'staff4'], note: '유튜브 댕주임 · 인스타 밍사원' },
+  { time: '19:00', min: 1140, dur: 30, title: '더시에나·골프존 인수 뉴스 ③', owners: ['staff5'], note: '저녁 뉴스 마감 확인' },
+  { time: '저녁',  min: 1200, dur: 60, title: '틱톡 업로드', owners: ['staff5'], note: '저녁 업로드 (20:00경)' },
+  { time: '21:00', min: 1260, dur: 60, title: '임원 비서실 회의 · SNS 대시보드 검수', owners: ['maeng', 'staff4'], note: '고문단 의견 정리 → 노션 반영' },
+  { time: '22:00', min: 1320, dur: 60, title: '비서실 일지 마감', owners: ['staff4'], note: '비서실 일일 일지·작업 정리' },
+];
+
+/* 한국시간(KST) 기준 시각 — 기기 시간대와 무관하게 계산 */
+function kstNow(d = new Date()) {
+  const k = new Date(d.getTime() + 9 * 3600 * 1000);
+  const y = k.getUTCFullYear(), mo = k.getUTCMonth(), day = k.getUTCDate();
+  return {
+    mo: mo + 1, d: day, dow: k.getUTCDay(),
+    h: k.getUTCHours(), mi: k.getUTCMinutes(), min: k.getUTCHours() * 60 + k.getUTCMinutes(),
+    start: Date.UTC(y, mo, day) - 9 * 3600 * 1000,
+  };
 }
+const kstStamp = kn => `${kn.mo}월 ${kn.d}일 (${AUTO_DOW[kn.dow]}) ${pad(kn.h)}:${pad(kn.mi)} KST`;
+const minLabel = m => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
+
+function routineState(item, nowMin) {
+  if (nowMin >= item.min + item.dur) return 'done';
+  if (nowMin >= item.min) return 'now';
+  return 'next';
+}
+
+/* 비서진에게 배정된 작업만 (대장님 업무·노션 연동 건은 작업보드에) */
+function scheduleTasks() {
+  return Object.entries(state.tasks || {})
+    .filter(([, t]) => t && (t.assignee === 'all' || STAFF_IDS.includes(t.assignee)))
+    .map(([id, t]) => Object.assign({ id }, t));
+}
+
+function schedTaskRow(t, kind) {
+  const m = t.assignee === 'all' ? { emoji: '👥', label: '전체' } : memberById(t.assignee);
+  const cat = TASK_CATS[inferTaskCat(t)] || TASK_CATS.work;
+  const when = Number(t.ts) || Number(t.updatedAt) || 0;
+  const whenTxt = when ? (kind === 'done' ? fmtDay(when) + ' ' + fmtTime(when) : timeAgo(when)) : '';
+  return `<div class="srow">
+    <span class="srow-cat">${cat.label}</span>
+    <span class="srow-txt">
+      <b title="${esc(t.title || '')}">${esc(t.title || '(제목 없음)')}</b>
+      <em>${m.emoji} ${esc(m.label)}${whenTxt ? ' · ' + esc(whenTxt) : ''}</em>
+    </span>
+  </div>`;
+}
+
+function renderSchedule() {
+  const host = $('#view-schedule');
+  if (!host) return;
+  const scroll = host.scrollTop;
+  const kn = kstNow();
+  const filter = state.schedFilter || 'all';
+
+  const clock = $('#schedClock');
+  if (clock) clock.textContent = kstStamp(kn);
+
+  $$('#schedFilter .sfchip').forEach(b => {
+    const on = (b.dataset.sf || 'all') === filter;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-selected', String(on));
+  });
+
+  /* ---------- ① 오늘 하루 루틴 ---------- */
+  const rows = AUTO_ROUTINE.filter(it => filter === 'all' || it.owners.includes(filter));
+  const doneN = AUTO_ROUTINE.filter(it => routineState(it, kn.min) === 'done').length;
+  const nowItem = AUTO_ROUTINE.find(it => routineState(it, kn.min) === 'now');
+  const nextItem = AUTO_ROUTINE.find(it => routineState(it, kn.min) === 'next');
+  const meta = $('#schedRoutineMeta');
+  if (meta) meta.textContent = nowItem
+    ? `지금 ${nowItem.time} ${nowItem.title}`
+    : nextItem ? `다음 ${nextItem.time} ${nextItem.title}` : '오늘 루틴 종료';
+
+  const tl = $('#schedTimeline');
+  if (tl) {
+    tl.innerHTML = rows.length ? rows.map(it => {
+      const st = routineState(it, kn.min);
+      const stTxt = st === 'done' ? '완료' : st === 'now' ? '진행' : '예정';
+      const owners = it.owners.map(id => {
+        const m = memberById(id);
+        return `<span class="rtl-own" data-own="${esc(id)}">${m.emoji} ${esc(m.label)}</span>`;
+      }).join('');
+      const end = minLabel(it.min + it.dur);
+      return `<div class="rtl-row is-${st}">
+        <div class="rtl-t"><b>${esc(it.time)}</b><span>~${end}</span></div>
+        <div class="rtl-rail"><i></i></div>
+        <div class="rtl-body">
+          <div class="rtl-top">
+            <span class="rtl-title">${esc(it.title)}</span>
+            <span class="rtl-badge is-${st}">${stTxt}</span>
+          </div>
+          <div class="rtl-sub">${owners}<span class="rtl-note">${esc(it.note)}</span></div>
+        </div>
+      </div>`;
+    }).join('') : `<div class="rtl-empty">이 담당자에게 배정된 루틴이 없습니다.</div>`;
+  }
+
+  /* ---------- ② 작업 진행상황 ---------- */
+  const all = scheduleTasks();
+  const mine = filter === 'all' ? all : all.filter(t => t.assignee === filter);
+  const doing = mine.filter(t => t.status === 'doing').sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+  const waiting = mine.filter(t => t.status === 'waiting').sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+  const doneAll = mine.filter(t => t.status === 'done')
+    .sort((a, b) => (Number(b.ts) || Number(b.updatedAt) || 0) - (Number(a.ts) || Number(a.updatedAt) || 0));
+  const doneToday = doneAll.filter(t => (Number(t.ts) || Number(t.updatedAt) || 0) >= kn.start);
+  const doneShow = (doneToday.length ? doneToday : doneAll).slice(0, 6);
+
+  const ownerOpen = Object.values(state.tasks || {}).filter(t => t && t.assignee === 'daejangnim' && t.status !== 'done').length;
+  const progMeta = $('#schedProgMeta');
+  if (progMeta) progMeta.textContent = ownerOpen ? `대장님 업무 ${ownerOpen}건은 작업보드` : '비서진 작업 기준';
+
+  const kpis = $('#schedKpis');
+  if (kpis) {
+    kpis.innerHTML = `
+      <div class="skpi is-routine"><b>${rows.filter(it => routineState(it, kn.min) === 'done').length}<span>/${rows.length}</span></b><em>루틴 완료</em></div>
+      <div class="skpi is-doing"><b>${doing.length}</b><em>진행 중</em></div>
+      <div class="skpi is-wait"><b>${waiting.length}</b><em>대기</em></div>
+      <div class="skpi is-done"><b>${doneToday.length}</b><em>오늘 완료</em></div>`;
+  }
+
+  const memHost = $('#schedMembers');
+  if (memHost) {
+    memHost.innerHTML = STAFF_IDS.map(id => {
+      const m = memberById(id);
+      const st = memState(id);
+      const on = filter === id;
+      const doingTop = all.filter(t => t && t.assignee === id && t.status === 'doing')[0];
+      const taskTxt = st.currentTask || (doingTop ? doingTop.title : '');
+      const stateTxt = m.active ? st.status : '합류 대기';
+      const pillCls = m.active ? statusPillCls(st.status, true) : 'empty';
+      const resp = st.lastResponseAt || 0;
+      const room = (ROOMS[st.room] && ROOMS[st.room].name) || '';
+      return `<button class="smem${on ? ' is-on' : ''}" type="button" data-sf="${id}" aria-pressed="${on}">
+        <span class="smem-top">
+          <span class="smem-av"${avRingStyle(m)}>${avHtml(m)}</span>
+          <b>${esc(m.label)}</b>
+          <span class="pill ${pillCls}">${esc(stateTxt)}</span>
+        </span>
+        <span class="smem-task">${taskTxt ? esc(taskTxt) : (m.active ? '배정된 작업 없음' : '유심 도착 후 합류 (오늘 저녁 예정)')}</span>
+        <span class="smem-meta">${m.active ? esc(room) + ' · ' : ''}${resp ? timeAgo(resp) + ' 응답' : '응답 기록 없음'}</span>
+      </button>`;
+    }).join('');
+  }
+
+  const listHost = $('#schedLists');
+  if (listHost) {
+    const block = (key, label, arr, kind) => `<div class="slist is-${key}">
+      <div class="slist-head"><b>${label}</b><span>${arr.length}건</span></div>
+      <div class="slist-body">${arr.length ? arr.map(t => schedTaskRow(t, kind)).join('') : `<div class="srow-empty">${kind === 'done' ? '오늘 완료된 작업이 없습니다.' : '해당 작업이 없습니다.'}</div>`}</div>
+    </div>`;
+    listHost.innerHTML =
+      block('doing', '진행 중', doing.slice(0, 6), 'doing') +
+      block('wait', '대기', waiting.slice(0, 6), 'waiting') +
+      block('done', doneToday.length ? '오늘 완료' : '최근 완료', doneShow, 'done');
+  }
+
+  host.scrollTop = scroll;
+}
+
+/* 30초마다 상태 배지·시계 갱신 (일정 화면을 보고 있을 때만) */
+setInterval(() => { if (state.view === 'schedule') renderSchedule(); }, 30000);
 
 function renderLibrary() {
   const arr = Object.entries(state.library || {})
@@ -1297,8 +1453,8 @@ function applyRoute() {
   const raw = location.hash.replace(/^#/, '') || 'map';
   const [v, ch] = raw.split('/');
   const allowed = state.isOwner
-    ? ['map', 'chat', 'tasks', 'status', 'limits', 'library', 'sns', 'sales']
-    : ['map', 'chat', 'tasks', 'status', 'limits', 'library', 'sns'];
+    ? ['map', 'chat', 'tasks', 'status', 'schedule', 'library', 'sns', 'sales']
+    : ['map', 'chat', 'tasks', 'status', 'schedule', 'library', 'sns'];
   let view = allowed.includes(v) ? v : 'map';
   // PC(1280px+)에서는 사무실·작업보드 탭을 감추고 회의실을 기본 화면으로 쓴다 (중앙=회의실, 우측=작업보드 고정)
   if (isPcWide() && (view === 'map' || view === 'tasks')) view = 'chat';
@@ -1306,7 +1462,7 @@ function applyRoute() {
     state.channel = (ch && CHANNELS[ch]) ? ch : (CHANNELS[state.channel] ? state.channel : 'command');
   }
   state.view = view;
-  const MORE_LABELS = { status: '조직도', limits: '출퇴근', library: '자료함', sns: 'SNS 수익화', sales: '회사 매출' };
+  const MORE_LABELS = { status: '조직도', schedule: '자동화 일정', library: '자료함', sns: 'SNS 수익화', sales: '회사 매출' };
   $$('.tab[data-view]').forEach(b => {
     const on = b.dataset.view === view;
     b.classList.toggle('is-on', on);
@@ -1324,7 +1480,7 @@ function applyRoute() {
   if (view === 'map') renderMap();
   if (view === 'tasks') renderTasks();
   if (view === 'status') renderStatus();
-  if (view === 'limits') renderLimits();
+  if (view === 'schedule') renderSchedule();
   if (view === 'library') renderLibrary();
   if (view === 'sns') renderSns();
   if (view === 'sales') renderSales();
@@ -2039,35 +2195,17 @@ function wire() {
     }
   });
 
-  // 출퇴근 (구 AI한도)
-  $('#limitsList').addEventListener('click', async e => {
-    const att = e.target.closest('[data-att-btn]');
-    if (att) {
-      const id = att.dataset.member;
-      const val = att.dataset.attBtn;
-      const m = memberById(id);
-      const now = Date.now();
-      const memoEl = $(`[data-limit-field="memo"][data-member="${id}"]`);
-      const memo = memoEl ? memoEl.value.trim() : '';
-      const isOff = val === '퇴근';
-      await Promise.all([
-        store.update(`limits/${id}`, { state: val, memo, updatedAt: now }),
-        store.update(`members/${id}`, {
-          status: isOff ? '한도 소진' : (m.advisor ? '자문 대기' : '대기 중'),
-          room: isOff ? 'lounge' : (m.defaultRoom || 'work'),
-          lastSeen: now,
-        }),
-      ]);
-      toast(`${m.label} · ${val} 처리했어요`);
-      return;
-    }
-    const b = e.target.closest('[data-limit-save]');
-    if (!b) return;
-    const id = b.dataset.limitSave;
-    const memoEl = $(`[data-limit-field="memo"][data-member="${id}"]`);
-    await store.update(`limits/${id}`, { memo: memoEl ? memoEl.value.trim() : '', updatedAt: Date.now() });
-    toast('메모를 저장했어요');
-  });
+  // 자동화 일정 — 담당자 필터 (타임라인 · 작업 진행상황 함께 필터링)
+  const schedView = $('#view-schedule');
+  if (schedView) {
+    schedView.addEventListener('click', e => {
+      const chip = e.target.closest('[data-sf]');
+      if (!chip) return;
+      const next = chip.dataset.sf || 'all';
+      state.schedFilter = state.schedFilter === next && next !== 'all' ? 'all' : next;
+      renderSchedule();
+    });
+  }
 
   // 자료함
   $('#libForm').addEventListener('submit', async e => {
@@ -2107,11 +2245,11 @@ function subscribe() {
     state.members = v || {};
     state.loaded = true;
     renderMap(); renderStatus(); renderChat();
+    if (state.view === 'schedule') renderSchedule();
   });
-  store.watch('tasks', v => { state.tasks = v || {}; renderTasks(); renderBriefing(); renderLastSeen(); refreshStatusSeen(); renderPcSched({ tasks: state.tasks, schedules: state.schedules }); });
+  store.watch('tasks', v => { state.tasks = v || {}; renderTasks(); renderBriefing(); renderLastSeen(); refreshStatusSeen(); renderPcSched({ tasks: state.tasks, schedules: state.schedules }); if (state.view === 'schedule') renderSchedule(); });
   store.watch('library', v => { state.library = v || {}; renderLibrary(); renderLastSeen(); refreshStatusSeen(); });
   store.watch('snsStats', v => { state.snsStats = v || {}; renderSns(); });
-  store.watch('limits', v => { state.limits = v || {}; renderLimits(); });
   store.watch('schedules', v => { state.schedules = v || {}; refreshStatusSeen(); renderPcSched({ tasks: state.tasks, schedules: state.schedules }); });
   store.watch('heartbeat', v => { state.heartbeat = v || null; renderHeartbeat(); });
   store.watch('briefing', v => { state.briefing = v || null; renderBriefing(); });

@@ -99,7 +99,7 @@
   /* 보조 뷰(조직도/출퇴근/자료함) 선택 시 중앙 전체 전환 */
   body.pc-subview #view-chat { display: none !important; }
   body.pc-subview #view-status.is-on,
-  body.pc-subview #view-limits.is-on,
+  body.pc-subview #view-schedule.is-on,
   body.pc-subview #view-library.is-on,
   body.pc-subview #view-sns.is-on,
   body.pc-subview #view-sales.is-on {
