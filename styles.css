@@ -1365,8 +1365,8 @@ input,textarea,select,[contenteditable="true"]{
 
 /* 조직도 그룹 헤더 — 대표 → 비서진 4인 → 고문·이사 3인 */
 .org-group{
-  flex:0 0 100%;display:flex;align-items:baseline;gap:8px;
-  margin:2px 0 -2px;padding:3px 0 3px 9px;border-left:3px solid var(--gold);
+  flex:0 0 auto;align-self:stretch;width:100%;display:flex;align-items:baseline;gap:8px;
+  margin:6px 0 2px;padding:2px 0 2px 9px;border-left:3px solid var(--gold);min-height:22px;
 }
 .org-group b{font-size:12.5px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
 .org-group span{font-size:10.5px;color:var(--muted-2)}
