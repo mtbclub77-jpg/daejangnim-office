@@ -471,6 +471,15 @@ button{cursor:pointer;border:0;background:none}
   .tab .ti{font-size:14px}
   .banner{padding:9px 11px;margin-bottom:6px}
   .banner-kicker{display:none}
+  /* 최근 활동 줄은 한 줄로 가로 스크롤 — 지도 자리를 내어줍니다 */
+  .banner.banner-compact{padding:7px 9px;margin-bottom:6px}
+  .banner-last{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:1px !important}
+  .banner-last::-webkit-scrollbar{display:none;width:0;height:0}
+  .bl-pill{flex:0 0 auto;padding:3px 9px;font-size:10.5px}
+  .brief-card{padding:9px 11px;margin-bottom:8px}
+  .brief-head{font-size:12.5px}
+  .brief-body{margin-top:6px;gap:4px;font-size:11.5px;line-height:1.4}
+  .brief-body b{min-width:46px}
   .banner h2{font-size:15.5px;line-height:1.3;margin-bottom:2px}
   .banner p{font-size:11.5px;line-height:1.4}
   .banner-last{gap:5px}

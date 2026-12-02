@@ -44,9 +44,9 @@ const state = {
 
 /* ---------------- 좌표 (평면도, %) ---------------- */
 const COORDS = {
-  command: { label: [54, 9.6], anchor: [73, 33], slots: [[73, 25]], owners: ['daejangnim'] },
-  meeting: { label: [16, 9.6], anchor: [24, 27], slots: [[13.5, 17.5], [31.5, 17.5], [22.5, 34]], owners: ['jigo', 'keugo', 'gu'] },
-  work:    { label: [14, 51], anchor: [34, 70], slots: [[19, 61], [48.5, 61], [19, 82], [48.5, 82]], owners: ['maeng', 'daeng', 'staff4', 'staff5'] },
+  command: { label: [70, 9.6], anchor: [73, 34], slots: [[73, 26]], owners: ['daejangnim'] },
+  meeting: { label: [23.5, 9.6], anchor: [24, 28], slots: [[13.5, 20], [31.5, 20], [22.5, 36.5]], owners: ['jigo', 'keugo', 'gu'] },
+  work:    { label: [33, 51], anchor: [34, 70], slots: [[19, 62], [48.5, 62], [19, 82.5], [48.5, 82.5]], owners: ['maeng', 'daeng', 'staff4', 'staff5'] },
   lounge:  { label: [83, 51], anchor: [83, 71], slots: [[83, 62], [83, 81]] },
 };
 
@@ -175,7 +175,7 @@ function fitStage() {
   const legendH = legend ? legend.getBoundingClientRect().height : 0;
   const availH = vr.height - above - legendH - 4;
   const availW = view.clientWidth - 4;
-  const size = Math.max(248, Math.min(availW, availH));
+  const size = Math.max(268, Math.min(availW, availH));
   if (!Number.isFinite(size) || size <= 0) return;
   stage.style.width = Math.round(size) + 'px';
 }
