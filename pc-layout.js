@@ -10,17 +10,17 @@ export const PC_COORDS = {
 };
 
 const AVA_PALETTE = {
-  daejangnim: { bg: '#1e3a5f', ring: '#fbbf24', hair: '#0f172a', shirt: '#1d4ed8', badge: '👑' },
+  daejangnim: { bg: '#1e3a5f', ring: '#a855f7', hair: '#0f172a', shirt: '#1d4ed8', badge: '👑' },
   maeng:      { bg: '#172e4d', ring: '#60a5fa', hair: '#1e293b', shirt: '#2563eb', badge: '' },
   daeng:      { bg: '#2b2a3d', ring: '#f59e0b', hair: '#334155', shirt: '#d97706', badge: '' },
   staff4:     { bg: '#13313b', ring: '#34d399', hair: '#0f172a', shirt: '#0d9488', badge: '' },
-  staff5:     { bg: '#1b2434', ring: '#94a3b8', hair: '#0f172a', shirt: '#475569', badge: '' },
+  staff5:     { bg: '#1b2434', ring: '#ef4444', hair: '#0f172a', shirt: '#475569', badge: '' },
   jigo:       { bg: '#1a2842', ring: '#7dd3fc', hair: '#334155', shirt: '#0284c7', badge: '' },
   keugo:      { bg: '#21293d', ring: '#94a3b8', hair: '#475569', shirt: '#475569', badge: '' },
   gu:         { bg: '#192c3e', ring: '#38bdf8', hair: '#1e293b', shirt: '#0369a1', badge: '' },
 };
 
-const AVATAR_IDS = new Set(['daejangnim', 'maeng', 'daeng', 'staff4', 'gu', 'jigo', 'keugo']);
+const AVATAR_IDS = new Set(['daejangnim', 'maeng', 'daeng', 'staff4', 'staff5', 'gu', 'jigo', 'keugo']);
 
 /* 7인 전용 프로필 아바타 이미지(없으면 SVG 폴백) */
 export function avatarSvg(member, size = 40) {

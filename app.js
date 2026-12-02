@@ -3,7 +3,7 @@
    ========================================================= */
 import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById } from './store.js?v144';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v144';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v147';
 import { renderSnsDashboard } from './sns-dashboard.js?v111';
 import { renderSalesDashboard } from './sales-dashboard.js?v145';
 
@@ -412,13 +412,13 @@ function updateScrollBottomBtn() {
   btn.hidden = dist <= 80;
 }
 
-const AVATAR_IDS = new Set(['daejangnim', 'maeng', 'daeng', 'staff4', 'gu', 'jigo', 'keugo']);
+const AVATAR_IDS = new Set(['daejangnim', 'maeng', 'daeng', 'staff4', 'staff5', 'gu', 'jigo', 'keugo']);
 const AVA_RING = {
-  daejangnim: '#fbbf24',
+  daejangnim: '#a855f7',
   maeng:      '#60a5fa',
   daeng:      '#f59e0b',
   staff4:     '#34d399',
-  staff5:     '#94a3b8',
+  staff5:     '#ef4444',
   jigo:       '#7dd3fc',
   keugo:      '#94a3b8',
   gu:         '#38bdf8',
