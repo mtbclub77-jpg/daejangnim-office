@@ -101,10 +101,12 @@
   }
   body.pc-mapview .plan-mobile { display: none; }
   body.pc-mapview .plan-pc { display: block; }
-  body.pc-mapview .map-grid { flex-direction: row; align-items: flex-start; gap: 12px; }
-  body.pc-mapview .map-main { flex: 1 1 auto; min-width: 0; }
-  body.pc-mapview .map-grid { grid-template-columns: minmax(0, 1fr) 260px; align-items: start; }
-  body.pc-mapview .map-side { position: static; flex: 0 0 260px; max-height: 470px; overflow-y: auto; scrollbar-width: thin; }
+  /* 평면도는 폭 전체를 쓰고, 멤버 명패 목록은 그 아래 4열로 깔아 빈 공간을 없앱니다 */
+  body.pc-mapview .map-grid { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+  body.pc-mapview .map-main { flex: none; width: 100%; min-width: 0; }
+  body.pc-mapview .map-side { position: static; width: 100%; max-height: none; overflow: visible; }
+  body.pc-mapview .mini-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 10px; }
+  body.pc-mapview .mini-row { border-top: 0; border-radius: 6px; }
   body.pc-mapview .tag-member { padding: 3px 7px; min-width: 44px; gap: 2px; border-radius: 6px; }
   body.pc-mapview .tag-member.st-chief { padding: 4px 9px; min-width: 52px; }
   body.pc-mapview .tag-av { width: 24px; height: 24px; }
