@@ -1196,7 +1196,7 @@ function renderStatus() {
       </div>
       <div class="mcard-work">
         <div class="mcard-witem"><span class="wbadge">주간 편성</span><span>매주 목요일 알인턴(차주 1주일치 주제 조사·고문 자문 → 노션 3대 페이지 갱신) → 맹대리 검증·보고</span></div>
-        <div class="mcard-witem"><span class="wbadge">일일 발행</span><span>알인턴(클레이·만화 제작/틱톡) · 댕주임(블로그·유튜브 3종/캐디 제작) · 밍사원(인스타·스레드) · 맹대리(블로그 소통 백업)</span></div>
+        <div class="mcard-witem"><span class="wbadge">일일 발행</span><span>알인턴(클레이·만화 제작/틱톡) · 밍사원(신입 캐디 제작/인스타·스레드) · 댕주임(블로그·유튜브 3종) · 맹대리(블로그 소통 백업)</span></div>
         <div class="mcard-witem"><span class="wbadge">비서실·마감</span><span>맹대리+임원단(21:00 회의) · 밍사원(웹앱·대시보드·22:00 노션 일지 마감)</span></div>
       </div>
     </article>`;
@@ -1236,7 +1236,7 @@ const AUTO_ROUTINE = [
   { time: '14:00', min: 840,  dur: 30, title: '더시에나·골프존 인수 뉴스 ②', owners: ['staff5'], note: '주요 기사 확인·공유' },
   { time: '15:00', min: 900,  dur: 60, title: '유튜브 롱폼 발행 (장비·핫이슈)', owners: ['daeng'], note: '롱폼 업로드 댕주임 · 고조회수 틱톡 변환 알인턴 검토' },
   { time: '16:30', min: 990,  dur: 30, title: '블로그 이웃·댓글 소통 ③', owners: ['maeng'], note: '오후 2차 이웃·댓글 답방 (맹대리 백업)' },
-  { time: '18:00', min: 1080, dur: 60, title: '신입 캐디 쇼츠·릴스·틱톡 동시 업로드', owners: ['daeng', 'staff4', 'staff5'], note: '17:00 제작(댕주임) · 유튜브 댕주임 · 인스타 밍사원 · 틱톡 알인턴' },
+  { time: '18:00', min: 1080, dur: 60, title: '신입 캐디 쇼츠·릴스·틱톡 동시 업로드', owners: ['staff4', 'daeng', 'staff5'], note: '제작 밍사원 · 유튜브 댕주임 · 인스타 밍사원 · 틱톡 알인턴' },
   { time: '19:00', min: 1140, dur: 30, title: '더시에나·골프존 인수 뉴스 ③', owners: ['staff5'], note: '저녁 뉴스 마감 확인' },
   { time: '20:30', min: 1230, dur: 30, title: '블로그 이웃·댓글 소통 ④', owners: ['maeng'], note: '저녁 이웃·댓글 답방 (맹대리 백업)' },
   { time: '21:00', min: 1260, dur: 60, title: '임원 비서실 회의 · SNS 대시보드 검수', owners: ['maeng', 'staff4'], note: '고문단 의견 정리 → 노션 반영' },
