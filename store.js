@@ -18,7 +18,7 @@ export const MEMBERS = [
   { id:'daejangnim', name:'김현준', label:'대장님', emoji:'👑', role:'지휘실 · 총괄 의사결정', chief:true, active:true, accent:'gold',
     area:'최종 의사결정 · 방향 지시 · 결재', defaultRoom:'command', defaultStatus:'재실' },
   { id:'maeng', name:'맹대리', label:'맹대리', emoji:'💼', role:'총괄 · 조정 (메인 비서)', active:true, accent:'blue',
-    area:'일상·회사·보안·최종 검수 및 보고 · 웹앱/게이트/고문단 회의(21:00) 총괄 · 블로그 소통 4회(10:30/13:30/16:30/20:30)·브랜드뽑기(13:59) 백업', defaultRoom:'work', defaultStatus:'대기 중' },
+    area:'일상·회사·보안·최종 검수 및 보고 · 웹앱/게이트/고문단 회의(21:00) 총괄 · 블로그 소통 4회(10:30/13:30/16:30/20:30) 백업', defaultRoom:'work', defaultStatus:'대기 중' },
   { id:'daeng', name:'댕주임', label:'댕주임', emoji:'🐕', role:'블로그 · 유튜브 (서브 비서)', active:true, accent:'warm',
     area:'10:00 블로그 제작·발행 · 11:00 클레이 유튜브 업로드 · 15:00 장비/이슈 롱폼 제작·발행 · 18:00 신입 캐디 유튜브 업로드(완결 후 롱폼 제작)', defaultRoom:'work', defaultStatus:'대기 중' },
   { id:'staff4', name:'밍사원', label:'밍사원', emoji:'🌿', role:'캐디제작 · 인스타 · 스레드 업로드 · 웹앱', active:true, accent:'mint',
@@ -26,7 +26,7 @@ export const MEMBERS = [
   /* 비서진 4번째 자리 — v156.9 알인턴 정식 합류(활성화). active:false로 되돌리면 빈자리(충원 예정)로 그려진다 */
   /* v158 — 대장님 지시로 테두리·아바타를 빨간색(#ef4444)으로 복원. accent:'red' */
   { id:'staff5', name:'알인턴', label:'알인턴', emoji:'🌱', role:'조사·자문 · 클레이/만화 제작 · 틱톡 업로드', active:true, accent:'red',
-    area:'매주 목 차주 편성 조사·고문 자문 수령 · 오전 클레이 제작(클린본) · 스레드 6컷 만화 제작 · 11:00/18:00 틱톡 업로드 · 인수 뉴스 3회', defaultRoom:'work', defaultStatus:'대기 중' },
+    area:'매주 목(12/10~) 블로그·클레이·롱폼 차주 1주일치 편성 · 고문 자문 · 오전 클레이/스레드 6컷 제작 · 11:00/18:00 틱톡 · 인수 뉴스 3회', defaultRoom:'work', defaultStatus:'대기 중' },
   { id:'gu', name:'잼이사', label:'잼이사', emoji:'💎', role:'임원실 · 자료조사·요약', active:true, advisor:true, accent:'indigo',
     badge:'임원', area:'Gemini — 구글 검색 기반 1차 자료조사·요약 · Google Tasks 보조 · 알인턴 대리 발신·수령', defaultRoom:'meeting', defaultStatus:'자문 대기' },
   { id:'jigo', name:'지고문', label:'지고문', emoji:'🧠', role:'임원실 · 기획·구조 설계', active:true, advisor:true, accent:'mint',
