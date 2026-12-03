@@ -1981,8 +1981,9 @@ function wire() {
         return;
       }
     }
-    const isDesktop = window.matchMedia('(pointer: fine)').matches;
-    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && isDesktop) {
+    const isIpad = /iPad/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isDesktopOrIpad = window.matchMedia('(pointer: fine)').matches || window.matchMedia('(any-pointer: fine)').matches || isIpad;
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && isDesktopOrIpad) {
       e.preventDefault();
       sendMessage();
     }
