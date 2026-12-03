@@ -1192,12 +1192,12 @@ function renderStatus() {
     <article class="mcard" style="grid-column:1/-1">
       <div class="mcard-top">
         <span class="mcard-av" data-accent="gold">🔁</span>
-        <span class="mcard-name"><b>핵심 협업 파이프라인</b><span>2026-11-28 현행화</span></span>
+        <span class="mcard-name"><b>핵심 협업 파이프라인</b><span>2026-12-03 현행화</span></span>
       </div>
       <div class="mcard-work">
-        <div class="mcard-witem"><span class="wbadge">콘텐츠 발행</span><span>댕주임(매일 11:00 원고·카드 제작) → 맹대리(검수·전달) → 밍사원(스레드 업로드·SNS 성장)</span></div>
-        <div class="mcard-witem"><span class="wbadge">비서실 패치</span><span>맹대리+임원단(매일 21:00 회의·노션 정리) → 밍사원(웹앱 구현·배포·패치방 공지)</span></div>
-        <div class="mcard-witem"><span class="wbadge">일일 마감</span><span>비서 3인 활동 취합 → 밍사원(매일 22:00 노션 비서실 일지 마감)</span></div>
+        <div class="mcard-witem"><span class="wbadge">주간 편성</span><span>매주 목요일 알인턴(차주 1주일치 주제 조사·고문 자문 → 노션 3대 페이지 갱신) → 맹대리 검증·보고</span></div>
+        <div class="mcard-witem"><span class="wbadge">일일 발행</span><span>알인턴(클레이·만화 제작/틱톡) · 댕주임(블로그·유튜브 3종/캐디 제작) · 밍사원(인스타·스레드) · 맹대리(블로그 소통 백업)</span></div>
+        <div class="mcard-witem"><span class="wbadge">비서실·마감</span><span>맹대리+임원단(21:00 회의) · 밍사원(웹앱·대시보드·22:00 노션 일지 마감)</span></div>
       </div>
     </article>`;
   const orgGroup = (cls, label, note) =>
@@ -1223,22 +1223,22 @@ function renderStatus() {
 const STAFF_IDS = ['maeng', 'daeng', 'staff4', 'staff5'];
 const AUTO_DOW = ['일', '월', '화', '수', '목', '금', '토'];
 
-/* 2026-12-02 확정 — 알인턴 합류 기준 비서진 4인 분장 */
+/* 2026-12-03 확정 — 클레이·장비롱폼·신입캐디 통일 및 네이버 백업 반영 */
 const AUTO_ROUTINE = [
   { time: '07:30', min: 450,  dur: 30, title: '아침 브리핑', owners: ['maeng'], note: '오늘 일정·뉴스·할 일 요약 보고' },
   { time: '09:00', min: 540,  dur: 30, title: '더시에나·골프존 인수 뉴스 ①', owners: ['staff5'], note: '1차 수집·요약 보고' },
-  { time: '10:00', min: 600,  dur: 60, title: '네이버 블로그 정보글 발행', owners: ['daeng'], note: '원고·카드 제작 후 발행' },
-  { time: '10:30', min: 630,  dur: 30, title: '유튜브 블로그 요약 쇼츠 ① · 블로그 소통 ①', owners: ['daeng', 'staff5'], note: '쇼츠 댕주임 / 이웃·댓글 소통 알인턴' },
-  { time: '11:00', min: 660,  dur: 30, title: '인스타·틱톡 클레이·동물풍자 ①', owners: ['staff5', 'staff4'], note: '제작 알인턴 · 인스타 밍사원 · 틱톡 알인턴' },
+  { time: '10:00', min: 600,  dur: 60, title: '네이버 블로그 정보글 발행 (목: 차주 편성)', owners: ['daeng', 'staff5'], note: '블로그 발행 댕주임 / 매주 목 알인턴 차주 1주일치 편성' },
+  { time: '10:30', min: 630,  dur: 30, title: '블로그 이웃·댓글 소통 ①', owners: ['maeng'], note: '로그인 유지 세션으로 맹대리 백업 처리' },
+  { time: '11:00', min: 660,  dur: 30, title: '3D 클레이 레슨·샷 쇼츠·릴스·틱톡', owners: ['staff5', 'daeng', 'staff4'], note: '제작 알인턴 · 유튜브 댕주임 · 인스타 밍사원 · 틱톡 알인턴' },
   { time: '11:30', min: 690,  dur: 30, title: '스레드 6컷 만화', owners: ['staff5', 'staff4'], note: '제작 알인턴 · 업로드 밍사원' },
-  { time: '13:30', min: 810,  dur: 30, title: '블로그 이웃·댓글 소통 ②', owners: ['staff5'], note: '오후 이웃·댓글 답방' },
-  { time: '13:59', min: 839,  dur: 15, title: '네이버페이 출석체크', owners: ['staff5'], note: '일일 포인트 적립' },
+  { time: '13:30', min: 810,  dur: 30, title: '블로그 이웃·댓글 소통 ②', owners: ['maeng'], note: '오후 이웃·댓글 답방 (맹대리 백업)' },
+  { time: '13:59', min: 839,  dur: 15, title: '네이버페이 브랜드뽑기 (출석 앱 전용)', owners: ['maeng'], note: '웹 브랜드뽑기 대행 · Npay 출석은 대장님 앱 직접' },
   { time: '14:00', min: 840,  dur: 30, title: '더시에나·골프존 인수 뉴스 ②', owners: ['staff5'], note: '주요 기사 확인·공유' },
-  { time: '15:00', min: 900,  dur: 60, title: '유튜브 롱폼 발행', owners: ['daeng'], note: '롱폼 영상·썸네일 업로드' },
-  { time: '16:30', min: 990,  dur: 30, title: '블로그 이웃·댓글 소통 ③', owners: ['staff5'], note: '오후 2차 이웃·댓글 답방' },
-  { time: '18:00', min: 1080, dur: 60, title: '신입 캐디 쇼츠·릴스·틱톡 동시 업로드', owners: ['daeng', 'staff4', 'staff5'], note: '유튜브 댕주임 · 인스타 밍사원 · 틱톡 알인턴' },
+  { time: '15:00', min: 900,  dur: 60, title: '유튜브 롱폼 발행 (장비·핫이슈)', owners: ['daeng'], note: '롱폼 업로드 댕주임 · 고조회수 틱톡 변환 알인턴 검토' },
+  { time: '16:30', min: 990,  dur: 30, title: '블로그 이웃·댓글 소통 ③', owners: ['maeng'], note: '오후 2차 이웃·댓글 답방 (맹대리 백업)' },
+  { time: '18:00', min: 1080, dur: 60, title: '신입 캐디 쇼츠·릴스·틱톡 동시 업로드', owners: ['daeng', 'staff4', 'staff5'], note: '17:00 제작(댕주임) · 유튜브 댕주임 · 인스타 밍사원 · 틱톡 알인턴' },
   { time: '19:00', min: 1140, dur: 30, title: '더시에나·골프존 인수 뉴스 ③', owners: ['staff5'], note: '저녁 뉴스 마감 확인' },
-  { time: '20:30', min: 1230, dur: 30, title: '블로그 이웃·댓글 소통 ④', owners: ['staff5'], note: '저녁 이웃·댓글 답방' },
+  { time: '20:30', min: 1230, dur: 30, title: '블로그 이웃·댓글 소통 ④', owners: ['maeng'], note: '저녁 이웃·댓글 답방 (맹대리 백업)' },
   { time: '21:00', min: 1260, dur: 60, title: '임원 비서실 회의 · SNS 대시보드 검수', owners: ['maeng', 'staff4'], note: '고문단 의견 정리 → 노션 반영' },
   { time: '22:00', min: 1320, dur: 60, title: '비서실 일지 마감', owners: ['staff4'], note: '비서실 일일 일지·작업 정리' },
 ];
