@@ -1,0 +1,144 @@
+"""database.rules.json 동작 검증 — 실제 룰 텍스트를 평가기에 물려 시나리오 전체를 돌린다.
+한계: 조상 경로의 .validate(이 초안에는 없음)와 다중 경로 update는 재현하지 않는다.
+"""
+import json
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[2]
+from rtdb_rules import eval_expr
+
+RULES = json.load(open(ROOT / "database.rules.json"))["rules"]
+
+U = {
+    "owner": "Dn2QuQ2arhceC2vmUWqYPNgAJRt1",
+    "maeng": "eyQJxnzg08Q9r9ZSvc9V2A9rT3I2",
+    "daeng": "T7yekCzoS0XdzPjhndgjvBzkoaq2",
+    "ming": "jovek8v2lPZDaZMyTw6TFPlItRu2",
+    "al": "YWUWAAIRThgq6ugCH5mjEdFFohB2",
+    "stranger": "AAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+}
+
+
+def chain(path):
+    """경로상 (룰노드, 매칭키) 목록. $키는 임의 세그먼트와 매칭."""
+    out = [(RULES, "")]
+    cur = RULES
+    for seg in path.split("/"):
+        if not isinstance(cur, dict):
+            break
+        key = seg if seg in cur else next((k for k in cur if k.startswith("$")), seg)
+        cur = cur.get(key)
+        if cur is None:
+            break
+        out.append((cur, key))
+    return out
+
+
+def can_write(path, new_data, old_data, uid):
+    for node, _ in chain(path):
+        if isinstance(node, dict) and ".write" in node:
+            if eval_expr(node[".write"], new_data, old_data, uid) is True:
+                return True
+    return False
+
+
+def valid(path, new_data, old_data, uid):
+    deepest = None
+    for node, _ in chain(path):
+        if isinstance(node, dict) and ".validate" in node:
+            deepest = node[".validate"]
+    if deepest is None:
+        return True
+    return eval_expr(deepest, new_data, old_data, uid) is True
+
+
+def allowed(path, new_data, old_data, uid):
+    if not can_write(path, new_data, old_data, uid):
+        return False
+    if new_data is None:
+        return True
+    return valid(path, new_data, old_data, uid)
+
+
+M = "office/channels/command/messages/-Ptest"
+F = "office/files/-Ptestfile"
+
+
+def msg(**kw):
+    base = {"senderId": "maeng", "senderName": "맹대리", "text": "안녕", "ts": 1796343000000}
+    base.update(kw)
+    return {k: v for k, v in base.items() if v is not None}
+
+
+CASES = [
+    ("대장님 정상 발신", M, msg(senderId="daejangnim", senderName="대장님"), None, "owner", True),
+    ("대장님이 맹대리 사칭", M, msg(senderId="maeng"), None, "owner", False),
+    ("맹대리 정상 발신", M, msg(), None, "maeng", True),
+    ("맹대리 → 고문 대리 발신(onBehalfOf)", M, msg(senderId="gu", senderName="잼이사", onBehalfOf="maeng"), None, "maeng", True),
+    ("맹대리가 밍사원 사칭", M, msg(senderId="staff4", senderName="밍사원"), None, "maeng", False),
+    ("댕주임 정상 발신", M, msg(senderId="daeng", senderName="댕주임"), None, "daeng", True),
+    ("댕주임이 맹대리 사칭", M, msg(senderId="maeng"), None, "daeng", False),
+    ("밍사원 정상 발신", M, msg(senderId="staff4", senderName="밍사원"), None, "ming", True),
+    ("밍사원 → 고문 대리 발신", M, msg(senderId="keugo", senderName="클고문"), None, "ming", True),
+    ("알인턴(staff5) 정상 발신", M, msg(senderId="staff5", senderName="알인턴"), None, "al", True),
+    ("알인턴 → 잼이사 대리 발신", M, msg(senderId="gu", senderName="잼이사"), None, "al", True),
+    ("알인턴이 대장님 사칭", M, msg(senderId="daejangnim", senderName="대장님"), None, "al", False),
+    ("알인턴이 맹대리 사칭", M, msg(senderId="maeng"), None, "al", False),
+    ("외부(비허용) 계정 발신", M, msg(), None, "stranger", False),
+    ("ts 누락", M, msg(ts=None), None, "maeng", False),
+    ("senderName 누락", M, msg(senderName=None), None, "maeng", False),
+    ("senderName 빈 문자열", M, msg(senderName=""), None, "maeng", False),
+    ("사진만 있는 글", M, {"senderId": "maeng", "senderName": "맹대리", "img": "data:image/jpeg;base64,AAA", "ts": 1796343000000}, None, "maeng", True),
+    ("본문 없는 글", M, {"senderId": "maeng", "senderName": "맹대리", "ts": 1796343000000}, None, "maeng", False),
+    ("ts가 문자열", M, msg(ts="1796343000000"), None, "maeng", False),
+    ("ack PATCH (대장님 글, 밍사원)", M, {**msg(senderId="daejangnim", senderName="대장님"), "ack": "완료"}, msg(senderId="daejangnim", senderName="대장님"), "ming", True),
+    ("ack PATCH (레거시 글, senderName 없음)", M, {"senderId": "daeng", "text": "x", "ts": 1796000000000, "ack": "완료"}, {"senderId": "daeng", "text": "x", "ts": 1796000000000}, "ming", True),
+    ("미상 글 복구(senderId 없던 글)", M, {"senderId": "maeng", "senderName": "맹대리", "text": "x", "ts": 1796342862606}, {"text": "x", "ts": 1796342862606}, "ming", True),
+    ("남의 글 senderId 변조", M, {"senderId": "daeng", "senderName": "댕주임", "text": "x", "ts": 1796342862606}, {"senderId": "maeng", "senderName": "맹대리", "text": "x", "ts": 1796342862606}, "ming", False),
+    ("글 삭제", M, None, msg(), "maeng", True),
+    # P0 A 1단계 — 사진·첨부 본문 분리(office/files/{id}) 및 photos/attachments 참조
+    ("사진 참조만 있는 글(photos)", M, {"senderId": "maeng", "senderName": "맹대리", "text": "", "ts": 1796343000000, "photos": [{"id": "-Pphoto1", "w": 800, "h": 600, "bytes": 118412, "mime": "image/jpeg"}]}, None, "maeng", True),
+    ("사진 참조 글(text 없음)", M, {"senderId": "maeng", "senderName": "맹대리", "ts": 1796343000000, "photos": [{"id": "-Pphoto1"}]}, None, "maeng", True),
+    ("첨부 참조만 있는 글(attachments)", M, {"senderId": "maeng", "senderName": "맹대리", "text": "", "ts": 1796343000000, "attachments": [{"id": "-Pfile1", "name": "마감자료.pdf", "bytes": 812344, "mime": "application/pdf"}]}, None, "maeng", True),
+    ("사진 본문 저장(files)", F, {"data": "data:image/jpeg;base64,AAA", "by": "staff4", "ts": 1796343000000, "mime": "image/jpeg", "bytes": 3}, None, "ming", True),
+    ("사진 본문 data 누락", F, {"by": "staff4", "ts": 1796343000000}, None, "ming", False),
+    ("사진 본문 data 빈 값", F, {"data": "", "by": "staff4", "ts": 1796343000000}, None, "ming", False),
+    ("사진 본문 by 누락", F, {"data": "data:image/jpeg;base64,AAA", "ts": 1796343000000}, None, "ming", False),
+    ("사진 본문 ts 문자열", F, {"data": "data:image/jpeg;base64,AAA", "by": "staff4", "ts": "1796343000000"}, None, "ming", False),
+    ("사진 본문 삭제", F, None, {"data": "data:image/jpeg;base64,AAA", "by": "staff4", "ts": 1796343000000}, "ming", True),
+    ("사진 본문 재기록(기존 노드 존재)", F, {"data": "data:image/jpeg;base64,BBB", "by": "staff4", "ts": 1796343000001}, {"data": "data:image/jpeg;base64,AAA", "by": "staff4", "ts": 1796343000000}, "ming", True),
+    ("외부 계정 사진 본문 저장", F, {"data": "data:image/jpeg;base64,AAA", "by": "staff4", "ts": 1796343000000}, None, "stranger", False),
+    ("작업 등록 정상", "office/tasks/-Ptest", {"title": "t", "assignee": "maeng", "status": "waiting", "ts": 1}, None, "maeng", True),
+    ("작업 등록 status 오류", "office/tasks/-Ptest", {"title": "t", "assignee": "maeng", "status": "진행 중", "ts": 1}, None, "maeng", False),
+    ("작업 상태 변경(기존)", "office/tasks/-Ptest", {"title": "t", "assignee": "maeng", "status": "done", "ts": 1}, {"title": "t", "assignee": "maeng", "status": "waiting", "ts": 1}, "ming", True),
+    ("작업 등록 ts 없이(허용)", "office/tasks/-Ptest", {"title": "t", "assignee": "maeng", "status": "waiting"}, None, "maeng", True),
+    ("작업 등록 title 없음", "office/tasks/-Ptest", {"assignee": "maeng", "status": "waiting"}, None, "maeng", False),
+    ("자료함 등록", "office/library/-Ptest", {"title": "x", "url": "", "by": "daejangnim", "ts": 1}, None, "ming", True),
+    ("자료함 등록(title 없음)", "office/library/-Ptest", {"url": "x", "by": "daejangnim", "ts": 1}, None, "ming", False),
+    ("멤버 상태 변경", "office/members/maeng", {"status": "작업 중", "lastSeen": 1}, {"status": "대기 중"}, "ming", True),
+    ("한도 상태 변경", "office/limits/maeng", {"state": "퇴근", "updatedAt": 1}, {"state": "출근"}, "ming", True),
+    ("heartbeat", "office/heartbeat", {"ts": 1, "by": "staff4"}, None, "ming", True),
+    ("heartbeat by 누락", "office/heartbeat", {"ts": 1}, None, "ming", False),
+    ("claims 선점", "office/claims/-Ptest", {"owner": "staff4", "at": 1}, None, "ming", True),
+    ("pushSubs 등록", "office/pushSubs/abc", {"endpoint": "https://x", "keys": {}, "updatedAt": 1}, None, "owner", True),
+    ("pushSubs endpoint 누락", "office/pushSubs/abc", {"keys": {}}, None, "owner", False),
+    ("briefing 갱신", "office/briefing", {"doneSummary": "a", "updatedAt": 1}, None, "ming", True),
+    ("snsStats 갱신", "office/snsStats", {"instagram": {"followers": 5}, "updatedAt": 1}, None, "ming", True),
+    ("privateSales 읽기(밍)", "privateSales/golfzon", None, {"k": 1}, "ming", False),
+    ("privateSales 쓰기(맹)", "privateSales/golfzon", {"k": 1}, None, "maeng", True),
+    ("privateSales 쓰기(밍)", "privateSales/golfzon", {"k": 1}, None, "ming", False),
+]
+
+fails = 0
+for desc, path, new_data, old_data, uid_key, expect in CASES:
+    uid = U[uid_key]
+    if path.startswith("privateSales"):
+        node = RULES["privateSales"]
+        expr = node[".read"] if new_data is None else node[".write"]
+        got = eval_expr(expr, new_data, old_data, uid) is True
+    else:
+        got = allowed(path, new_data, old_data, uid)
+    ok = got == expect
+    fails += 0 if ok else 1
+    print(("PASS " if ok else "FAIL ") + desc + f"  (기대 {expect}, 실제 {got})")
+
+print(f"\n총 {len(CASES)}건 중 실패 {fails}건")

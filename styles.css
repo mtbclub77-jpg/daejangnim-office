@@ -888,6 +888,10 @@ button{cursor:pointer;border:0;background:none}
   background:rgba(22,32,54,.45);
 }
 .m-img{display:block;max-width:220px;max-height:220px;border-radius:10px;cursor:pointer;object-fit:cover}
+/* P0 A 1단계 — 지연 로딩 자리(office/files/{id}를 받기 전) */
+.m-img.is-lazy{min-width:120px;min-height:90px;background:linear-gradient(135deg,#1a2233,#232f45);color:transparent}
+.m-img.is-loading{opacity:.75}
+.m-img.is-broken{min-width:120px;min-height:60px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;font-size:11px;line-height:1.3;color:#fca5a5;background:#2a1d24;cursor:default}
 .m-imgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:280px;margin-bottom:4px}
 .m-imgs .m-img{width:100%;max-width:none;height:112px;max-height:none}
 .reply-preview{

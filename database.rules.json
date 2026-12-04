@@ -1,0 +1,86 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "office": {
+      ".read": "auth != null && (auth.uid === 'Dn2QuQ2arhceC2vmUWqYPNgAJRt1' || auth.uid === 'eyQJxnzg08Q9r9ZSvc9V2A9rT3I2' || auth.uid === 'T7yekCzoS0XdzPjhndgjvBzkoaq2' || auth.uid === 'jovek8v2lPZDaZMyTw6TFPlItRu2' || auth.uid === 'YWUWAAIRThgq6ugCH5mjEdFFohB2')",
+      ".write": "auth != null && (auth.uid === 'Dn2QuQ2arhceC2vmUWqYPNgAJRt1' || auth.uid === 'eyQJxnzg08Q9r9ZSvc9V2A9rT3I2' || auth.uid === 'T7yekCzoS0XdzPjhndgjvBzkoaq2' || auth.uid === 'jovek8v2lPZDaZMyTw6TFPlItRu2' || auth.uid === 'YWUWAAIRThgq6ugCH5mjEdFFohB2')",
+
+      "channels": {
+        "$channel": {
+          "messages": {
+            "$msg": {
+              ".validate": "!data.exists() ? (newData.hasChildren(['senderId','senderName','ts']) && newData.child('senderId').isString() && newData.child('senderName').isString() && newData.child('senderName').val() != '' && newData.child('ts').isNumber() && newData.child('ts').val() > 1600000000000 && (newData.child('text').isString() || newData.child('img').exists() || newData.child('imgs').exists() || newData.child('file').exists() || newData.child('photos').exists() || newData.child('attachments').exists()) && (((auth.uid === 'Dn2QuQ2arhceC2vmUWqYPNgAJRt1') && (newData.child('senderId').val() === 'daejangnim')) || ((auth.uid === 'eyQJxnzg08Q9r9ZSvc9V2A9rT3I2') && (newData.child('senderId').val().matches(/^(maeng|gu|jigo|keugo)$/))) || ((auth.uid === 'T7yekCzoS0XdzPjhndgjvBzkoaq2') && (newData.child('senderId').val().matches(/^(daeng|gu|jigo|keugo)$/))) || ((auth.uid === 'jovek8v2lPZDaZMyTw6TFPlItRu2') && (newData.child('senderId').val().matches(/^(staff4|gu|jigo|keugo)$/))) || ((auth.uid === 'YWUWAAIRThgq6ugCH5mjEdFFohB2') && (newData.child('senderId').val().matches(/^(staff5|gu|jigo|keugo)$/))))) : ((newData.child('senderId').val() === data.child('senderId').val() || !data.child('senderId').exists()) && (!newData.child('ts').exists() || newData.child('ts').isNumber()))"
+            }
+          }
+        }
+      },
+
+      "files": {
+        "$id": {
+          ".validate": "!data.exists() ? (newData.hasChildren(['data','by','ts']) && newData.child('data').isString() && newData.child('data').val() != '' && newData.child('by').isString() && newData.child('ts').isNumber() && newData.child('ts').val() > 1600000000000) : true"
+        }
+      },
+
+      "tasks": {
+        "$task": {
+          ".validate": "!data.exists() ? (newData.child('title').isString() && newData.child('title').val() != '' && newData.child('status').val().matches(/^(doing|waiting|done)$/) && (!newData.child('assignee').exists() || newData.child('assignee').isString()) && (!newData.child('ts').exists() || newData.child('ts').isNumber())) : true"
+        }
+      },
+
+      "library": {
+        "$item": {
+          ".validate": "!data.exists() ? (newData.child('title').isString() && newData.child('title').val() != '') : true"
+        }
+      },
+
+      "memos": {
+        "$memo": {
+          ".validate": "!data.exists() ? (newData.hasChildren(['text','by','ts']) && newData.child('text').isString() && newData.child('ts').isNumber()) : true"
+        }
+      },
+
+      "members": {
+        "$mid": {
+          ".validate": "!newData.exists() || !newData.child('status').exists() || newData.child('status').isString()"
+        }
+      },
+
+      "limits": {
+        "$mid": {
+          ".validate": "!newData.exists() || !newData.child('state').exists() || newData.child('state').isString()"
+        }
+      },
+
+      "briefing": {
+        ".validate": "!newData.exists() || !newData.child('updatedAt').exists() || newData.child('updatedAt').isNumber()"
+      },
+
+      "snsStats": {
+        ".validate": "!newData.exists() || !newData.child('updatedAt').exists() || newData.child('updatedAt').isNumber()"
+      },
+
+      "pushSubs": {
+        "$key": {
+          ".validate": "!newData.exists() || (newData.child('endpoint').isString() && newData.child('endpoint').val() != '' && (!newData.child('updatedAt').exists() || newData.child('updatedAt').isNumber()))"
+        }
+      },
+
+      "claims": {
+        "$msgKey": {
+          ".validate": "!newData.exists() || (newData.child('owner').isString() && newData.child('at').isNumber())"
+        }
+      },
+
+      "heartbeat": {
+        ".validate": "newData.child('ts').isNumber() && newData.child('by').isString()"
+      }
+    },
+
+    "privateSales": {
+      ".read": "auth != null && auth.uid === 'Dn2QuQ2arhceC2vmUWqYPNgAJRt1'",
+      ".write": "auth != null && (auth.uid === 'Dn2QuQ2arhceC2vmUWqYPNgAJRt1' || auth.uid === 'eyQJxnzg08Q9r9ZSvc9V2A9rT3I2')"
+    }
+  }
+}

@@ -55,16 +55,43 @@ DB 연결이 실패하면 자동으로 **기기 저장 모드**(localStorage)로
    - 좌표는 `index.html`의 평면도(`viewBox 0 0 400 400`) 기준 백분율입니다. 새 책상을 그리려면 SVG에 `rect`를 하나 더 그립니다.
 3. 작업실·비서현황·AI한도·발신자 칩은 `MEMBERS`를 읽어 자동으로 늘어납니다
 
-## 보안 규칙 (현재)
+## 보안 규칙
 
-`office` 경로만 공개 읽기/쓰기, 나머지는 차단입니다.
+저장소가 규칙의 기준이다. 콘솔 수동 편집은 이력·롤백이 없어서 2026-12-04부터 파일로 관리한다.
 
-```json
-{ "rules": { ".read": false, ".write": false, "office": { ".read": true, ".write": true } } }
+| 파일 | 용도 |
+|---|---|
+| `database.rules.json` | **검증 초안** — 배포 전 `ts`·`senderId`·`senderName` 강제와 계정별 명의 제한을 추가한 판 |
+| `rules/production-2026-12-04.json` | 2026-12-04 시점 **운영 콘솔 원문**(되돌림용 기준) |
+| `firebase.json` · `.firebaserc` | CLI 배포 설정 |
+
+```bash
+firebase deploy --only database --project daejangnim-office
 ```
 
-주소를 아는 사람은 누구나 읽고 쓸 수 있으므로, 링크는 가족·비서에게만 공유하세요.
-더 잠그려면 Firebase 콘솔 → Authentication에서 로그인 수단을 켜고 규칙을 `auth != null`로 바꾸면 됩니다.
+- 접근은 Firebase Auth 계정 5개(대장님·맹대리·댕주임·밍사원·알인턴) UID로만 열린다. 무인증은 401.
+- `privateSales`는 대장님만 읽고, 대장님·맹대리가 쓴다.
+- 전수 대조·검증 결과는 [docs/p0c-payload-audit.md](docs/p0c-payload-audit.md), 사진 분리안은 [docs/p0a-photo-storage.md](docs/p0a-photo-storage.md).
+- 배포 전 검증: `python3 tools/rules-check/rules_test.py`
+
+## 사진·첨부 저장 (v158.8 — P0 A 1단계)
+
+사진·첨부 본문(Base64)은 메시지에 넣지 않고 `office/files/{id}`에 따로 둔다. 메시지에는 참조만 실려
+최근 50건·안드로이드 15초 폴링이 사진 바이트를 다시 내려받지 않는다.
+
+```jsonc
+// channels/{ch}/messages/{key}
+{ "senderId": "staff4", "senderName": "밍사원", "text": "현장 사진", "ts": 1796343000000,
+  "photos": [{ "id": "-P7yNew1", "w": 800, "h": 600, "bytes": 118412, "mime": "image/jpeg" }],
+  "attachments": [{ "id": "-P7yNew2", "name": "마감자료.pdf", "bytes": 81234, "mime": "application/pdf" }] }
+
+// office/files/{id}
+{ "data": "data:image/jpeg;base64,...", "mime": "image/jpeg", "bytes": 118412, "by": "staff4", "ts": 1796343000000 }
+```
+
+- 화면에 보이는 사진만 `office/files/{id}`에서 지연 로딩한다(`IntersectionObserver` · 누르면 즉시 로드 후 확대).
+- **기존 글의 `img`/`imgs`/`file.data`는 그대로 렌더** — 과거 사진 마이그레이션은 하지 않았다.
+- 사진은 긴 변 800px·JPEG 0.68로 압축, 10MB 초과 파일은 첨부 차단.
 
 검색 노출을 막기 위해 `robots.txt`와 `<meta name="robots" content="noindex">`를 넣어 두었습니다.
 
@@ -73,6 +100,8 @@ DB 연결이 실패하면 자동으로 **기기 저장 모드**(localStorage)로
 GitHub Pages는 파일을 몇 분간 캐시합니다. `index.html`의 `?v28` 값(styles.css·app.js·store.js·firebase-config.js)을 `?v29`처럼 올려서 푸시하면 폰에서도 바로 새 화면이 뜹니다.
 
 ## 변경 이력
+
+- v158.8 (2026-12-04): **P0 A 1단계** — 사진·첨부 본문을 `office/files/{id}`로 분리하고 메시지에는 `photos`/`attachments` 참조만 저장 · 보이는 사진만 지연 로딩(IntersectionObserver, 탭 시 즉시) · 레거시 `img`/`imgs`/`file` 렌더 유지 · 사진 압축 800px/0.68 · 10MB 초과 첨부 차단 · 규칙에 `office/files/$id` 검증 추가(시나리오 55건)
 
 - v158 (2026-12-02): 알인턴(`staff5`) 테두리·아바타 **빨간색 복원** — `accent:'red'`·아바타 링 `#ef4444`·PC 팔레트 `ring:#ef4444 / bg:#1e1b24 / shirt:#b91c1c`·`.mcard-av[data-accent="red"]` 추가 (핑크 없음, `sky` 규칙은 유지)
 

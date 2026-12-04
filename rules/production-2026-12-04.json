@@ -1,0 +1,14 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "office": {
+      ".read": "auth != null && (auth.uid === 'Dn2QuQ2arhceC2vmUWqYPNgAJRt1' || auth.uid === 'eyQJxnzg08Q9r9ZSvc9V2A9rT3I2' || auth.uid === 'T7yekCzoS0XdzPjhndgjvBzkoaq2' || auth.uid === 'jovek8v2lPZDaZMyTw6TFPlItRu2' || auth.uid === 'YWUWAAIRThgq6ugCH5mjEdFFohB2')",
+      ".write": "auth != null && (auth.uid === 'Dn2QuQ2arhceC2vmUWqYPNgAJRt1' || auth.uid === 'eyQJxnzg08Q9r9ZSvc9V2A9rT3I2' || auth.uid === 'T7yekCzoS0XdzPjhndgjvBzkoaq2' || auth.uid === 'jovek8v2lPZDaZMyTw6TFPlItRu2' || auth.uid === 'YWUWAAIRThgq6ugCH5mjEdFFohB2')"
+    },
+    "privateSales": {
+      ".read": "auth != null && auth.uid === 'Dn2QuQ2arhceC2vmUWqYPNgAJRt1'",
+      ".write": "auth != null && (auth.uid === 'Dn2QuQ2arhceC2vmUWqYPNgAJRt1' || auth.uid === 'eyQJxnzg08Q9r9ZSvc9V2A9rT3I2')"
+    }
+  }
+}
