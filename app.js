@@ -636,9 +636,8 @@ function msgHtml(m) {
   const legacyImgs = Array.isArray(m.imgs) && m.imgs.length ? m.imgs : (m.img ? [m.img] : []);
   const mediaItems = legacyImgs.map(src => `<img class="m-img" src="${esc(src)}" alt="첨부 사진" loading="lazy">`);
   photoRefs.forEach(p => {
-    const cached = fileCache.get(p.id);
-    const src = cached && cached.data ? ` src="${esc(cached.data)}" data-loaded="1"` : '';
-    mediaItems.push(`<img class="m-img${src ? '' : ' is-lazy'}"${src}${photoBoxAttrs(p)} data-photo-id="${esc(p.id)}" alt="첨부 사진" loading="lazy">`);
+    // 본문(Base64)은 HTML에 넣지 않는다 — renderChat 직후 hydratePhoto가 캐시/서버에서 받아 src로 붙인다
+    mediaItems.push(`<img class="m-img is-lazy"${photoBoxAttrs(p)} data-photo-id="${esc(p.id)}" alt="첨부 사진" loading="lazy">`);
   });
   const imgHtml = mediaItems.length > 1
     ? `<div class="m-imgs">${mediaItems.join('')}</div>`
