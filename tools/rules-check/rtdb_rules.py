@@ -1,4 +1,7 @@
-"""RTDB Rules expression evaluator (subset used by daejangnim-office database.rules.json)."""
+"""RTDB Rules expression evaluator (subset used by daejangnim-office database.rules.json).
+
+지원: child/val/exists/isString/isNumber/hasChildren/matches/length(문자열 길이) · 비교/논리/삼항 · auth.uid
+"""
 import re
 
 TOKEN_RE = re.compile(r"""
@@ -168,6 +171,7 @@ class Parser:
             self.eat("("); self.eat(")")
         val = obj.d if is_node else obj
         if name == "val": return Node(val)
+        if name == "length": return len(val) if isinstance(val, str) else None
         if name == "exists": return val is not None
         if name == "isString": return isinstance(val, str)
         if name == "isNumber": return isinstance(val, (int, float)) and not isinstance(val, bool)

@@ -62,6 +62,12 @@ def allowed(path, new_data, old_data, uid):
 M = "office/channels/command/messages/-Ptest"
 F = "office/files/-Ptestfile"
 
+# data 크기 상한 경계값 — 헤더 22자 + Base64 본문
+_HDR = "data:image/png;base64,"
+FILE_MAX_OK = _HDR + "A" * (14000000 - len(_HDR))
+FILE_MAX_OVER = _HDR + "A" * (14000001 - len(_HDR))
+assert len(FILE_MAX_OK) == 14000000 and len(FILE_MAX_OVER) == 14000001
+
 
 def msg(**kw):
     base = {"senderId": "maeng", "senderName": "맹대리", "text": "안녕", "ts": 1796343000000}
@@ -107,6 +113,22 @@ CASES = [
     ("사진 본문 삭제", F, None, {"data": "data:image/jpeg;base64,AAA", "by": "staff4", "ts": 1796343000000}, "ming", True),
     ("사진 본문 재기록(기존 노드 존재)", F, {"data": "data:image/jpeg;base64,BBB", "by": "staff4", "ts": 1796343000001}, {"data": "data:image/jpeg;base64,AAA", "by": "staff4", "ts": 1796343000000}, "ming", True),
     ("외부 계정 사진 본문 저장", F, {"data": "data:image/jpeg;base64,AAA", "by": "staff4", "ts": 1796343000000}, None, "stranger", False),
+    # P0 후속 보강 — files data 크기 상한(14,000,000자)·data URL 형식·mime 허용 목록
+    ("본문 저장(pdf 첨부)", F, {"data": "data:application/pdf;base64,JVBERi0xLjQK", "mime": "application/pdf", "by": "staff4", "ts": 1796343000000}, None, "ming", True),
+    ("본문 저장(xlsx 첨부)", F, {"data": "data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,UEsDBBQ=", "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "by": "staff4", "ts": 1796343000000}, None, "ming", True),
+    ("본문 저장(한글 hwp 첨부)", F, {"data": "data:application/x-hwp;base64,SEND", "mime": "application/x-hwp", "by": "staff4", "ts": 1796343000000}, None, "ming", True),
+    ("본문 저장(종류 미상 → octet-stream)", F, {"data": "data:application/octet-stream;base64,AAECAwQ=", "mime": "application/octet-stream", "by": "staff4", "ts": 1796343000000}, None, "ming", True),
+    ("본문 저장(상한 경계 14,000,000자)", F, {"data": FILE_MAX_OK, "mime": "image/png", "by": "staff4", "ts": 1796343000000}, None, "ming", True),
+    ("본문 저장(상한 초과 14,000,001자)", F, {"data": FILE_MAX_OVER, "mime": "image/png", "by": "staff4", "ts": 1796343000000}, None, "ming", False),
+    ("본문 저장(mime 비허용 text/html)", F, {"data": "data:text/html;base64,PGI+eDwvYj4=", "mime": "text/html", "by": "staff4", "ts": 1796343000000}, None, "ming", False),
+    ("본문 저장(mime 비허용 application/javascript)", F, {"data": "data:application/javascript;base64,YWxlcnQoMSk=", "mime": "application/javascript", "by": "staff4", "ts": 1796343000000}, None, "ming", False),
+    ("본문 저장(mime 비허용 application/x-msdownload)", F, {"data": "data:application/octet-stream;base64,TVqQ", "mime": "application/x-msdownload", "by": "staff4", "ts": 1796343000000}, None, "ming", False),
+    ("본문 저장(신규인데 mime 누락)", F, {"data": "data:image/jpeg;base64,AAA", "by": "staff4", "ts": 1796343000000}, None, "ming", False),
+    ("본문 갱신(기존 노드·mime 없는 레코드 유지)", F, {"data": "data:image/jpeg;base64,AAA", "by": "staff4", "ts": 1796343000000}, {"data": "data:image/jpeg;base64,AAA", "by": "staff4", "ts": 1796343000000}, "ming", True),
+    ("본문 저장(data가 data URL 형식 아님)", F, {"data": "javascript:alert(1)", "mime": "image/png", "by": "staff4", "ts": 1796343000000}, None, "ming", False),
+    ("본문 저장(data 헤더 mime 비허용 text/html)", F, {"data": "data:text/html;base64,PGI+eDwvYj4=", "mime": "image/png", "by": "staff4", "ts": 1796343000000}, None, "ming", False),
+    ("본문 저장(base64 아닌 data URL)", F, {"data": "data:image/png,plain", "mime": "image/png", "by": "staff4", "ts": 1796343000000}, None, "ming", False),
+    ("본문 저장(by 빈 문자열)", F, {"data": "data:image/jpeg;base64,AAA", "mime": "image/jpeg", "by": "", "ts": 1796343000000}, None, "ming", False),
     ("작업 등록 정상", "office/tasks/-Ptest", {"title": "t", "assignee": "maeng", "status": "waiting", "ts": 1}, None, "maeng", True),
     ("작업 등록 status 오류", "office/tasks/-Ptest", {"title": "t", "assignee": "maeng", "status": "진행 중", "ts": 1}, None, "maeng", False),
     ("작업 상태 변경(기존)", "office/tasks/-Ptest", {"title": "t", "assignee": "maeng", "status": "done", "ts": 1}, {"title": "t", "assignee": "maeng", "status": "waiting", "ts": 1}, "ming", True),

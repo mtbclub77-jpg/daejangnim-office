@@ -57,7 +57,7 @@
 | 13 | `schedules/{id}` | 비서 스크립트 | 배열(문자열 목록) | 6명 | 검증 없음(배열 형태 자유) |
 | 14 | `meta` | store.js `ensureSeed()`(최초 1회) | `createdAt`,`seeded`,`version`,`legacyMigratedV24/V17` | 5 | 검증 없음 |
 | — | `messages/sns`, `rooms/command/messages` | **쓰기 없음(레거시)** | 옛 스키마(`from`,`name`,`role`,`at`) | 2 | 읽기만, 쓰기 코드 없음 |
-| 15 | `files/{id}` | 웹앱 `sendMessage()`(v158.8, 사진·첨부 본문) | `data`,`mime`,`bytes`,`by`,`ts`,`name?` | 신규 | **검증(생성)**: `data`(비어있지 않은 문자열)·`by`·`ts` 필수 |
+| 15 | `files/{id}` | 웹앱 `sendMessage()`(v158.8, 사진·첨부 본문) | `data`,`mime`,`bytes`,`by`,`ts`,`name?` | 신규 | **검증(생성)**: `data`(문자열·`data:<mime>;base64,…` 형식·14,000,000자 이하)·`by`·`ts` 필수, `mime` 허용 목록(둘 다 v158.8 후속 보강) |
 | 16 | `privateSales/golfzon` (office 밖) | 맹대리(매출 입력), 앱은 읽기 | 월별 매출 | — | 대장님 읽기 / 대장님·맹대리 쓰기 (현행 유지) |
 
 읽기 경로(참고): 웹앱 `members`,`tasks`,`library`,`snsStats`,`schedules`,`heartbeat`,`briefing`,`channels/{ch}/messages`(최근 50), `privateSales`(대장님만) / 감시 `channels/*/messages`(증분), `tasks`(최근 15), `claims` / 푸시 `pushSubs` / 안드로이드 `channels/{command,updates,sns}/messages`(최근 5, 15초).

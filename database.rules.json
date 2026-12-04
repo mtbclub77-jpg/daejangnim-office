@@ -19,7 +19,7 @@
 
       "files": {
         "$id": {
-          ".validate": "!data.exists() ? (newData.hasChildren(['data','by','ts']) && newData.child('data').isString() && newData.child('data').val() != '' && newData.child('by').isString() && newData.child('ts').isNumber() && newData.child('ts').val() > 1600000000000) : true"
+          ".validate": "newData.hasChildren(['data','by','ts']) && newData.child('data').isString() && newData.child('data').val().length <= 14000000 && newData.child('data').val().matches(/^data:(image\\/(jpeg|png|webp|gif|bmp|heic|heif|svg\\+xml)|audio\\/(mpeg|mp4|ogg|wav|x-wav|aac|flac|webm)|video\\/(mp4|quicktime|webm|x-msvideo|3gpp)|text\\/(plain|csv|tab-separated-values|markdown)|application\\/(pdf|zip|x-zip-compressed|x-hwp|haansofthwp|json|msword|rtf|octet-stream|vnd\\.(ms-excel|ms-powerpoint|openxmlformats-officedocument\\.[a-z0-9.+-]+)));base64,[A-Za-z0-9+\\/=]+$/) && newData.child('by').isString() && newData.child('by').val() != '' && newData.child('ts').isNumber() && newData.child('ts').val() > 1600000000000 && (!newData.child('mime').exists() || newData.child('mime').val().matches(/^(image\\/(jpeg|png|webp|gif|bmp|heic|heif|svg\\+xml)|audio\\/(mpeg|mp4|ogg|wav|x-wav|aac|flac|webm)|video\\/(mp4|quicktime|webm|x-msvideo|3gpp)|text\\/(plain|csv|tab-separated-values|markdown)|application\\/(pdf|zip|x-zip-compressed|x-hwp|haansofthwp|json|msword|rtf|octet-stream|vnd\\.(ms-excel|ms-powerpoint|openxmlformats-officedocument\\.[a-z0-9.+-]+)))$/)) && (data.exists() || newData.child('mime').exists())"
         }
       },
 

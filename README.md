@@ -71,8 +71,28 @@ firebase deploy --only database --project daejangnim-office
 
 - 접근은 Firebase Auth 계정 5개(대장님·맹대리·댕주임·밍사원·알인턴) UID로만 열린다. 무인증은 401.
 - `privateSales`는 대장님만 읽고, 대장님·맹대리가 쓴다.
+- `office/files/$id`(사진·첨부 본문)는 생성 시 `data`·`by`·`ts`에 더해 **`data` 길이 상한 14,000,000자**, **`data`가 `data:<mime>;base64,...` 형식**, **`mime` 허용 목록**(이미지·문서·압축·텍스트·음성·영상 계열)을 모두 통과해야 한다.
+  - 상한 근거: 클라이언트 10MB 원본 상한(`app.js` `MAX_FILE_BYTES`) → Base64 4/3 팽창 시 최대 13,981,039자(`data:image/jpeg;base64,` 헤더 포함) → 여유 2만 자를 둔 14,000,000자.
+  - 실제 저장 하한은 RTDB 자체의 문자열 상한(10MB)이 더 빡빡하다. 웹앱은 사진을 긴 변 800px JPEG(0.68)로 압축하고 일반 파일은 1.5MB까지만 받으므로 실제 payload는 2MB 안쪽이다.
+  - 허용 MIME: `image/jpeg·png·webp·gif·bmp·heic·heif·svg+xml`, `application/pdf·zip·x-zip-compressed·x-hwp·haansofthwp·json·msword·rtf·octet-stream·vnd.*`(ms-excel·ms-powerpoint·openxmlformats), `text/plain·csv·tab-separated-values·markdown`, `audio/*` 계열(mpeg·mp4·ogg·wav·x-wav·aac·flac·webm), `video/*` 계열(mp4·quicktime·webm·x-msvideo·3gpp). 목록에 없는 형식이 필요하면 `database.rules.json`과 `tools/rules-check/rules_test.py`를 함께 고친다.
 - 전수 대조·검증 결과는 [docs/p0c-payload-audit.md](docs/p0c-payload-audit.md), 사진 분리안은 [docs/p0a-photo-storage.md](docs/p0a-photo-storage.md).
-- 배포 전 검증: `python3 tools/rules-check/rules_test.py`
+- 배포 전 검증: `python3 tools/rules-check/rules_test.py` (시나리오 70건)
+
+## 배포·규칙 반영 체크리스트 (필수)
+
+웹앱을 배포하거나 `database.rules.json`을 실서버에 반영할 때는 **아래 순서를 지킨다.** 4번은 빠뜨리기 쉬워서 여기 고정한다.
+
+- [ ] 1. `python3 tools/rules-check/rules_test.py` 전건 통과(실패 0건) 확인
+- [ ] 2. `index.html`의 캐시 버전(`?v…`)을 올리고 `app.js`·`store.js`·`styles.css` 변경을 함께 푸시(GitHub Pages 반영 몇 분)
+- [ ] 3. 규칙을 바꿨으면 `firebase deploy --only database --project daejangnim-office` 또는 콘솔 붙여넣기로 **실서버 게시**(맹대리 담당)
+- [ ] 4. **`office/channels/updates/messages`(🛠️ 패치방)에 반영 내역을 게시한다 — 웹앱 배포·규칙 반영 시 필수.** 규격: `senderId`·`senderName`·`senderRole`·`ts`(ms)·`text`. 밍사원은 `senderId:"staff4"`, `senderName:"밍사원"`, `senderRole:"사원"`. 영문 ID를 괄호로 병기하지 않고 한국어 이름만 쓴다.
+- [ ] 5. 게시한 key를 기록(회의·일지 보고에 남긴다)
+
+```jsonc
+// office/channels/updates/messages/{pushKey} — 예
+{ "senderId": "staff4", "senderName": "밍사원", "senderRole": "사원",
+  "ts": 1796387000000, "text": "[12/4 패치 · 밍사원] …" }
+```
 
 ## 사진·첨부 저장 (v158.8 — P0 A 1단계)
 
@@ -100,6 +120,8 @@ firebase deploy --only database --project daejangnim-office
 GitHub Pages는 파일을 몇 분간 캐시합니다. `index.html`의 `?v28` 값(styles.css·app.js·store.js·firebase-config.js)을 `?v29`처럼 올려서 푸시하면 폰에서도 바로 새 화면이 뜹니다.
 
 ## 변경 이력
+
+- v158.8 후속 (2026-12-04): **P0 후속 보강 3건** — `office/files/$id` 검증에 `data` 길이 상한(14,000,000자)·`data` URL 형식·`mime` 허용 목록 추가(기존 노드 갱신은 mime 없이도 통과) · 규칙 시나리오 55 → **70건** · 배포·규칙 반영 시 패치방 게시를 체크리스트로 고정 · 실서버 `office/files` 쓰기·읽기·삭제 테스트 완료
 
 - v158.8 (2026-12-04): **P0 A 1단계** — 사진·첨부 본문을 `office/files/{id}`로 분리하고 메시지에는 `photos`/`attachments` 참조만 저장 · 보이는 사진만 지연 로딩(IntersectionObserver, 탭 시 즉시) · 레거시 `img`/`imgs`/`file` 렌더 유지 · 사진 압축 800px/0.68 · 10MB 초과 첨부 차단 · 규칙에 `office/files/$id` 검증 추가(시나리오 55건)
 
