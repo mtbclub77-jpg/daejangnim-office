@@ -71,12 +71,13 @@ firebase deploy --only database --project daejangnim-office
 
 - 접근은 Firebase Auth 계정 5개(대장님·맹대리·댕주임·밍사원·알인턴) UID로만 열린다. 무인증은 401.
 - `privateSales`는 대장님만 읽고, 대장님·맹대리가 쓴다.
-- `office/files/$id`(사진·첨부 본문)는 생성 시 `data`·`by`·`ts`에 더해 **`data` 길이 상한 14,000,000자**, **`data`가 `data:<mime>;base64,...` 형식**, **`mime` 허용 목록**(이미지·문서·압축·텍스트·음성·영상 계열)을 모두 통과해야 한다.
-  - 상한 근거: 클라이언트 10MB 원본 상한(`app.js` `MAX_FILE_BYTES`) → Base64 4/3 팽창 시 최대 13,981,039자(`data:image/jpeg;base64,` 헤더 포함) → 여유 2만 자를 둔 14,000,000자.
-  - 실제 저장 하한은 RTDB 자체의 문자열 상한(10MB)이 더 빡빡하다. 웹앱은 사진을 긴 변 800px JPEG(0.68)로 압축하고 일반 파일은 1.5MB까지만 받으므로 실제 payload는 2MB 안쪽이다.
+- `office/files/$id`(사진·첨부 본문)는 생성 시 `data`·`by`·`ts`에 더해 **`data` 길이 상한 3,000,000자**, **`data`가 `data:<mime>;base64,...` 형식**, **`mime` 허용 목록**(이미지·문서·압축·텍스트·음성·영상 계열)을 모두 통과해야 한다.
+  - 상한 근거: 클라이언트의 일반 파일 상한 1.5MB(`app.js` `handleAttachFile`) → Base64 4/3 팽창 시 최대 약 2,097,180자(`data:image/png;base64,` 헤더 포함) + 여유 ≈ 3,000,000자. 사진은 긴 변 800px JPEG(0.68)로 더 작다.
+  - 상한을 3,000,000자로 정한 이유: RTDB 단일 문자열 한계는 10MiB(10,485,760자)라서 규칙 상한이 그보다 크면 초과분이 규칙 검증에 닿기 전에 플랫폼 `400 Invalid data`로 떨어져 **규칙 401과 구분되지 않는다**. 상한을 플랫폼 한계 아래로 내려 초과분이 규칙 `401`로 거부되게 했다(2026-12-05 회의 N-2).
+  - 클라이언트의 `MAX_FILE_BYTES = 10MB`는 **선택 단계의 안내 상한**이고, 실제 첨부는 1.5MB(일반 파일)·800px JPEG(사진)로 먼저 줄어든다. 10MB 원본을 그대로 올리면 Base64로 약 13,981,039자가 되어 이 규칙에서 거부된다.
   - 허용 MIME: `image/jpeg·png·webp·gif·bmp·heic·heif·svg+xml`, `application/pdf·zip·x-zip-compressed·x-hwp·haansofthwp·json·msword·rtf·octet-stream·vnd.*`(ms-excel·ms-powerpoint·openxmlformats), `text/plain·csv·tab-separated-values·markdown`, `audio/*` 계열(mpeg·mp4·ogg·wav·x-wav·aac·flac·webm), `video/*` 계열(mp4·quicktime·webm·x-msvideo·3gpp). 목록에 없는 형식이 필요하면 `database.rules.json`과 `tools/rules-check/rules_test.py`를 함께 고친다.
 - 전수 대조·검증 결과는 [docs/p0c-payload-audit.md](docs/p0c-payload-audit.md), 사진 분리안은 [docs/p0a-photo-storage.md](docs/p0a-photo-storage.md).
-- 배포 전 검증: `python3 tools/rules-check/rules_test.py` (시나리오 70건)
+- 배포 전 검증: `python3 tools/rules-check/rules_test.py` (시나리오 72건)
 
 ## 배포·규칙 반영 체크리스트 (필수)
 
@@ -121,7 +122,9 @@ GitHub Pages는 파일을 몇 분간 캐시합니다. `index.html`의 `?v28` 값
 
 ## 변경 이력
 
-- v158.8 후속 (2026-12-04): **P0 후속 보강 3건** — `office/files/$id` 검증에 `data` 길이 상한(14,000,000자)·`data` URL 형식·`mime` 허용 목록 추가(기존 노드 갱신은 mime 없이도 통과) · 규칙 시나리오 55 → **70건** · 배포·규칙 반영 시 패치방 게시를 체크리스트로 고정 · 실서버 `office/files` 쓰기·읽기·삭제 테스트 완료
+- 2026-12-05 (회의 N-2): **`office/files/$id` `data` 길이 상한 14,000,000자 → 3,000,000자** — RTDB 문자열 실효 한계(10MiB=10,485,760자)보다 규칙 상한이 커서 초과분이 규칙 `401` 대신 플랫폼 `400 Invalid data`로 떨어지던 문제 해소. 앱 코드·화면은 변경 없음(신규 기능 동결 유지). 규칙 시나리오 `72건`(상한 경계 3,000,000 통과 / 3,000,001 차단 / 1.5MB 실첨부 2,097,180자 통과 / 플랫폼 한계 10,485,760자 차단) 전건 통과
+
+- v158.8 후속 (2026-12-04): **P0 후속 보강 3건** — `office/files/$id` 검증에 `data` 길이 상한(14,000,000자, 12-05에 3,000,000자로 하향)·`data` URL 형식·`mime` 허용 목록 추가(기존 노드 갱신은 mime 없이도 통과) · 규칙 시나리오 55 → **70건** · 배포·규칙 반영 시 패치방 게시를 체크리스트로 고정 · 실서버 `office/files` 쓰기·읽기·삭제 테스트 완료
 
 - v158.8 (2026-12-04): **P0 A 1단계** — 사진·첨부 본문을 `office/files/{id}`로 분리하고 메시지에는 `photos`/`attachments` 참조만 저장 · 보이는 사진만 지연 로딩(IntersectionObserver, 탭 시 즉시) · 레거시 `img`/`imgs`/`file` 렌더 유지 · 사진 압축 800px/0.68 · 10MB 초과 첨부 차단 · 규칙에 `office/files/$id` 검증 추가(시나리오 55건)
 

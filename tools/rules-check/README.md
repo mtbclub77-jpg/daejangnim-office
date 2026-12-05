@@ -3,7 +3,7 @@
 `database.rules.json`을 **배포 전에** 실제 룰 문자열 그대로 평가해 보는 도구다. Firebase 에뮬레이터(자바·노드) 없이 파이썬만으로 돈다.
 
 ```bash
-# 1) 시나리오 70건 (계정별 발신·사칭·필수 필드·ack·office/files 상한·mime·privateSales)
+# 1) 시나리오 72건 (계정별 발신·사칭·필수 필드·ack·office/files 상한(3,000,000자)·mime·privateSales)
 python3 tools/rules-check/rules_test.py
 
 # 2) 실데이터 회귀 — 지금 RTDB의 모든 메시지가 수정(ack)·생성 검증을 통과하는지
