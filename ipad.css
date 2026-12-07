@@ -1,0 +1,225 @@
+/* =========================================================
+   ipad.css — v158.9 11인치 아이패드 가로 전용 2단 분할
+   (1194×834 / 1180×820 등 900~1279px 가로 + body.ipad-landscape)
+   왼쪽 = 회의실 고정, 오른쪽 = 작업보드(기본) + ⋯ 로 화면 전환
+   PC(1280px+) 3단과 모바일 1단 레이아웃은 이 파일의 영향을 받지 않습니다.
+   ========================================================= */
+
+.ipad-side-head,
+.ipad-side-menu { display: none; }
+
+@media (min-width: 900px) and (max-width: 1279px) and (orientation: landscape) {
+
+  /* ── 셸: 좌우 여백·상단 헤더를 타이트하게 (세로 820px 확보) ── */
+  body.ipad-landscape .app {
+    max-width: none;
+    width: 100%;
+    height: var(--app-h, 100dvh);
+    padding: 6px 10px calc(6px + var(--sab));
+    gap: 6px;
+  }
+  body.ipad-landscape .topbar {
+    flex: 0 0 auto;
+    padding: 2px 2px 0;
+    gap: 8px;
+  }
+  body.ipad-landscape .brand-mark { width: 30px; height: 30px; border-radius: 8px; }
+  body.ipad-landscape .brand-mark img { padding: 3px; }
+  body.ipad-landscape .brand-txt h1 { font-size: 15px; }
+  body.ipad-landscape .brand-txt p { display: none; }
+  body.ipad-landscape .refresh-btn,
+  body.ipad-landscape .notify-btn { padding: 6px 9px; font-size: 12px; }
+  body.ipad-landscape .conn { padding: 6px 9px; font-size: 12px; }
+  /* 상단 탭은 오른쪽 ⋯ 메뉴로 대체 — 세로 공간을 회의실·작업보드에 넘긴다 */
+  body.ipad-landscape .tabs { display: none !important; }
+  body.ipad-landscape .foot { display: none; }
+  body.ipad-landscape .hb-warn { margin-bottom: 4px; }
+
+  /* ── 2단 그리드: 1행 = 오른쪽 패널 헤더, 2행 = 오른쪽 패널 본문 ── */
+  body.ipad-landscape .views {
+    flex: 1 1 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 6px 8px;
+    overflow: hidden;
+  }
+  body.ipad-landscape .views > .view { display: none !important; }
+
+  /* ── 왼쪽: 회의실(채널·메시지·입력창·↓ 버튼 그대로) ── */
+  body.ipad-landscape .views > #view-chat {
+    display: flex !important;
+    flex-direction: column;
+    grid-column: 1;
+    grid-row: 1 / -1;
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+    padding: 8px 10px 6px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgba(17, 26, 44, .92), rgba(12, 19, 33, .95));
+    border: 1px solid #263450;
+  }
+  body.ipad-landscape #view-chat .chan-head { padding: 0 2px 5px; }
+  body.ipad-landscape #view-chat .chat { padding: 0 4px 8px; }
+  body.ipad-landscape #view-chat .msg { max-width: 80%; }
+  body.ipad-landscape #view-chat .composer { padding: 6px 0 2px; }
+  body.ipad-landscape #view-chat .mention-row { margin-top: 4px; }
+
+  /* ── 오른쪽 상단: 현재 패널 제목 + ⋯ ── */
+  body.ipad-landscape .ipad-side-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    grid-column: 2;
+    grid-row: 1;
+    position: relative;
+    z-index: 40;
+    min-height: 34px;
+    padding: 0 6px 0 10px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgba(24, 36, 61, .96), rgba(16, 25, 42, .97));
+    border: 1px solid #263450;
+  }
+  body.ipad-landscape .ipad-side-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    color: #e2e8f0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.ipad-landscape .ipad-side-more {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 26px;
+    border-radius: 6px;
+    background: rgba(51, 65, 85, .5);
+    border: 1px solid #33445f;
+    color: #cbd5e1;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1;
+  }
+  body.ipad-landscape .ipad-side-more:active,
+  body.ipad-landscape .ipad-side-more[aria-expanded="true"] {
+    background: rgba(59, 130, 246, .22);
+    border-color: #60a5fa;
+    color: #f1f5f9;
+  }
+  body.ipad-landscape .ipad-side-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    display: none;
+    min-width: 184px;
+    padding: 5px;
+    border-radius: 8px;
+    z-index: 80;
+    background: rgba(15, 23, 39, .99);
+    border: 1px solid #33445f;
+    box-shadow: 0 18px 40px -12px #000;
+  }
+  body.ipad-landscape .ipad-side-menu.is-open { display: grid; gap: 2px; }
+  body.ipad-landscape .ipad-side-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 5px;
+    text-align: left;
+    color: #cbd5e1;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  body.ipad-landscape .ipad-side-item .ipad-side-ico { font-size: 14px; }
+  body.ipad-landscape .ipad-side-item:hover,
+  body.ipad-landscape .ipad-side-item:active { background: rgba(35, 55, 90, .85); color: #f1f5f9; }
+  body.ipad-landscape .ipad-side-item[aria-current="true"] {
+    background: rgba(35, 55, 90, .9);
+    color: #f1f5f9;
+    box-shadow: inset 2px 0 0 #d9bb7c;
+  }
+
+  /* ── 오른쪽 본문: 선택한 화면 하나만 (독립 스크롤) ── */
+  body.ipad-landscape.ipad-panel-tasks .views > #view-tasks,
+  body.ipad-landscape.ipad-panel-map .views > #view-map,
+  body.ipad-landscape.ipad-panel-status .views > #view-status,
+  body.ipad-landscape.ipad-panel-schedule .views > #view-schedule,
+  body.ipad-landscape.ipad-panel-library .views > #view-library,
+  body.ipad-landscape.ipad-panel-sns .views > #view-sns,
+  body.ipad-landscape.ipad-panel-sales .views > #view-sales {
+    display: flex !important;
+    flex-direction: column;
+    grid-column: 2;
+    grid-row: 2;
+    height: auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 10px 11px 12px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgba(17, 26, 44, .94), rgba(12, 19, 33, .96));
+    border: 1px solid #263450;
+    scrollbar-width: thin;
+  }
+  /* 패널 제목은 위 헤더가 보여 주므로 안쪽 h2는 감추고 오른쪽 버튼·시계만 남긴다 */
+  body.ipad-landscape .views > .view > .sec-head {
+    justify-content: flex-end;
+    padding: 0 0 7px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(56, 78, 118, .35);
+  }
+  body.ipad-landscape .views > .view > .sec-head h2 { display: none; }
+
+  /* 작업보드: 카드를 한 줄로 쌓고 하단 미완료 총액까지 그대로 */
+  body.ipad-landscape #view-tasks .kanban { flex-direction: column; gap: 8px; }
+  body.ipad-landscape #view-tasks .col { flex: none; width: 100%; padding: 9px; }
+  body.ipad-landscape #view-tasks .task-cat-tabs { margin-bottom: 8px; }
+  body.ipad-landscape #view-tasks .sec-head .ghost-btn { padding: 6px 10px; font-size: 11.5px; }
+  body.ipad-landscape #view-tasks .task-total-bar { padding: 7px 9px; font-size: 11.5px; }
+  body.ipad-landscape #view-tasks .task-total-bar b { font-size: 13px; }
+
+  /* 사무실: 패널 폭에 맞춰 평면도 1단 + 명패 목록 아래로 */
+  body.ipad-landscape #view-map .map-grid { display: flex; flex-direction: column; gap: 8px; }
+  body.ipad-landscape #view-map .map-main { width: 100%; min-width: 0; }
+  body.ipad-landscape #view-map .stage {
+    width: min(100%, 380px) !important;
+    max-height: none;
+    margin-inline: auto;
+  }
+  body.ipad-landscape #view-map .map-side { position: static; width: 100%; max-height: none; overflow: visible; }
+  body.ipad-landscape #view-map .plan-mobile { display: block; }
+
+  /* 조직도: 카드 1열 */
+  body.ipad-landscape.ipad-panel-status #view-status .grid-2 {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+  body.ipad-landscape.ipad-panel-status #view-status .mcard {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* 자동화 일정: 비서 카드 2열 */
+  body.ipad-landscape #view-schedule .smembers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* SNS 수익화: 카드 1열 */
+  body.ipad-landscape #view-sns .sns-grid { grid-template-columns: minmax(0, 1fr); }
+
+  /* 자료함: 링크·목록 폭 정리 */
+  body.ipad-landscape #view-library .lib-links { flex-wrap: wrap; }
+}

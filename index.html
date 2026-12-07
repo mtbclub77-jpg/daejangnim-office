@@ -15,8 +15,9 @@
 <link rel="icon" href="assets/favicon-32.png?v112" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/icon-192.png?v112" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v112" sizes="180x180">
-<link rel="stylesheet" href="styles.css?v158.8">
+<link rel="stylesheet" href="styles.css?v158.9">
 <link rel="stylesheet" href="pc.css?v158.1">
+<link rel="stylesheet" href="ipad.css?v158.9">
 </head>
 <body>
 
@@ -89,6 +90,21 @@
   <div class="hb-warn" id="hbWarn" hidden></div>
 
   <main class="views">
+
+    <!-- 11인치 아이패드 가로(v158.9) 전용: 오른쪽 패널 헤더 — 제목 + ⋯ 전환 메뉴 -->
+    <div class="ipad-side-head" id="ipadSideHead">
+      <span class="ipad-side-title" id="ipadSideTitle">📋 작업보드</span>
+      <button class="ipad-side-more" id="ipadSideMoreBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="오른쪽 화면 바꾸기" title="오른쪽 화면 바꾸기">⋯</button>
+      <div class="ipad-side-menu" id="ipadSideMenu" role="menu" aria-label="오른쪽 화면 선택">
+        <button class="ipad-side-item" type="button" role="menuitem" data-ipad-panel="tasks" aria-current="true"><span class="ipad-side-ico">📋</span><span>작업보드</span></button>
+        <button class="ipad-side-item" type="button" role="menuitem" data-ipad-panel="map"><span class="ipad-side-ico">🗺️</span><span>사무실</span></button>
+        <button class="ipad-side-item" type="button" role="menuitem" data-ipad-panel="status"><span class="ipad-side-ico">👥</span><span>조직도</span></button>
+        <button class="ipad-side-item" type="button" role="menuitem" data-ipad-panel="schedule"><span class="ipad-side-ico">⏰</span><span>자동화 일정</span></button>
+        <button class="ipad-side-item" type="button" role="menuitem" data-ipad-panel="library"><span class="ipad-side-ico">📁</span><span>자료함</span></button>
+        <button class="ipad-side-item" type="button" role="menuitem" data-ipad-panel="sns"><span class="ipad-side-ico">📊</span><span>SNS 수익화</span></button>
+        <button class="ipad-side-item" type="button" role="menuitem" data-ipad-panel="sales" data-view="sales" hidden><span class="ipad-side-ico">⛳</span><span>회사 매출</span></button>
+      </div>
+    </div>
 
     <aside class="pc-panel pc-roster" id="pc-roster" aria-label="비서실 조직도"></aside>
 
@@ -526,6 +542,6 @@
   <button class="img-modal-close" id="imgModalClose" type="button" aria-label="이미지 닫기">✕</button>
   <img id="imgModalSrc" alt="첨부 이미지 확대">
 </div>
-<script type="module" src="app.js?v158.8"></script>
+<script type="module" src="app.js?v158.9"></script>
 </body>
 </html>

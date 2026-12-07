@@ -38,6 +38,7 @@ const state = {
   seen: { command: 0, meeting: 0, lounge: 0 },
   unread: { command: 0, meeting: 0, lounge: 0 },
   activeRoom: null,
+  ipadPanel: 'tasks',
   storeMode: 'connect',
   connected: null,
   loaded: false,
@@ -217,6 +218,89 @@ function coords() { return isPcWide() ? PC_COORDS : COORDS; }
 if (window.matchMedia) {
   const pcMq = window.matchMedia('(min-width: 1280px)');
   if (pcMq.addEventListener) pcMq.addEventListener('change', () => { renderMap(); applyRoute(); });
+}
+
+/* =========================================================
+   v158.9 — 11인치 아이패드 가로 전용 2단 분할
+   왼쪽 = 회의실 고정 / 오른쪽 = 작업보드(기본) + ⋯ 전환
+   ========================================================= */
+const IPAD_PANEL_META = {
+  tasks: ['📋', '작업보드'],
+  map: ['🗺️', '사무실'],
+  status: ['👥', '조직도'],
+  schedule: ['⏰', '자동화 일정'],
+  library: ['📁', '자료함'],
+  sns: ['📊', 'SNS 수익화'],
+  sales: ['⛳', '회사 매출'],
+};
+const IPAD_PANEL_VIEWS = Object.keys(IPAD_PANEL_META);
+let ipadMode = false;
+
+function savedIpadPanel() {
+  let p = 'tasks';
+  try { p = localStorage.getItem('office.ipadPanel') || 'tasks'; } catch {}
+  return IPAD_PANEL_VIEWS.includes(p) ? p : 'tasks';
+}
+state.ipadPanel = savedIpadPanel();
+
+/* iPadOS 판별(맥 데스크톱과 구분: MacIntel + 터치) + 가로 + 11인치대 폭 */
+function isIpadLandscape() {
+  if (!window.matchMedia) return false;
+  const ua = navigator.userAgent || '';
+  const touch = (navigator.maxTouchPoints || 0) > 0;
+  const ipad = /iPad/.test(ua) || (navigator.platform === 'MacIntel' && touch);
+  if (!ipad) return false;
+  const w = window.innerWidth || document.documentElement.clientWidth || 0;
+  const h = window.innerHeight || document.documentElement.clientHeight || 0;
+  const landscape = w > h && window.matchMedia('(orientation: landscape)').matches;
+  return landscape && w >= 900 && w <= 1279;
+}
+
+function applyIpadPanelUI() {
+  const panel = IPAD_PANEL_VIEWS.includes(state.ipadPanel) ? state.ipadPanel : 'tasks';
+  IPAD_PANEL_VIEWS.forEach(p => document.body.classList.toggle('ipad-panel-' + p, p === panel));
+  const meta = IPAD_PANEL_META[panel];
+  const title = $('#ipadSideTitle');
+  if (title && meta) title.textContent = `${meta[0]} ${meta[1]}`;
+  $$('#ipadSideMenu [data-ipad-panel]').forEach(b => {
+    if (b.dataset.ipadPanel === panel) b.setAttribute('aria-current', 'true');
+    else b.removeAttribute('aria-current');
+  });
+}
+
+function renderIpadPanel() {
+  const panel = IPAD_PANEL_VIEWS.includes(state.ipadPanel) ? state.ipadPanel : 'tasks';
+  if (panel === 'tasks') renderTasks();
+  else if (panel === 'map') { renderMap(); scheduleFit(); }
+  else if (panel === 'status') renderStatus();
+  else if (panel === 'schedule') renderSchedule();
+  else if (panel === 'library') renderLibrary();
+  else if (panel === 'sns') renderSns();
+  else if (panel === 'sales') renderSales();
+}
+
+/* 판별 결과가 바뀌었으면 body 클래스만 갱신하고 true를 돌려준다 */
+function syncIpadMode() {
+  const next = isIpadLandscape();
+  if (next === ipadMode) return false;
+  ipadMode = next;
+  document.body.classList.toggle('ipad-landscape', next);
+  if (next) {
+    if (state.ipadPanel === 'sales' && !state.isOwner) state.ipadPanel = 'tasks';
+    applyIpadPanelUI();
+  }
+  return true;
+}
+
+function switchIpadPanel(panel) {
+  if (!IPAD_PANEL_VIEWS.includes(panel)) return;
+  if (panel === 'sales' && !state.isOwner) return;
+  state.ipadPanel = panel;
+  try { localStorage.setItem('office.ipadPanel', panel); } catch {}
+  applyIpadPanelUI();
+  $$('.view').forEach(s => s.classList.toggle('is-on', s.id === 'view-chat' || s.id === 'view-' + panel));
+  renderIpadPanel();
+  try { history.replaceState(null, '', '#' + panel); } catch {}
 }
 
 /* 움직임 토글 상태를 화면에 반영 */
@@ -1646,6 +1730,13 @@ function applyRoute() {
     ? ['map', 'chat', 'tasks', 'status', 'schedule', 'library', 'sns', 'sales']
     : ['map', 'chat', 'tasks', 'status', 'schedule', 'library', 'sns'];
   let view = allowed.includes(v) ? v : 'map';
+
+  // 11인치 아이패드 가로: 왼쪽 회의실 + 오른쪽 패널(주소가 지정한 화면) 2단
+  if (isIpadLandscape()) {
+    applyIpadRoute(view, ch, hashRaw);
+    return;
+  }
+
   // PC(1280px+)에서는 작업보드 탭을 감추고, 주소에 화면 지정이 없으면 회의실을 기본 화면으로 쓴다.
   // v156: '사무실(오피스 맵)'은 PC에서도 상단 탭·#map으로 열면 가운데 영역에 가로 평면도로 보여 줍니다.
   if (isPcWide() && view === 'tasks') view = 'chat';
@@ -1685,6 +1776,40 @@ function go(view, channel) {
   else location.hash = h;
 }
 
+/* 아이패드 가로 라우팅 — 왼쪽은 항상 회의실, 오른쪽은 별도 패널 상태 */
+function applyIpadRoute(view, ch, hashRaw) {
+  if (!ipadMode) syncIpadMode();
+  // 주소에 화면이 명시된 경우에만 오른쪽 패널을 그 화면으로 (기본은 작업보드 유지)
+  if (hashRaw && IPAD_PANEL_VIEWS.includes(view)) {
+    if (view === 'sales' && !state.isOwner) state.ipadPanel = 'tasks';
+    else state.ipadPanel = view;
+    try { localStorage.setItem('office.ipadPanel', state.ipadPanel); } catch {}
+  }
+  if (ch && CHANNELS[ch]) state.channel = ch;
+  else if (!CHANNELS[state.channel]) state.channel = 'command';
+  state.view = 'chat';
+
+  const panel = state.ipadPanel;
+  $$('.tab[data-view]').forEach(b => {
+    const on = b.dataset.view === 'chat';
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-selected', String(on));
+  });
+  const moreBtn = $('#tabMoreBtn');
+  const moreLabel = $('#tabMoreLabel');
+  if (moreBtn) moreBtn.classList.remove('is-on');
+  if (moreLabel) moreLabel.textContent = '더보기';
+  $$('.tab-more-item').forEach(b => b.classList.remove('is-on'));
+  document.body.classList.toggle('pc-subview', false);
+  document.body.classList.toggle('pc-mapview', false);
+  $$('.view').forEach(s => s.classList.toggle('is-on', s.id === 'view-chat' || s.id === 'view-' + panel));
+
+  applyIpadPanelUI();
+  markChannelSeen(state.channel);
+  renderChat(true);
+  renderIpadPanel();
+}
+
 /* =========================================================
    이벤트
    ========================================================= */
@@ -1719,6 +1844,34 @@ function wire() {
   document.addEventListener('click', e => {
     if (moreMenu && !moreMenu.hidden && !e.target.closest('.tab-more-wrap')) closeMoreMenu();
   });
+
+  // 아이패드 가로: 오른쪽 패널 ⋯ 메뉴
+  const ipadMoreBtn = $('#ipadSideMoreBtn');
+  const ipadMenu = $('#ipadSideMenu');
+  const ipadHead = $('#ipadSideHead');
+  const closeIpadMenu = () => {
+    if (!ipadMenu || !ipadMoreBtn) return;
+    ipadMenu.classList.remove('is-open');
+    ipadMoreBtn.setAttribute('aria-expanded', 'false');
+  };
+  if (ipadMoreBtn && ipadMenu) {
+    ipadMoreBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const open = !ipadMenu.classList.contains('is-open');
+      ipadMenu.classList.toggle('is-open', open);
+      ipadMoreBtn.setAttribute('aria-expanded', String(open));
+    });
+    ipadMenu.addEventListener('click', e => {
+      const item = e.target.closest('[data-ipad-panel]');
+      if (!item) return;
+      closeIpadMenu();
+      switchIpadPanel(item.dataset.ipadPanel);
+    });
+    document.addEventListener('click', e => {
+      if (ipadMenu.classList.contains('is-open') && !e.target.closest('#ipadSideHead')) closeIpadMenu();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeIpadMenu(); });
+  }
   window.addEventListener('hashchange', applyRoute);
   const sqBtn = $('#snsQuickBtn');
   if (sqBtn) sqBtn.addEventListener('click', () => go('sns'));
@@ -2701,7 +2854,18 @@ async function boot() {
   renderChat();
   wire();
   const connPill = $('#connPill');
-  window.addEventListener('resize', () => { renderOverlay(); scheduleFit(); });
+  const onViewportChange = () => {
+    renderOverlay();
+    scheduleFit();
+    if (syncIpadMode()) applyRoute();
+  };
+  window.addEventListener('resize', onViewportChange);
+  window.addEventListener('orientationchange', onViewportChange);
+  if (window.matchMedia) {
+    const orientMq = window.matchMedia('(orientation: landscape)');
+    if (orientMq.addEventListener) orientMq.addEventListener('change', onViewportChange);
+  }
+  syncIpadMode();
   if (connPill && authCtrl) {
     connPill.addEventListener('click', async () => {
       if (!confirm('비서실에서 로그아웃하시겠어요?')) return;
