@@ -1,10 +1,10 @@
 /* =========================================================
    app.js — 대장님 비서실 화면 로직
    ========================================================= */
-import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById, sortByRank } from './store.js?v159.0';
+import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById, sortByRank } from './store.js?v159.1';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v159.0';
-import { renderSnsDashboard } from './sns-dashboard.js?v159.0';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v159.1';
+import { renderSnsDashboard } from './sns-dashboard.js?v159.1';
 import { renderSalesDashboard } from './sales-dashboard.js?v145';
 
 const OWNER_UID = 'Dn2QuQ2arhceC2vmUWqYPNgAJRt1';
@@ -1972,7 +1972,7 @@ function wire() {
       }
     }
     try {
-      const reg = await navigator.serviceWorker.register('./sw.js?v159.0');
+      const reg = await navigator.serviceWorker.register('./sw.js?v159.1');
       await navigator.serviceWorker.ready;
       let sub = await reg.pushManager.getSubscription();
       if (!sub) {

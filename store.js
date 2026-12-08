@@ -20,7 +20,7 @@ export const MEMBERS = [
   { id:'maeng', name:'맹대리', label:'맹대리', emoji:'💼', role:'총괄 · 조정', active:true, accent:'blue',
     area:'블로그 소통 4회(10:30/13:30/16:30/20:30) 백업 · 네이버페이 · 회사 매출 · 임원 회의(21:00) · 최종 검수', defaultRoom:'work', defaultStatus:'대기 중' },
   { id:'daeng', name:'댕주임', label:'댕주임', emoji:'🐕', role:'블로그 · 유튜브', active:true, accent:'warm',
-    area:'10:00 블로그 발행 · 11:00 클레이 유튜브 · 15:00 장비/이슈 롱폼(쿠파스 고정댓글 적용) · 18:00 신입 캐디 유튜브 · 19:00 신입 캐디 완결 화 단독 롱폼 발행', defaultRoom:'work', defaultStatus:'대기 중' },
+    area:'10:00 블로그 발행 · 11:00 클레이 유튜브 · 15:00 장비/이슈 롱폼(쿠파스 고정댓글 적용) · 18:00 신입 캐디 유튜브 · 19:00 완결 화 롱폼 유튜브 업로드(제작 알인턴)', defaultRoom:'work', defaultStatus:'대기 중' },
   { id:'staff4', name:'밍사원', label:'밍사원', emoji:'🌿', role:'인스타 · 스레드 · 웹앱 · 쿠파스', active:true, accent:'mint',
     area:'11:00/18:00 인스타 릴스 업로드 · 11:30 스레드 6컷 업로드 · 성장 루틴(13:30/21:40) · 쿠파스 링크 발급/인스타 프로필 · 웹앱/대시보드(09:00/21:00)', defaultRoom:'work', defaultStatus:'대기 중' },
   /* 비서진 4번째 자리 — v156.9 알인턴 정식 합류(활성화). active:false로 되돌리면 빈자리(충원 예정)로 그려진다 */
