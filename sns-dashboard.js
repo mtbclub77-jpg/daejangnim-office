@@ -52,6 +52,17 @@ export const DEFAULT_SNS_STATS = {
     source: 'manual',
     updatedAt: 0,
   },
+  /* v159.0 — 쿠팡 파트너스(쿠파스) 제휴 정산 수익 */
+  coupas: {
+    handle: 'AF9349093',
+    clicks: 0,
+    orders: 0,
+    orderAmount: 0,
+    revenue: 0,
+    conversionPct: 0,
+    source: 'manual',
+    updatedAt: 0,
+  },
   updatedAt: 0,
   updatedBy: '',
 };
@@ -63,6 +74,7 @@ function mergeStats(raw) {
     instagram: { ...DEFAULT_SNS_STATS.instagram, ...(src.instagram || {}) },
     threads:   { ...DEFAULT_SNS_STATS.threads,   ...(src.threads || {}) },
     blog:      { ...DEFAULT_SNS_STATS.blog,      ...(src.blog || {}) },
+    coupas:    { ...DEFAULT_SNS_STATS.coupas,    ...(src.coupas || {}) },
     updatedAt: num(src.updatedAt),
     updatedBy: src.updatedBy || '',
   };
@@ -100,10 +112,13 @@ export function renderSnsDashboard({ host, stats, senderName, onSave, toast }) {
   const ig = s.instagram;
   const th = s.threads;
   const bl = s.blog;
+  const cp = s.coupas;
 
   const totalAudience = num(yt.subs) + num(ig.followers) + num(th.followers) + num(bl.neighbors);
   const totalViews30d = num(yt.views30d) + num(ig.views30d) + num(th.views30d) + num(bl.views30d);
   const monthRevenue = num(bl.adpostMonth) + num(bl.sponsorMonth);
+  const totalRevenue = monthRevenue + num(cp.revenue);
+  const convShow = num(cp.conversionPct) || (num(cp.clicks) ? Math.round((num(cp.orders) / num(cp.clicks)) * 1000) / 10 : 0);
 
   const yppFanReady = num(yt.subs) >= 500 && (num(yt.watchHours365) >= 3000 || num(yt.shortsViews90d) >= 3000000);
   const yppAdNow = num(yt.subs) >= 1000 && (num(yt.watchHours365) >= 4000 || num(yt.shortsViews90d) >= 10000000);
@@ -112,8 +127,8 @@ export function renderSnsDashboard({ host, stats, senderName, onSave, toast }) {
   host.innerHTML = `
     <div class="sec-head">
       <div>
-        <h2>📊 SNS 4채널 수익화 대시보드</h2>
-        <div class="sns-sub">채널별 수익화 구조가 달라 통합 % 합산 없이 독립 지표로 관리합니다</div>
+        <h2>📊 SNS 4채널 + 쿠파스 수익화 대시보드</h2>
+        <div class="sns-sub">채널별 수익화 구조가 달라 통합 % 합산 없이 독립 지표로 관리합니다 · 쿠파스는 제휴 정산 수익으로 별도 집계</div>
       </div>
       <button class="ghost-btn" id="snsEditToggle" type="button">${editOpen ? '✕ 입력 닫기' : '✏️ 수치 입력·갱신'}</button>
     </div>
@@ -131,8 +146,8 @@ export function renderSnsDashboard({ host, stats, senderName, onSave, toast }) {
       </div>
       <div class="sns-sum-card">
         <span class="sns-sum-lbl">이번 달 확정 부수입</span>
-        <strong class="sns-sum-val is-gold">${fmtWon(monthRevenue)}</strong>
-        <span class="sns-sum-note">애드포스트 ${fmtWon(bl.adpostMonth)} · 협찬 ${fmtWon(bl.sponsorMonth)}</span>
+        <strong class="sns-sum-val is-gold">${fmtWon(totalRevenue)}</strong>
+        <span class="sns-sum-note">애드포스트 ${fmtWon(bl.adpostMonth)} · 협찬 ${fmtWon(bl.sponsorMonth)} · 쿠파스 ${fmtWon(cp.revenue)}</span>
       </div>
     </div>
 
@@ -172,6 +187,15 @@ export function renderSnsDashboard({ host, stats, senderName, onSave, toast }) {
           <label class="field"><span>총 게시물 수</span><input name="bl_posts" type="number" min="0" value="${num(bl.posts)}"></label>
           <label class="field"><span>애드포스트 월 수익 (원)</span><input name="bl_adpost" type="number" min="0" step="100" value="${num(bl.adpostMonth)}"></label>
           <label class="field"><span>협찬·체험단 월 수익 (원)</span><input name="bl_sponsor" type="number" min="0" step="1000" value="${num(bl.sponsorMonth)}"></label>
+        </div>
+
+        <div class="sns-form-group">
+          <div class="sns-form-head">🛒 쿠팡 파트너스 (AF9349093)</div>
+          <label class="field"><span>클릭 수</span><input name="cp_clicks" type="number" min="0" value="${num(cp.clicks)}"></label>
+          <label class="field"><span>구매 건수</span><input name="cp_orders" type="number" min="0" value="${num(cp.orders)}"></label>
+          <label class="field"><span>구매 금액 (원)</span><input name="cp_amount" type="number" min="0" step="100" value="${num(cp.orderAmount)}"></label>
+          <label class="field"><span>수익 (원)</span><input name="cp_revenue" type="number" min="0" step="10" value="${num(cp.revenue)}"></label>
+          <label class="field"><span>전환율 (%)</span><input name="cp_conv" type="number" min="0" step="0.1" value="${num(cp.conversionPct)}"></label>
         </div>
       </div>
       <div class="form-actions">
@@ -306,6 +330,38 @@ export function renderSnsDashboard({ host, stats, senderName, onSave, toast }) {
           네이버 애드포스트 정산 수익과 골프장·용품 체험단/협찬 수익을 함께 집계합니다. (누적 글 ${fmtNum(bl.posts)}편)
         </div>
       </article>
+
+      <!-- 5. 쿠팡 파트너스 (쿠파스) -->
+      <article class="card sns-card" style="grid-column:1/-1">
+        <div class="sns-card-head">
+          <div>
+            <div class="sns-ch-title">🛒 쿠팡 파트너스 (쿠파스) <span class="sns-handle">${esc(cp.handle)}</span></div>
+            <div class="sns-badges">
+              <span class="sns-tag is-gold">제휴 정산 수익</span>
+              <span class="sns-tag is-charcoal">링크 발급 · 인스타 프로필</span>
+              ${freshnessBadge(cp.updatedAt, cp.source)}
+            </div>
+          </div>
+          <div class="sns-kpi-big">${fmtNum(cp.revenue)}<small>원 수익</small></div>
+        </div>
+
+        <div class="sns-metrics">
+          <div><span>클릭</span><b>${fmtNum(cp.clicks)}회</b></div>
+          <div><span>구매</span><b>${fmtNum(cp.orders)}건</b></div>
+          <div><span>구매 금액</span><b>${fmtWon(cp.orderAmount)}</b></div>
+          <div><span>전환율</span><b>${convShow}%</b></div>
+        </div>
+
+        <div class="sns-bars">
+          <div class="sns-track-title">정산 최소 기준 (10,000원)</div>
+          ${barRow('정산 가능 기준', cp.revenue, 10000, '원', 'blue')}
+          <div class="sns-track-title">월 1차 목표 (300,000원)</div>
+          ${barRow('쿠파스 월 수익', cp.revenue, 300000, '원', 'gold')}
+        </div>
+        <div class="sns-foot-note">
+          활동 ID ${esc(cp.handle)} · 쿠팡 파트너스는 구매 확정 후 정산되고 최소 10,000원부터 출금할 수 있습니다. 링크는 인스타 프로필·블로그·유튜브 고정댓글에 배치합니다.
+        </div>
+      </article>
     </div>
   `;
 
@@ -371,13 +427,23 @@ export function renderSnsDashboard({ host, stats, senderName, onSave, toast }) {
           source: 'manual',
           updatedAt: now,
         },
+        coupas: {
+          ...s.coupas,
+          clicks: val('cp_clicks'),
+          orders: val('cp_orders'),
+          orderAmount: val('cp_amount'),
+          revenue: val('cp_revenue'),
+          conversionPct: Math.round(Number(fd.get('cp_conv')) * 10) / 10 || 0,
+          source: 'manual',
+          updatedAt: now,
+        },
         updatedAt: now,
         updatedBy: senderName || '대장님',
       };
       try {
-        await onSave(next);
         editOpen = false;
-        if (toast) toast('SNS 4채널 수치를 저장했습니다');
+        await onSave(next);
+        if (toast) toast('SNS 4채널·쿠파스 수치를 저장했습니다');
       } catch (err) {
         if (toast) toast('저장 중 오류가 발생했습니다');
       }

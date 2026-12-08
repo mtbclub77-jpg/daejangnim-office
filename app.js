@@ -1,10 +1,10 @@
 /* =========================================================
    app.js — 대장님 비서실 화면 로직
    ========================================================= */
-import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById, sortByRank } from './store.js?v158.2';
+import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById, sortByRank } from './store.js?v159.0';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v158.2';
-import { renderSnsDashboard } from './sns-dashboard.js?v111';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v159.0';
+import { renderSnsDashboard } from './sns-dashboard.js?v159.0';
 import { renderSalesDashboard } from './sales-dashboard.js?v145';
 
 const OWNER_UID = 'Dn2QuQ2arhceC2vmUWqYPNgAJRt1';
@@ -1173,10 +1173,14 @@ function renderTasks() {
     const g = groups[key];
     const isDone = key === 'done';
     const collapsed = isDone && !state.doneOpen;
+    /* 완료는 최근 15건만 그려 보드가 끝없이 길어지지 않게 한다(나머지는 아카이브 안내) */
+    const DONE_LIMIT = 15;
+    const gShown = isDone ? g.slice(0, DONE_LIMIT) : g;
+    const archivedN = isDone ? g.length - gShown.length : 0;
     const body = collapsed
       ? `<button type="button" class="col-empty" data-toggle-done style="width:100%;cursor:pointer">완료된 항목 펼쳐보기 ▾</button>`
       : (g.length
-        ? g.map(t => {
+        ? gShown.map(t => {
             const a = t.assignee === 'all' ? { emoji: '👥', label: '전체' } : memberById(t.assignee);
             const lastUpd = t.updatedAt || t.ts || 0;
             const isStale = key === 'doing' && lastUpd && (Date.now() - lastUpd > 24 * 60 * 60 * 1000);
@@ -1234,6 +1238,7 @@ function renderTasks() {
               ${editHtml}
             </div>`;
           }).join('')
+          + (archivedN > 0 ? `<div class="col-empty done-archive-note">최근 15건만 표시 (이전 완료 ${archivedN}건 아카이브)</div>` : '')
         : `<div class="col-empty">비어 있어요</div>`);
     const headRight = isDone
       ? `<button type="button" data-toggle-done style="font-size:12px;color:var(--muted);cursor:pointer">${state.doneOpen ? '접기 ▴' : '펼치기 ▾'}</button>`
@@ -1450,12 +1455,12 @@ function renderStatus() {
     <article class="mcard" style="grid-column:1/-1">
       <div class="mcard-top">
         <span class="mcard-av" data-accent="gold">🔁</span>
-        <span class="mcard-name"><b>핵심 협업 파이프라인</b><span>2026-12-03 현행화</span></span>
+        <span class="mcard-name"><b>핵심 협업 파이프라인</b><span>2026-12-08 현행화</span></span>
       </div>
       <div class="mcard-work">
-        <div class="mcard-witem"><span class="wbadge">주간 편성</span><span>매주 목요일 알인턴(차주 1주일치 주제 조사·고문 자문 → 노션 3대 페이지 갱신) → 맹대리 검증·보고</span></div>
-        <div class="mcard-witem"><span class="wbadge">일일 발행</span><span>알인턴(클레이·만화 제작/틱톡) · 밍사원(신입 캐디 제작/인스타·스레드) · 댕주임(블로그·유튜브 3종) · 맹대리(블로그 소통 백업)</span></div>
-        <div class="mcard-witem"><span class="wbadge">비서실·마감</span><span>맹대리+임원단(21:00 회의) · 밍사원(웹앱·대시보드·22:00 노션 일지 마감)</span></div>
+        <div class="mcard-witem"><span class="wbadge">주간 편성</span><span>매주 목요일 알인턴(차주 3종 — 블로그·클레이·롱폼 1주일치 주제 조사·고문 자문 → 노션 3대 페이지 갱신) → 맹대리 검증·보고</span></div>
+        <div class="mcard-witem"><span class="wbadge">일일 발행</span><span>알인턴(오전 클레이 풍자 믹스·스레드 6컷·「신입 캐디」 릴스/완결 롱폼 제작·틱톡) · 밍사원(인스타·스레드 업로드·쿠파스 링크·웹앱 대시보드) · 댕주임(블로그·유튜브 3종·19:00 완결 화 롱폼 업로드, 쿠파스 고정댓글) · 맹대리(블로그 소통 4회 백업)</span></div>
+        <div class="mcard-witem"><span class="wbadge">비서실·마감</span><span>알인턴(11:00/22:00 노션 업무 연동 → 작업보드 정리 · 22:00 노션 비서실 일지 마감 · 21:00 임원·업데이트 회의 정리·보고) · 맹대리+임원단(21:00 회의 검수) · 밍사원(웹앱·대시보드·성장 루틴)</span></div>
       </div>
     </article>`;
   const orgGroup = (cls, label, note) =>
@@ -1481,23 +1486,29 @@ function renderStatus() {
 const STAFF_IDS = ['maeng', 'daeng', 'staff4', 'staff5'];
 const AUTO_DOW = ['일', '월', '화', '수', '목', '금', '토'];
 
-/* 2026-12-03 확정 — 클레이·장비롱폼·신입캐디 통일 및 네이버 백업 반영 */
+/* 2026-12-08 현행화 — 4인 업무분장(쿠파스·노션 연동·완결 화 롱폼) 반영 */
 const AUTO_ROUTINE = [
   { time: '07:30', min: 450,  dur: 30, title: '아침 브리핑', owners: ['maeng'], note: '오늘 일정·뉴스·할 일 요약 보고' },
   { time: '09:00', min: 540,  dur: 30, title: '더시에나·골프존 인수 뉴스 ①', owners: ['staff5'], note: '1차 수집·요약 보고' },
+  { time: '09:00', min: 540,  dur: 30, title: 'SNS 대시보드·웹앱 수치 갱신', owners: ['staff4'], note: '인스타·스레드 실측 반영 · 웹앱 상태 점검' },
   { time: '10:00', min: 600,  dur: 60, title: '네이버 블로그 정보글 발행 (목: 차주 3종 편성)', owners: ['daeng', 'staff5'], note: '블로그 발행 댕주임 / 매주 목(12/10~) 알인턴 블로그·클레이·롱폼 차주 1주일치 편성' },
   { time: '10:30', min: 630,  dur: 30, title: '블로그 이웃·댓글 소통 ①', owners: ['maeng'], note: '로그인 유지 세션으로 맹대리 백업 처리' },
-  { time: '11:00', min: 660,  dur: 30, title: '3D 클레이 레슨·샷 쇼츠·릴스·틱톡', owners: ['staff5', 'daeng', 'staff4'], note: '제작 알인턴 · 유튜브 댕주임 · 인스타 밍사원 · 틱톡 알인턴 (매주 목 차주 1주일치 편성)' },
+  { time: '11:00', min: 660,  dur: 30, title: '3D 클레이(풍자 믹스) 쇼츠·릴스·틱톡', owners: ['staff5', 'daeng', 'staff4'], note: '제작 알인턴 · 유튜브 댕주임 · 인스타 밍사원 · 틱톡 알인턴 (매주 목 차주 1주일치 편성)' },
+  { time: '11:00', min: 660,  dur: 30, title: '노션 업무 연동 → 작업보드 정리', owners: ['staff5'], note: '노션 업무 DB → office/tasks 단방향 · 새 건을 작업보드에 알아서 배치' },
   { time: '11:30', min: 690,  dur: 30, title: '스레드 6컷 만화', owners: ['staff5', 'staff4'], note: '제작 알인턴 · 업로드 밍사원' },
   { time: '13:30', min: 810,  dur: 30, title: '블로그 이웃·댓글 소통 ②', owners: ['maeng'], note: '오후 이웃·댓글 답방 (맹대리 백업)' },
+  { time: '13:30', min: 810,  dur: 30, title: '스레드·인스타 성장 루틴', owners: ['staff4'], note: '스레드 스하리·팔로우 10~12건 (합계 상한 18건)' },
   { time: '14:00', min: 840,  dur: 30, title: '더시에나·골프존 인수 뉴스 ②', owners: ['staff5'], note: '주요 기사 확인·공유' },
-  { time: '15:00', min: 900,  dur: 60, title: '유튜브 롱폼 발행 (장비·핫이슈)', owners: ['daeng'], note: '제작/업로드 댕주임 (매주 목 알인턴 차주 1주일치 편성 · 고조회수 틱톡 변환 검토)' },
+  { time: '15:00', min: 900,  dur: 60, title: '유튜브 롱폼 발행 (장비·핫이슈)', owners: ['daeng', 'staff4'], note: '제작/업로드 댕주임 · 쿠파스 고정댓글 적용 · 쿠파스 링크 발급/인스타 프로필 밍사원 (매주 목 알인턴 편성)' },
   { time: '16:30', min: 990,  dur: 30, title: '블로그 이웃·댓글 소통 ③', owners: ['maeng'], note: '오후 2차 이웃·댓글 답방 (맹대리 백업)' },
-  { time: '18:00', min: 1080, dur: 60, title: '신입 캐디 쇼츠·릴스·틱톡 동시 업로드', owners: ['staff4', 'daeng', 'staff5'], note: '제작 밍사원 · 유튜브 댕주임 · 인스타 밍사원 · 틱톡 알인턴' },
+  { time: '18:00', min: 1080, dur: 60, title: '신입 캐디 쇼츠·릴스·틱톡 동시 업로드', owners: ['staff5', 'daeng', 'staff4'], note: '제작 알인턴(세로 릴스) · 유튜브 댕주임 · 인스타 밍사원 · 틱톡 알인턴' },
+  { time: '19:00', min: 1140, dur: 30, title: '신입 캐디 완결 화 단독 롱폼', owners: ['staff5', 'daeng'], note: '제작 알인턴 · 유튜브 업로드 댕주임 (시리즈 완결 후 단독 롱폼)' },
   { time: '19:00', min: 1140, dur: 30, title: '더시에나·골프존 인수 뉴스 ③', owners: ['staff5'], note: '저녁 뉴스 마감 확인' },
   { time: '20:30', min: 1230, dur: 30, title: '블로그 이웃·댓글 소통 ④', owners: ['maeng'], note: '저녁 이웃·댓글 답방 (맹대리 백업)' },
-  { time: '21:00', min: 1260, dur: 60, title: '임원 비서실 회의 · SNS 대시보드 검수', owners: ['maeng', 'staff4'], note: '고문단 의견 정리 → 노션 반영' },
-  { time: '22:00', min: 1320, dur: 60, title: '비서실 일지 마감', owners: ['staff4'], note: '비서실 일일 일지·작업 정리' },
+  { time: '21:00', min: 1260, dur: 60, title: '임원·업데이트 회의 정리·보고', owners: ['staff5', 'maeng', 'staff4'], note: '회의 정리·보고 알인턴(맹대리에서 이관) · 맹대리 최종 검수 · SNS 대시보드 검수 밍사원' },
+  { time: '21:40', min: 1300, dur: 20, title: '스레드·인스타 성장 루틴 (저녁)', owners: ['staff4'], note: '저녁 스하리·팔로우 (합계 상한 18건)' },
+  { time: '22:00', min: 1320, dur: 60, title: '노션 업무 연동 → 작업보드 정리', owners: ['staff5'], note: '노션 업무 DB → office/tasks · 미반영 건 재정리' },
+  { time: '22:00', min: 1320, dur: 60, title: '노션 비서실 일지 마감', owners: ['staff5'], note: '비서실 일일 일지·작업 정리 (알인턴으로 이관)' },
 ];
 
 /* 한국시간(KST) 기준 시각 — 기기 시간대와 무관하게 계산 */
@@ -1961,7 +1972,7 @@ function wire() {
       }
     }
     try {
-      const reg = await navigator.serviceWorker.register('./sw.js?v144');
+      const reg = await navigator.serviceWorker.register('./sw.js?v159.0');
       await navigator.serviceWorker.ready;
       let sub = await reg.pushManager.getSubscription();
       if (!sub) {
