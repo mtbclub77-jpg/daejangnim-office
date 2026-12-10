@@ -178,7 +178,7 @@ class Parser:
         raise ValueError("unknown method " + name)
 
 
-def eval_expr(expr, new_data, old_data, uid=None, email=None):
+def eval_expr(expr, new_data, old_data, uid=None, email=None, vars=None):
     if isinstance(expr, bool):
         return expr
     ctx = {
@@ -187,6 +187,9 @@ def eval_expr(expr, new_data, old_data, uid=None, email=None):
         "auth": {"uid": uid, "token": {"email": email}} if uid else None,
         "root": Node(None),
     }
+    # $channel·$msg·$mid 같은 경로 와일드카드 변수(문자열로 바인딩)
+    if vars:
+        ctx.update(vars)
     try:
         return Parser(tokenize(expr), ctx).parse()
     except (TypeError, ValueError):
