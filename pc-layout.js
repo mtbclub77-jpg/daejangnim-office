@@ -2,10 +2,10 @@
    pc-layout.js — PC 3단 레이아웃(1280px+) 전용 좌표·아바타·패널 렌더러
    ========================================================= */
 
-/* v156 배치 순서 — 대표실 → 사무실(비서진 4인) → 임원실(고문·이사 3인) → 당직실 */
+/* v156 배치 순서 — 대표실 → 사무실(비서진 6인) → 임원실(고문·이사 3인) → 당직실 */
 export const PC_COORDS = {
   command: { label: [11.7, 12.6], anchor: [11.7, 52], slots: [[11.7, 52]], owners: ['daejangnim'] },
-  work:    { label: [41.7, 12.6], anchor: [32, 46], slots: [[32, 46], [51, 46], [32, 76], [51, 76]], owners: ['maeng', 'daeng', 'staff4', 'staff5'] },
+  work:    { label: [41.7, 12.6], anchor: [41.7, 60], slots: [[29.2, 45.3], [41.7, 45.3], [54.2, 45.3], [29.2, 74.1], [41.7, 74.1], [54.2, 74.1]], owners: ['maeng', 'daeng', 'staff4', 'staff5', 'staff6', 'staff7'] },
   meeting: { label: [73.2, 12.6], anchor: [71.75, 70], slots: [[65.8, 70], [71.75, 70], [77.7, 70]], owners: ['jigo', 'keugo', 'gu'] },
   lounge:  { label: [92, 12.6], anchor: [92, 60], slots: [[92, 60]] },
 };
@@ -16,21 +16,37 @@ const AVA_PALETTE = {
   daeng:      { bg: '#2b2a3d', ring: '#f59e0b', hair: '#334155', shirt: '#d97706', badge: '' },
   staff4:     { bg: '#13313b', ring: '#34d399', hair: '#0f172a', shirt: '#0d9488', badge: '' },
   staff5:     { bg: '#1e1b24', ring: '#ef4444', hair: '#0f172a', shirt: '#b91c1c', badge: '' },
+  staff6:     { bg: '#0f2e2b', ring: '#14b8a6', hair: '#0f172a', shirt: '#0f766e', badge: '' },
+  staff7:     { bg: '#251f3d', ring: '#8b5cf6', hair: '#1e293b', shirt: '#6d28d9', badge: '' },
   jigo:       { bg: '#1a2842', ring: '#7dd3fc', hair: '#334155', shirt: '#0284c7', badge: '' },
   keugo:      { bg: '#21293d', ring: '#94a3b8', hair: '#475569', shirt: '#475569', badge: '' },
   gu:         { bg: '#192c3e', ring: '#38bdf8', hair: '#1e293b', shirt: '#0369a1', badge: '' },
 };
 
-const AVATAR_IDS = new Set(['daejangnim', 'maeng', 'daeng', 'staff4', 'staff5', 'gu', 'jigo', 'keugo']);
+const AVATAR_IDS = new Set(['daejangnim', 'maeng', 'daeng', 'staff4', 'staff5', 'staff6', 'staff7', 'gu', 'jigo', 'keugo']);
 
-/* 7인 전용 프로필 아바타 이미지(없으면 SVG 폴백) */
+/* 아바타 사진이 없으면(신규 합류 등) 이모지로 바꿔 그립니다 */
+function pcAvaFallback(img) {
+  const emoji = img.getAttribute('data-ava-emoji') || '🙂';
+  const span = document.createElement('span');
+  span.className = 'ava-emo';
+  span.textContent = emoji;
+  const size = Number(img.getAttribute('width')) || 40;
+  const style = img.getAttribute('style');
+  const base = style ? style.replace(/object-fit:[^;]+;?/g, '').replace(/border-radius:[^;]+;?/g, '') : '';
+  span.setAttribute('style', base + ';display:grid;place-items:center;border-radius:6px;font-size:' + Math.max(12, Math.round(size * 0.6)) + 'px;');
+  if (img.parentNode) img.parentNode.replaceChild(span, img);
+}
+if (typeof window !== 'undefined') window.pcAvaFallback = pcAvaFallback;
+
+/* 멤버 프로필 아바타 이미지(없으면 SVG 폴백) */
 export function avatarSvg(member, size = 40) {
   const id = (member && member.id) || 'staff4';
   const p = AVA_PALETTE[id] || { bg: '#1e293b', ring: '#64748b', hair: '#0f172a', shirt: '#334155', badge: '' };
   const s = Number(size) || 40;
   if (AVATAR_IDS.has(id)) {
     const label = esc((member && member.label) || id);
-    return `<img class="pc-ava-img" src="./assets/avatars/${id}.png?v158.1" alt="${label}" width="${s}" height="${s}" style="width:${s}px;height:${s}px;border-radius:6px;object-fit:cover;border:2px solid ${p.ring};background:${p.bg};display:block;">`;
+    return `<img class="pc-ava-img" src="./assets/avatars/${id}.png?v159.2" alt="${label}" width="${s}" height="${s}" data-ava-emoji="${esc((member && member.emoji) || '🙂')}" style="width:${s}px;height:${s}px;border-radius:6px;object-fit:cover;border:2px solid ${p.ring};background:${p.bg};display:block;" onerror="pcAvaFallback(this)">`;
   }
   return `<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true">
     <circle cx="20" cy="20" r="18.5" fill="${p.bg}" stroke="${p.ring}" stroke-width="1.6"/>
@@ -146,6 +162,8 @@ const OWNER_LABELS = {
   daeng: '댕주임',
   staff4: '밍사원',
   staff5: '알인턴',
+  staff6: '쪼사원',
+  staff7: '든주임',
   jigo: '지고문',
   keugo: '클고문',
   gu: '잼이사',

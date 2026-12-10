@@ -14,6 +14,8 @@ U = {
     "daeng": "T7yekCzoS0XdzPjhndgjvBzkoaq2",
     "ming": "jovek8v2lPZDaZMyTw6TFPlItRu2",
     "al": "YWUWAAIRThgq6ugCH5mjEdFFohB2",
+    "jjo": "bBYe2l3oSGTheCHon1TP7F5UOu93",
+    "deun": "4VsJ04QI9eMypvqqiYRKljORoKB3",
     "stranger": "AAAAAAAAAAAAAAAAAAAAAAAAAAAA",
 }
 
@@ -93,6 +95,19 @@ CASES = [
     ("알인턴 → 잼이사 대리 발신", M, msg(senderId="gu", senderName="잼이사"), None, "al", True),
     ("알인턴이 대장님 사칭", M, msg(senderId="daejangnim", senderName="대장님"), None, "al", False),
     ("알인턴이 맹대리 사칭", M, msg(senderId="maeng"), None, "al", False),
+    # v159.2 — 쪼사원(staff6)ㆍ든주임(staff7) 계정
+    ("쪼사원(staff6) 정상 발신", M, msg(senderId="staff6", senderName="쪼사원"), None, "jjo", True),
+    ("쪼사원 → 고문 대리 발신", M, msg(senderId="jigo", senderName="지고문"), None, "jjo", True),
+    ("쪼사원이 든주임 사칭", M, msg(senderId="staff7", senderName="든주임"), None, "jjo", False),
+    ("쪼사원이 맹대리 사칭", M, msg(senderId="maeng"), None, "jjo", False),
+    ("쪼사원이 대장님 사칭", M, msg(senderId="daejangnim", senderName="대장님"), None, "jjo", False),
+    ("든주임(staff7) 정상 발신", M, msg(senderId="staff7", senderName="든주임"), None, "deun", True),
+    ("든주임 → 잼이사 대리 발신", M, msg(senderId="gu", senderName="잼이사"), None, "deun", True),
+    ("든주임이 쪼사원 사칭", M, msg(senderId="staff6", senderName="쪼사원"), None, "deun", False),
+    ("든주임이 밍사원 사칭", M, msg(senderId="staff4", senderName="밍사원"), None, "deun", False),
+    ("쪼사원 글에 ack PATCH(든주임)", M, {**msg(senderId="staff6", senderName="쪼사원"), "ack": "완료"}, msg(senderId="staff6", senderName="쪼사원"), "deun", True),
+    ("밍사원이 쪼사원 사칭", M, msg(senderId="staff6", senderName="쪼사원"), None, "ming", False),
+    ("기존 계정이 든주임 사칭(댕주임)", M, msg(senderId="staff7", senderName="든주임"), None, "daeng", False),
     ("외부(비허용) 계정 발신", M, msg(), None, "stranger", False),
     ("ts 누락", M, msg(ts=None), None, "maeng", False),
     ("senderName 누락", M, msg(senderName=None), None, "maeng", False),
@@ -154,6 +169,10 @@ CASES = [
     ("privateSales 읽기(밍)", "privateSales/golfzon", None, {"k": 1}, "ming", False),
     ("privateSales 쓰기(맹)", "privateSales/golfzon", {"k": 1}, None, "maeng", True),
     ("privateSales 쓰기(밍)", "privateSales/golfzon", {"k": 1}, None, "ming", False),
+    ("privateSales 읽기(쪼사원)", "privateSales/golfzon", None, {"k": 1}, "jjo", False),
+    ("privateSales 쓰기(쪼사원)", "privateSales/golfzon", {"k": 1}, None, "jjo", False),
+    ("privateSales 읽기(든주임)", "privateSales/golfzon", None, {"k": 1}, "deun", False),
+    ("privateSales 쓰기(든주임)", "privateSales/golfzon", {"k": 1}, None, "deun", False),
 ]
 
 fails = 0

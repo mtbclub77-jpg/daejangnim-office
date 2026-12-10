@@ -1,6 +1,6 @@
 # P0 C — 6채널 payload 전수 대조와 `database.rules.json` 초안
 
-작성 2026-12-04 · 담당 밍사원 · 상태 **초안 완료 / 배포 전**
+작성 2026-12-04 · 최종 갱신 2026-12-10(`v159.2` 쪼사원·든주임) · 담당 밍사원 · 상태 **저장소 반영 완료 / 실서버 게시 대기(프로젝트 오너 권한 필요)**
 
 이 문서는 2026-12-02 22:30 임원 회의의 `D-3(C)`·`T-1`·`T-2` 과제를 위해,
 실제 RTDB의 모든 쓰기 경로와 payload를 코드·실데이터로 대조한 결과와 그 위에 작성한 규칙 초안을 정리한 것이다.
@@ -15,7 +15,7 @@
 
 1. 현행 규칙은 `office` 전체에 5개 UID 읽기·쓰기를 통째로 허용하고, `privateSales`만 대장님 읽기 / 대장님·맹대리 쓰기로 막고 있다. 경로별·필드별 검증은 **없다**.
 2. 쓰기는 17개 노드·약 40개 필드로 전부 열거됐고, 그중 메시지만 `senderId`·`senderName`·`ts`가 빠지면 화면이 깨진다(현재 12-01 이후 누락 0건, 11-28~30에 203건).
-3. 초안은 ① 현행과 등가인 접근 게이트(5 UID)를 그대로 두고 ② 생성 시점에만 `ts`·`senderName`·`senderId`·본문을 강제하며 ③ `senderId`를 **계정별 허용 명의**로 제한해 비서 간 사칭을 막는다. 시나리오 42건·실데이터 1,263건 대조에서 정상 쓰기 차단 0건.
+3. 초안은 ① 현행과 등가인 접근 게이트(5 UID, `v159.2`에서 7 UID)를 그대로 두고 ② 생성 시점에만 `ts`·`senderName`·`senderId`·본문을 강제하며 ③ `senderId`를 **계정별 허용 명의**로 제한해 비서 간 사칭을 막는다. 시나리오 88건·실데이터 1,622건 대조에서 정상 쓰기 차단 0건.
 
 ---
 
@@ -28,9 +28,11 @@
 | 댕주임 | `T7yekCzoS0XdzPjhndgjvBzkoaq2` | `daeng@daejangnim-office.local` | SNS·블로그 루틴 |
 | 밍사원(`staff4`) | `jovek8v2lPZDaZMyTw6TFPlItRu2` | `ming@daejangnim-office.local` | 5분 감시(`check.sh`)·웹푸시(`send_push.py`)·인스타/스레드 |
 | 알인턴(`staff5`) | `YWUWAAIRThgq6ugCH5mjEdFFohB2` | (콘솔 확인 필요) | 틱톡·리서치·제작 |
+| 쪼사원(`staff6`) | `bBYe2l3oSGTheCHon1TP7F5UOu93` | `jjo@daejangnim-office.local` | 외부 AI 비서(뮤즈) — 2026-12-10 UID 수령, `v159.2` |
+| 든주임(`staff7`) | `4VsJ04QI9eMypvqqiYRKljORoKB3` | `deun@daejangnim-office.local` | 외부 AI 비서(뮤즈) — 2026-12-10 UID 수령, `v159.2` |
 
 - UID·현행 규칙 원문은 2026-12-04 맹대리 측 회신으로 수령(`rules/production-2026-12-04.json`).
-- **계정 5개 / 명의 8개**다. 계정이 없는 명의 3개(`gu` 잼이사·`jigo` 지고문·`keugo` 클고문)는 고문이라 앱에 깔려 있지 않고, 비서가 **대리 발신**한다.
+- **계정 7개 / 명의 10개**다(v159.2에서 `staff6`ㆍ`staff7` 계정 2개 추가). 계정이 없는 명의 3개(`gu` 잼이사·`jigo` 지고문·`keugo` 클고문)는 고문이라 앱에 깔려 있지 않고, 비서가 **대리 발신**한다.
 - 대리 발신은 실데이터로 확인된다: `updates`의 고문 글 18건이 `onBehalfOf: 'maeng'`(맹대리 발신), 3건이 `onBehalfOf: 'staff4'`(밍사원 발신).
 - 이메일은 앱 로그인 화면 기본값·기존 기록 기준이며, **콘솔 Users 목록으로 1회 육안 확인이 필요하다**(아래 9절).
 
@@ -125,7 +127,7 @@ privateSales    read = 대장님 / write = 대장님·맹대리
 
 | 항목 | 현행 | 초안 |
 |---|---|---|
-| 접근 게이트 | UID 5개 | **동일(변경 없음)** |
+| 접근 게이트 | UID 5개 | **유지 + 계정 2개 추가**(`v159.2`: 쪼사원ㆍ든주임) |
 | 메시지 생성 | 제한 없음 | `senderId`·`senderName`·`ts`(숫자, >1.6e12) 필수 + 본문/첨부 1개 필수 |
 | 메시지 명의 | 누구나 아무 `senderId` | 계정별 허용 명의만 (아래 표) |
 | 메시지 수정 | 제한 없음 | `senderId` 불변(빈 값이던 글은 복구 허용), `ts`는 숫자만 |
@@ -142,6 +144,8 @@ privateSales    read = 대장님 / write = 대장님·맹대리
 | 댕주임 | `daeng`, `gu`, `jigo`, `keugo` |
 | 밍사원 | `staff4`, `gu`, `jigo`, `keugo` |
 | 알인턴 | `staff5`, `gu`, `jigo`, `keugo` |
+| 쪼사원(`staff6`) | `staff6`, `gu`, `jigo`, `keugo` |
+| 든주임(`staff7`) | `staff7`, `gu`, `jigo`, `keugo` |
 
 → 비서끼리 서로의 명의를 쓰는 것(예: 맹대리 계정으로 `senderId: "staff4"`)은 막고, 고문 3인 대리 발신은 그대로 둔다.
 
@@ -154,9 +158,9 @@ privateSales    read = 대장님 / write = 대장님·맹대리
 
 ## 6. 검증 결과
 
-### 6-1. 시나리오 55건 (`tools/rules-check/rules_test.py`)
+### 6-1. 시나리오 88건 (`tools/rules-check/rules_test.py`)
 
-실제 `database.rules.json` 문자열을 파서로 평가해 확인했다. **55건 전부 기대값 일치.** (v158.8에서 `photos`/`attachments` 참조 글·`files` 노드 11건 추가)
+실제 `database.rules.json` 문자열을 파서로 평가해 확인했다. **88건 전부 기대값 일치.** (v158.8에서 `photos`/`attachments` 참조 글·`files` 노드 11건, v159.2에서 `staff6`ㆍ`staff7` 정상 발신·사칭 차단·`privateSales` 차단 16건 추가)
 
 - 정상 발신 5계정 모두 통과, 고문 대리 발신 통과
 - 사칭 4종(대장님 사칭, 맹↔댕↔밍↔알 상호 사칭) 전부 차단
@@ -164,12 +168,12 @@ privateSales    read = 대장님 / write = 대장님·맹대리
 - `ack` PATCH(남의 글에 붙이는 것) 통과, **미상 글 복구**(`senderId` 없던 글에 채우기) 통과
 - `privateSales` 대장님 읽기, 맹대리 쓰기 통과 / 밍사원 차단
 
-### 6-2. 실데이터 1,263건 대조 (`tools/rules-check/real_regress.py`)
+### 6-2. 실데이터 1,622건 대조 (`tools/rules-check/real_regress.py`, 2026-12-10 재실행)
 
 | 항목 | 결과 |
 |---|---|
-| 기존 글에 `ack` PATCH 가능한가 | **1,263건 전부 가능** (차단 0) |
-| 각자 자기 계정으로 다시 쓴다면 생성 검증 통과? | 1,066건 통과 / 197건 위반(전부 11-28~30 레거시: `senderName` 196, `ts` 1) |
+| 기존 글에 `ack` PATCH 가능한가 | **1,622건 전부 가능** (차단 0) |
+| 각자 자기 계정으로 다시 쓴다면 생성 검증 통과? | 1,425건 통과 / 197건 위반(전부 11-28~30 레거시: `senderName` 196, `ts` 1) |
 | 12-01 이후 신규 글 | 위반 **0건** |
 
 → 규칙을 켜도 지금 쓰는 방식은 막히지 않는다. 11-28~30 레거시 글은 수정(ack)만 되고 재생성은 안 되는데, 이미 있는 글이라 문제되지 않는다.
@@ -224,7 +228,7 @@ firebase deploy --only database --project daejangnim-office
 ## 9. 남은 위험·미확인
 
 1. **콘솔 원문 시점** — `rules/production-2026-12-04.json`은 맹대리 회신본이다. 09:40 프로브로 확인한 동작(무인증 401, `office` 임의 경로 쓰기 200, `privateSales` 밍사원 401)과 일치하지만, 콘솔 화면과 1회 육안 대조가 남았다.
-2. **계정 이메일** — 게이트는 `auth != null` + UID 5개만 보므로 이메일과 무관하다. 이메일 표는 참고용이며 콘솔 Users에서 확인이 필요하다.
+2. **계정 이메일** — 게이트는 `auth != null` + UID 목록(현재 7개)만 보므로 이메일과 무관하다. 이메일 표는 참고용이며 콘솔 Users에서 확인이 필요하다.
 3. **읽기 범위** — 초안은 `office` 전체 읽기를 그대로 둔다. `pushSubs`(푸시 endpoint·키)까지 5계정이 읽을 수 있는 상태다. 회의 요구("pushSubs 읽기를 발송 계정으로 제한")를 하려면 `office` 루트 읽기를 없애고 경로별로 읽기를 부여해야 하는데, 한 경로라도 빠지면 앱·감시·앱알림이 조용히 멈춘다. **1주 관측 후 2단계로 분리**하는 것을 권한다.
 4. **다중 경로 update** — `store.js`의 `ensureSeed()`/`migrateLegacyMembers()`는 `office` 루트에 여러 경로를 한 번에 쓴다. 지금은 `meta.seeded`·`legacyMigratedV24`가 있어 실행되지 않지만, 새 DB를 만들 때는 규칙을 잠시 풀어야 한다. 또 누군가 `channels/{ch}/messages` 노드를 통째로 PATCH하면 안에 있는 레거시 글(`senderName` 없음 203건)이 검증에 걸려 전체가 거부된다 — 코드에는 그런 호출이 없다.
 5. **레거시 글** — `senderName` 없는 11-28~30 글 203건은 화면에서 이름이 뜨지만(코드가 `MEMBERS`로 보완), 수정 시 `senderName`을 새로 넣지 않으면 검증에 걸린다. 대량 보정은 별건.

@@ -4,7 +4,7 @@ ROOT = Path(__file__).resolve().parents[2]
 from rtdb_rules import eval_expr
 RULES=json.load(open(ROOT / "database.rules.json"))["rules"]
 V=RULES["office"]["channels"]["$channel"]["messages"]["$msg"][".validate"]
-U={"daejangnim":"Dn2QuQ2arhceC2vmUWqYPNgAJRt1","maeng":"eyQJxnzg08Q9r9ZSvc9V2A9rT3I2","daeng":"T7yekCzoS0XdzPjhndgjvBzkoaq2","staff4":"jovek8v2lPZDaZMyTw6TFPlItRu2","staff5":"YWUWAAIRThgq6ugCH5mjEdFFohB2"}
+U={"daejangnim":"Dn2QuQ2arhceC2vmUWqYPNgAJRt1","maeng":"eyQJxnzg08Q9r9ZSvc9V2A9rT3I2","daeng":"T7yekCzoS0XdzPjhndgjvBzkoaq2","staff4":"jovek8v2lPZDaZMyTw6TFPlItRu2","staff5":"YWUWAAIRThgq6ugCH5mjEdFFohB2","staff6":"bBYe2l3oSGTheCHon1TP7F5UOu93","staff7":"4VsJ04QI9eMypvqqiYRKljORoKB3"}
 BASE="https://daejangnim-office-default-rtdb.asia-southeast1.firebasedatabase.app"
 tok=json.loads(Path(os.environ["RTDB_AUTH"]).read_text())["idToken"]
 def get(p):

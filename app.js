@@ -1,10 +1,10 @@
 /* =========================================================
    app.js — 대장님 비서실 화면 로직
    ========================================================= */
-import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById, sortByRank } from './store.js?v159.1';
+import { createStore, initAuth, MEMBERS, CHANNELS, ROOMS, STATUSES, ADVISOR_STATUSES, TASK_STATUS, memberById, sortByRank } from './store.js?v159.2';
 import { FIREBASE_CONFIG } from './firebase-config.js?v77';
-import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v159.1';
-import { renderSnsDashboard } from './sns-dashboard.js?v159.1';
+import { PC_COORDS, renderPcRoster, renderPcSched } from './pc-layout.js?v159.2';
+import { renderSnsDashboard } from './sns-dashboard.js?v159.2';
 import { renderSalesDashboard } from './sales-dashboard.js?v145';
 
 const OWNER_UID = 'Dn2QuQ2arhceC2vmUWqYPNgAJRt1';
@@ -45,10 +45,10 @@ const state = {
 };
 
 /* ---------------- 좌표 (평면도, %) ---------------- */
-/* v156 배치 순서 — 대표실(위) → 사무실(비서진 4인, 주인공) → 임원실(고문·이사 3인, 뒤) → 당직실 */
+/* v156 배치 순서 — 대표실(위) → 사무실(비서진 6인, 주인공) → 임원실(고문·이사 3인, 뒤) → 당직실 */
 const COORDS = {
   command: { label: [50, 9.6], anchor: [45, 24], slots: [[45, 24]], owners: ['daejangnim'] },
-  work:    { label: [50, 38.5], anchor: [38, 52], slots: [[16, 52], [38, 52], [60, 52], [82, 52]], owners: ['maeng', 'daeng', 'staff4', 'staff5'] },
+  work:    { label: [50, 38.5], anchor: [50, 52], slots: [[13, 52], [27.75, 52], [42.5, 52], [57.25, 52], [72, 52], [86.75, 52]], owners: ['maeng', 'daeng', 'staff4', 'staff5', 'staff6', 'staff7'] },
   meeting: { label: [33.5, 75.6], anchor: [38, 88], slots: [[15, 88], [38, 88], [61, 88]], owners: ['jigo', 'keugo', 'gu'] },
   lounge:  { label: [85, 75.6], anchor: [85, 88], slots: [[85, 88]] },
 };
@@ -381,7 +381,7 @@ function renderOverlay() {
         ? '<span class="type-dots" aria-hidden="true"><i></i><i></i><i></i></span>'
         : '';
       const av = AVATAR_IDS.has(m.id)
-        ? `<img class="tag-av-img" src="./assets/avatars/${m.id}.png?v158.1" alt="" loading="lazy">`
+        ? `<img class="tag-av-img" src="./assets/avatars/${m.id}.png?v159.2" alt="" data-ava-emoji="${esc(m.emoji || '🙂')}" loading="lazy" onerror="officeAvaFallback(this)">`
         : `<span class="tag-av-emo">${m.emoji}</span>`;
       const crown = m.chief ? '<span class="tag-crown" aria-hidden="true">👑</span>' : '';
       const led = m.chief ? '' : `<i class="tag-led ${dot}" aria-hidden="true"></i>`;
@@ -530,20 +530,33 @@ function updateScrollBottomBtn() {
   btn.hidden = dist <= 80;
 }
 
-const AVATAR_IDS = new Set(['daejangnim', 'maeng', 'daeng', 'staff4', 'staff5', 'gu', 'jigo', 'keugo']);
+const AVATAR_IDS = new Set(['daejangnim', 'maeng', 'daeng', 'staff4', 'staff5', 'staff6', 'staff7', 'gu', 'jigo', 'keugo']);
 const AVA_RING = {
   daejangnim: '#a855f7',
   maeng:      '#60a5fa',
   daeng:      '#f59e0b',
   staff4:     '#34d399',
   staff5:     '#ef4444',
+  staff6:     '#14b8a6',
+  staff7:     '#8b5cf6',
   jigo:       '#7dd3fc',
   keugo:      '#94a3b8',
   gu:         '#38bdf8',
 };
+/* 아바타 사진이 아직 없는 멤버(신규 합류 등)는 이모지로 대신합니다 — png를 넣으면 자동으로 사진으로 바뀝니다 */
+function avaFallback(img) {
+  const emoji = img.getAttribute('data-ava-emoji') || '🙂';
+  const span = document.createElement('span');
+  span.className = 'ava-emo';
+  span.textContent = emoji;
+  const style = img.getAttribute('style');
+  if (style) span.setAttribute('style', style.replace(/object-fit:[^;]+;?/g, ''));
+  if (img.parentNode) img.parentNode.replaceChild(span, img);
+}
+if (typeof window !== 'undefined') window.officeAvaFallback = avaFallback;
 function avHtml(mb, cls = '') {
   if (mb && AVATAR_IDS.has(mb.id)) {
-    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v158.1" alt="${esc(mb.label || mb.id)}" loading="lazy">`;
+    return `<img class="${cls ? cls + ' ' : ''}ava-photo" src="./assets/avatars/${mb.id}.png?v159.2" alt="${esc(mb.label || mb.id)}" data-ava-emoji="${esc(mb.emoji || '🙂')}" loading="lazy" onerror="officeAvaFallback(this)">`;
   }
   return mb ? mb.emoji : '❓';
 }
@@ -760,7 +773,7 @@ function msgHtml(m) {
 function renderHeartbeat() {
   const el = $('#hbWarn');
   if (!el) return;
-  const staffPolls = ['maeng', 'daeng', 'staff4', 'staff5']
+  const staffPolls = ['maeng', 'daeng', 'staff4', 'staff5', 'staff6', 'staff7']
     .filter(id => memState(id).status !== '한도 소진')
     .map(id => Number((state.members[id] || {}).lastPollAt) || 0)
     .filter(Boolean);
@@ -1058,7 +1071,7 @@ async function sendMessage() {
   renderAttachPreview();
   renderReplyPreview();
   const payload = { senderId: sender.id, senderName: sender.label, text, ts: now };
-  const toMap = { '맹대리': 'maeng', '댕주임': 'daeng', '밍사원': 'staff4', '밍인턴': 'staff4', '알인턴': 'staff5' };
+  const toMap = { '맹대리': 'maeng', '댕주임': 'daeng', '밍사원': 'staff4', '밍인턴': 'staff4', '알인턴': 'staff5', '쪼사원': 'staff6', '든주임': 'staff7' };
   const to = [];
   for (const [k, v] of Object.entries(toMap)) {
     if (text.includes('@' + k) && !to.includes(v)) to.push(v);
@@ -1066,7 +1079,7 @@ async function sendMessage() {
   if (rt && rt.id) {
     payload.replyTo = rt.id;
     payload.replyQuote = { senderId: rt.senderId, senderName: rt.senderName, text: rt.text };
-    if (['maeng', 'daeng', 'staff4', 'staff5'].includes(rt.senderId) && !to.includes(rt.senderId)) {
+    if (['maeng', 'daeng', 'staff4', 'staff5', 'staff6', 'staff7'].includes(rt.senderId) && !to.includes(rt.senderId)) {
       to.push(rt.senderId);
     }
   }
@@ -1385,7 +1398,7 @@ function renderBriefing() {
    ========================================================= */
 function renderStatus() {
   const host = $('#statusGrid');
-  /* v156 — 조직도는 대표 → 비서진 4인 → 고문·이사 3인 순서를 그룹 헤더로 못 박습니다 */
+  /* v156 — 조직도는 대표 → 비서진 6인 → 고문·이사 3인 순서를 그룹 헤더로 못 박습니다 */
   const cardOf = m => {
     const st = memState(m.id);
     const opts = m.chief ? ['재실', ...STATUSES] : m.advisor ? ADVISOR_STATUSES : STATUSES;
@@ -1471,7 +1484,7 @@ function renderStatus() {
   host.innerHTML = [
     orgGroup('is-chief', '👑 대표', '최종 의사결정 · 지휘'),
     chiefMembers.map(cardOf).join(''),
-    orgGroup('is-staff', `💼 비서진 ${staffMembers.length}인`, '맹대리 · 댕주임 · 밍사원 · 알인턴 — 먼저 응대하고 실행'),
+    orgGroup('is-staff', `💼 비서진 ${staffMembers.length}인`, '맹대리 · 댕주임 · 밍사원 · 알인턴 · 쪼사원 · 든주임 — 먼저 응대하고 실행'),
     staffMembers.map(cardOf).join(''),
     orgGroup('is-adv', `🏛️ 고문 · 이사 ${advisorMembers.length}인`, '잼이사 · 지고문 · 클고문 — 자문·검증은 비서진 뒤에서'),
     advisorMembers.map(cardOf).join(''),
@@ -1483,10 +1496,10 @@ function renderStatus() {
 /* =========================================================
    자동화 일정 — 하루 루틴 타임라인 · 작업 진행상황
    ========================================================= */
-const STAFF_IDS = ['maeng', 'daeng', 'staff4', 'staff5'];
+const STAFF_IDS = ['maeng', 'daeng', 'staff4', 'staff5', 'staff6', 'staff7'];
 const AUTO_DOW = ['일', '월', '화', '수', '목', '금', '토'];
 
-/* 2026-12-08 현행화 — 4인 업무분장(쿠파스·노션 연동·완결 화 롱폼) 반영 */
+/* 2026-12-08 현행화 — 4인 업무분장(쿠파스·노션 연동·완결 화 롱폼) 반영 (v159.2 쪼사원·든주임은 분장 미정이라 루틴 없음) */
 const AUTO_ROUTINE = [
   { time: '07:30', min: 450,  dur: 30, title: '아침 브리핑', owners: ['maeng'], note: '오늘 일정·뉴스·할 일 요약 보고' },
   { time: '09:00', min: 540,  dur: 30, title: '더시에나·골프존 인수 뉴스 ①', owners: ['staff5'], note: '1차 수집·요약 보고' },
@@ -1972,7 +1985,7 @@ function wire() {
       }
     }
     try {
-      const reg = await navigator.serviceWorker.register('./sw.js?v159.1');
+      const reg = await navigator.serviceWorker.register('./sw.js?v159.2');
       await navigator.serviceWorker.ready;
       let sub = await reg.pushManager.getSubscription();
       if (!sub) {
@@ -2131,7 +2144,7 @@ function wire() {
     const m = before.match(/(?:^|[\s\n])@([^\s@]*)$/);
     if (!m) { closeMentionPop(); return; }
     const q = (m[1] || '').trim().toLowerCase();
-    const MENTION_PRIORITY = { maeng: 0, daeng: 1, staff4: 2, staff5: 3, jigo: 4, keugo: 5, gu: 6 };
+    const MENTION_PRIORITY = { maeng: 0, daeng: 1, staff4: 2, staff5: 3, staff6: 4, staff7: 5, jigo: 6, keugo: 7, gu: 8 };
     const list = MEMBERS
       .filter(mem => mem.active !== false && mem.id !== 'daejangnim')
       .filter(mem => {

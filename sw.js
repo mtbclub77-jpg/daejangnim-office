@@ -1,4 +1,4 @@
-/* Daejangnim Office Service Worker (iOS/Android PWA Web Push) — v159.1 */
+/* Daejangnim Office Service Worker (iOS/Android PWA Web Push) — v159.2 */
 self.addEventListener('install', () => {
   self.skipWaiting();
 });

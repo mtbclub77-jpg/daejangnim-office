@@ -268,6 +268,8 @@ class OfficeNotifyService : Service() {
             "daeng" -> "댕주임"
             "staff4" -> "밍사원"
             "staff5" -> "알인턴"
+            "staff6" -> "쪼사원"
+            "staff7" -> "든주임"
             "gu" -> "잼이사"
             "jigo" -> "지고문"
             "keugo" -> "클고문"

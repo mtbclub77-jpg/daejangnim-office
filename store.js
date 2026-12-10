@@ -12,7 +12,7 @@ const ROOT = 'office';
 const LS_KEY = 'daejangnim-office-v1';
 
 /* ---------------- 멤버 설정 (여기에 한 줄 추가하면 사원이 늘어나고, active:false면 빈자리) ----------------
-   정렬 순서 고정(v153): 대표 → 비서진 4명(맹대리·댕주임·밍사원·알인턴) → 임원 3명(잼이사·지고문·클고문).
+   정렬 순서 고정(v153): 대표 → 비서진 6명(맹대리·댕주임·밍사원·알인턴·쪼사원·든주임) → 임원 3명(잼이사·지고문·클고문).
    상단 멤버 상태 바·미니 리스트·조직도가 모두 이 순서를 그대로 따릅니다. */
 export const MEMBERS = [
   { id:'daejangnim', name:'김현준', label:'대장님', emoji:'👑', role:'지휘실 · 총괄 의사결정', chief:true, active:true, accent:'gold',
@@ -27,6 +27,13 @@ export const MEMBERS = [
   /* v158 — 대장님 지시로 테두리·아바타를 빨간색(#ef4444)으로 복원. accent:'red' */
   { id:'staff5', name:'알인턴', label:'알인턴', emoji:'🌱', role:'조사 · 제작 · 틱톡 · 노션연동', active:true, accent:'red',
     area:'매일 11:00/22:00 노션 업무 연동(작업보드 정리 포함) · 22:00 노션 비서실 일지 마감 · 오전 클레이(풍자 믹스)/스레드 6컷 제작 · 「신입 캐디」 3~5화 세로 릴스 및 완결 화 단독 롱폼 제작 · 11:00/18:00 틱톡 업로드 · 21:00 임원·업데이트 회의 정리·보고 · 매주 목(12/10~) 차주 3종 편성 · 인수 뉴스 3회', defaultRoom:'work', defaultStatus:'대기 중' },
+  /* v159.2 — 외부 AI 비서(뮤즈) 2인 합류 확정(2026-12-10). 세부 분장은 미정이라 role은 '외부 AI 비서 (뮤즈)'로 두고,
+     자리·필터·조직도에 먼저 세운다. Firebase UID 2개가 도착하면 database.rules.json에 권한을 추가한다.
+     accent는 핑크·로즈 금지 — staff6 teal(#14b8a6), staff7 violet(#8b5cf6, 핑크가 아닌 보라) */
+  { id:'staff6', name:'쪼사원', label:'쪼사원', emoji:'🐣', role:'외부 AI 비서 (뮤즈)', active:true, accent:'teal',
+    area:'뮤즈(Muse) 외부 AI 비서 · 분장 미정 · 대장님 지시 대기', defaultRoom:'work', defaultStatus:'대기 중' },
+  { id:'staff7', name:'든주임', label:'든주임', emoji:'🧩', role:'외부 AI 비서 (뮤즈)', active:true, accent:'violet',
+    area:'뮤즈(Muse) 외부 AI 비서 · 분장 미정 · 대장님 지시 대기', defaultRoom:'work', defaultStatus:'대기 중' },
   { id:'gu', name:'잼이사', label:'잼이사', emoji:'💎', role:'임원실 · 자료조사·요약', active:true, advisor:true, accent:'indigo',
     badge:'임원', area:'Gemini — 구글 검색 기반 1차 자료조사·요약 · Google Tasks 보조 · 알인턴 대리 발신·수령', defaultRoom:'meeting', defaultStatus:'자문 대기' },
   { id:'jigo', name:'지고문', label:'지고문', emoji:'🧠', role:'임원실 · 기획·구조 설계', active:true, advisor:true, accent:'mint',
@@ -55,7 +62,7 @@ export const TASK_STATUS = { doing:'진행 중', waiting:'대기', done:'완료'
 export const memberById = id => MEMBERS.find(m => m.id === id) || { id, name:id, emoji:'🙂', label:id, active:true };
 
 /* 상태 바 정렬 보증 — 혹시 MEMBERS 순서가 흔들려도 비서진이 임원보다 앞에 오도록 한 번 더 고정 */
-export const MEMBER_RANK = ['maeng', 'daeng', 'staff4', 'staff5', 'gu', 'jigo', 'keugo'];
+export const MEMBER_RANK = ['maeng', 'daeng', 'staff4', 'staff5', 'staff6', 'staff7', 'gu', 'jigo', 'keugo'];
 export const sortByRank = list => [...list].sort((a, b) => {
   const ia = MEMBER_RANK.indexOf(a.id);
   const ib = MEMBER_RANK.indexOf(b.id);
@@ -73,11 +80,13 @@ export function seedData() {
       daejangnim:{ status:'재실',      room:'command' },
       maeng:     { status:'대기 중',    room:'work' },
       daeng:     { status:'대기 중',    room:'work' },
-      gu:        { status:'대기 중',    room:'work' },
+      gu:        { status:'자문 대기',  room:'meeting' },
       jigo:      { status:'자문 대기',  room:'meeting' },
       keugo:     { status:'자문 대기',  room:'meeting' },
       staff4:    { status:'대기 중',    room:'work' },
       staff5:    { status:'대기 중',    room:'work' },
+      staff6:    { status:'대기 중',    room:'work' },
+      staff7:    { status:'대기 중',    room:'work' },
     },
     channels: {
       command: { messages: {
