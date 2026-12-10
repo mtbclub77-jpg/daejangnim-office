@@ -19,21 +19,20 @@ export const MEMBERS = [
     area:'최종 의사결정 · 방향 지시 · 결재', defaultRoom:'command', defaultStatus:'재실' },
   { id:'maeng', name:'맹대리', label:'맹대리', emoji:'💼', role:'총괄 · 조정', active:true, accent:'blue',
     area:'블로그 소통 4회(10:30/13:30/16:30/20:30) 백업 · 네이버페이 · 회사 매출 · 임원 회의(21:00) · 최종 검수', defaultRoom:'work', defaultStatus:'대기 중' },
-  { id:'daeng', name:'댕주임', label:'댕주임', emoji:'🐕', role:'블로그 · 유튜브', active:true, accent:'warm',
-    area:'10:00 블로그 발행 · 11:00 클레이 유튜브 · 15:00 장비/이슈 롱폼(쿠파스 고정댓글 적용) · 18:00 신입 캐디 유튜브 · 19:00 완결 화 롱폼 유튜브 업로드(제작 알인턴)', defaultRoom:'work', defaultStatus:'대기 중' },
+  { id:'daeng', name:'댕주임', label:'댕주임', emoji:'🐕', role:'유튜브 롱폼 · 블로그 검수', active:true, accent:'warm',
+    area:'15:00 정규 유튜브 롱폼 제작·발행 · 화·금 19:00 「신입 캐디」 3~5화 롱폼 업로드 · 09/21시 대시보드(유튜브·블로그) · 블로그 최종 검수(맹대리 전달) · 비서실 5분 감시', defaultRoom:'work', defaultStatus:'대기 중' },
   { id:'staff4', name:'밍사원', label:'밍사원', emoji:'🌿', role:'인스타 · 스레드 · 웹앱 · 쿠파스', active:true, accent:'mint',
     area:'11:00/18:00 인스타 릴스 업로드 · 11:30 스레드 6컷 업로드 · 성장 루틴(13:30/21:40) · 쿠파스 링크 발급/인스타 프로필 · 웹앱/대시보드(09:00/21:00)', defaultRoom:'work', defaultStatus:'대기 중' },
   /* 비서진 4번째 자리 — v156.9 알인턴 정식 합류(활성화). active:false로 되돌리면 빈자리(충원 예정)로 그려진다 */
   /* v158 — 대장님 지시로 테두리·아바타를 빨간색(#ef4444)으로 복원. accent:'red' */
-  { id:'staff5', name:'알인턴', label:'알인턴', emoji:'🌱', role:'조사 · 제작 · 틱톡 · 노션연동', active:true, accent:'red',
-    area:'매일 11:00/22:00 노션 업무 연동(작업보드 정리 포함) · 22:00 노션 비서실 일지 마감 · 오전 클레이(풍자 믹스)/스레드 6컷 제작 · 「신입 캐디」 3~5화 세로 릴스 및 완결 화 단독 롱폼 제작 · 11:00/18:00 틱톡 업로드 · 21:00 임원·업데이트 회의 정리·보고 · 매주 목(12/10~) 차주 3종 편성 · 인수 뉴스 3회', defaultRoom:'work', defaultStatus:'대기 중' },
-  /* v159.2 — 외부 AI 비서(뮤즈) 2인 합류 확정(2026-12-10). 세부 분장은 미정이라 role은 '외부 AI 비서 (뮤즈)'로 두고,
-     자리·필터·조직도에 먼저 세운다. Firebase UID 2개가 도착하면 database.rules.json에 권한을 추가한다.
+  { id:'staff5', name:'알인턴', label:'알인턴', emoji:'🌱', role:'쇼츠·롱폼 제작 · 틱톡 · 노션', active:true, accent:'red',
+    area:'11:00/22:00 노션 업무 연동 · 22:00 일지 마감 · 오전 클레이/18시 숫자 훅/스레드 6컷 제작 · 「신입 캐디」 3~5화 롱폼 제작 · 11:00/18:00 틱톡 업로드 · 21:00 임원 회의 · 목 10시 주간 편성', defaultRoom:'work', defaultStatus:'대기 중' },
+  /* v159.2 — 외부 AI 비서(뮤즈) 2인 합류 확정(2026-12-10).
      accent는 핑크·로즈 금지 — staff6 orange(#f97316), staff7 violet(#8b5cf6, 핑크가 아닌 보라) */
-  { id:'staff6', name:'쪼사원', label:'쪼사원', emoji:'🐣', role:'외부 AI 비서 (뮤즈)', active:true, accent:'orange',
-    area:'뮤즈(Muse) 외부 AI 비서 · 분장 미정 · 대장님 지시 대기', defaultRoom:'work', defaultStatus:'대기 중' },
-  { id:'staff7', name:'든주임', label:'든주임', emoji:'🧩', role:'외부 AI 비서 (뮤즈)', active:true, accent:'violet',
-    area:'뮤즈(Muse) 외부 AI 비서 · 분장 미정 · 대장님 지시 대기', defaultRoom:'work', defaultStatus:'대기 중' },
+  { id:'staff6', name:'쪼사원', label:'쪼사원', emoji:'🐣', role:'리서치 · 뉴스 · SNS 반응 · 보조', active:true, accent:'orange',
+    area:'09/14/19시 인수 뉴스 모니터링 · SNS 댓글·반응 수집 및 소재 역제안 · 09:30 블로그 원고·이미지 4장 초안 보조 · 쿠파스 인기용품 리서치 · 오전 콘텐츠 교차검수', defaultRoom:'work', defaultStatus:'대기 중' },
+  { id:'staff7', name:'든주임', label:'든주임', emoji:'🧩', role:'유튜브 쇼츠 · 노션 교차검증', active:true, accent:'violet',
+    area:'11:00 3D 클레이(12/11~)·18:00 숫자 훅(12/10~) 유튜브 쇼츠 업로드·공개 검증·노션 반영 · 기존 쇼츠 관련 동영상 연결 및 주간 성과 분석 분담', defaultRoom:'work', defaultStatus:'대기 중' },
   { id:'gu', name:'잼이사', label:'잼이사', emoji:'💎', role:'임원실 · 자료조사·요약', active:true, advisor:true, accent:'indigo',
     badge:'임원', area:'Gemini — 구글 검색 기반 1차 자료조사·요약 · Google Tasks 보조 · 알인턴 대리 발신·수령', defaultRoom:'meeting', defaultStatus:'자문 대기' },
   { id:'jigo', name:'지고문', label:'지고문', emoji:'🧠', role:'임원실 · 기획·구조 설계', active:true, advisor:true, accent:'mint',
