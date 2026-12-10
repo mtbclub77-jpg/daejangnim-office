@@ -743,7 +743,7 @@ button{cursor:pointer;border:0;background:none}
 .mcard-av[data-accent="sky"]{background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.40)}
 .mcard-av[data-accent="red"]{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.44)}
 .mcard-av[data-accent="warm"]{background:rgba(245,158,11,.13);border-color:rgba(245,158,11,.34)}
-.mcard-av[data-accent="teal"]{background:rgba(20,184,166,.14);border-color:rgba(20,184,166,.40)}
+.mcard-av[data-accent="orange"]{background:rgba(249,115,22,.14);border-color:rgba(249,115,22,.44)}
 .mcard-av[data-accent="violet"]{background:rgba(139,92,246,.14);border-color:rgba(139,92,246,.42)}
 
 /* 아바타 사진이 없을 때(신규 합류 등) 이모지로 대신 그리는 표시 */

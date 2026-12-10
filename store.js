@@ -29,8 +29,8 @@ export const MEMBERS = [
     area:'매일 11:00/22:00 노션 업무 연동(작업보드 정리 포함) · 22:00 노션 비서실 일지 마감 · 오전 클레이(풍자 믹스)/스레드 6컷 제작 · 「신입 캐디」 3~5화 세로 릴스 및 완결 화 단독 롱폼 제작 · 11:00/18:00 틱톡 업로드 · 21:00 임원·업데이트 회의 정리·보고 · 매주 목(12/10~) 차주 3종 편성 · 인수 뉴스 3회', defaultRoom:'work', defaultStatus:'대기 중' },
   /* v159.2 — 외부 AI 비서(뮤즈) 2인 합류 확정(2026-12-10). 세부 분장은 미정이라 role은 '외부 AI 비서 (뮤즈)'로 두고,
      자리·필터·조직도에 먼저 세운다. Firebase UID 2개가 도착하면 database.rules.json에 권한을 추가한다.
-     accent는 핑크·로즈 금지 — staff6 teal(#14b8a6), staff7 violet(#8b5cf6, 핑크가 아닌 보라) */
-  { id:'staff6', name:'쪼사원', label:'쪼사원', emoji:'🐣', role:'외부 AI 비서 (뮤즈)', active:true, accent:'teal',
+     accent는 핑크·로즈 금지 — staff6 orange(#f97316), staff7 violet(#8b5cf6, 핑크가 아닌 보라) */
+  { id:'staff6', name:'쪼사원', label:'쪼사원', emoji:'🐣', role:'외부 AI 비서 (뮤즈)', active:true, accent:'orange',
     area:'뮤즈(Muse) 외부 AI 비서 · 분장 미정 · 대장님 지시 대기', defaultRoom:'work', defaultStatus:'대기 중' },
   { id:'staff7', name:'든주임', label:'든주임', emoji:'🧩', role:'외부 AI 비서 (뮤즈)', active:true, accent:'violet',
     area:'뮤즈(Muse) 외부 AI 비서 · 분장 미정 · 대장님 지시 대기', defaultRoom:'work', defaultStatus:'대기 중' },

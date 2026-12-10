@@ -16,7 +16,7 @@ const AVA_PALETTE = {
   daeng:      { bg: '#2b2a3d', ring: '#f59e0b', hair: '#334155', shirt: '#d97706', badge: '' },
   staff4:     { bg: '#13313b', ring: '#34d399', hair: '#0f172a', shirt: '#0d9488', badge: '' },
   staff5:     { bg: '#1e1b24', ring: '#ef4444', hair: '#0f172a', shirt: '#b91c1c', badge: '' },
-  staff6:     { bg: '#0f2e2b', ring: '#14b8a6', hair: '#0f172a', shirt: '#0f766e', badge: '' },
+  staff6:     { bg: '#2d1c10', ring: '#f97316', hair: '#0f172a', shirt: '#ea580c', badge: '' },
   staff7:     { bg: '#251f3d', ring: '#8b5cf6', hair: '#1e293b', shirt: '#6d28d9', badge: '' },
   jigo:       { bg: '#1a2842', ring: '#7dd3fc', hair: '#334155', shirt: '#0284c7', badge: '' },
   keugo:      { bg: '#21293d', ring: '#94a3b8', hair: '#475569', shirt: '#475569', badge: '' },

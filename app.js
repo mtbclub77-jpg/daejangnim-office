@@ -537,7 +537,7 @@ const AVA_RING = {
   daeng:      '#f59e0b',
   staff4:     '#34d399',
   staff5:     '#ef4444',
-  staff6:     '#14b8a6',
+  staff6:     '#f97316',
   staff7:     '#8b5cf6',
   jigo:       '#7dd3fc',
   keugo:      '#94a3b8',
